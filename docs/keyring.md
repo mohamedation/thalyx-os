@@ -30,7 +30,7 @@ One file, `/var/lib/thalyx/keyring/1000/login.vault`, outside the home
 folder (`packaging/systemd/keyring`).
 
 ```text
-magic "THALYXKR1" | version 1 | argon2id m t p | salt[16]
+magic "THALYXKR" | version 1 | argon2id m t p | salt[16]
 | wrap nonce[24] | wrapped data key[48] | body nonce[24] | sealed body
 ```
 

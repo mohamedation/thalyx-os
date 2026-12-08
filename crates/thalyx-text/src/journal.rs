@@ -11,7 +11,9 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-const MAGIC: &[u8; 8] = b"thalyxJ1\n";
+const MAGIC: &[u8; 8] = b"thalyxJ\n";
+/// Journals written before the Thalyx rename.
+const MAGIC_LEGACY: &[u8; 8] = b"gh0stJ1\n";
 const REPLACE: u8 = 1;
 const LOST: u8 = 2;
 /// A record bigger than this is not trusted.
@@ -205,7 +207,9 @@ impl Journal {
 /// track of an edit gives nothing back.
 pub fn read(data: &Path, file: &Path) -> Option<Recovered> {
     let bytes = std::fs::read(path_for(data, file)).ok()?;
-    let rest = bytes.strip_prefix(MAGIC.as_slice())?;
+    let rest = bytes
+        .strip_prefix(MAGIC.as_slice())
+        .or_else(|| bytes.strip_prefix(MAGIC_LEGACY.as_slice()))?;
     let (head, mut rest) = unframe(rest)?;
     if head.len() < 32 {
         return None;

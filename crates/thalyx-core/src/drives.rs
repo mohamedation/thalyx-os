@@ -671,7 +671,8 @@ mod tests {
         write(&r.join("comm"), "idle\n");
         symlink("/tmp", r.join("cwd")).unwrap();
         write(&root.join("proc/self"), "");
-        assert_eq!(holders(&root.join("proc"), &point), ["thalyx-media", "sh"]);
+        // Names are sorted; "sh" sorts before "thalyx-media".
+        assert_eq!(holders(&root.join("proc"), &point), ["sh", "thalyx-media"]);
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

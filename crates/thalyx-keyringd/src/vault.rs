@@ -4,12 +4,13 @@
 //! header.
 //!
 //! ```text
-//! magic "THALYXKR1" | version 1 | argon2id m t p (u32 le) | salt[16]
+//! magic "THALYXKR" | version 1 | argon2id m t p (u32 le) | salt[16]
 //! | wrap nonce[24] | wrapped data key[48] | body nonce[24] | sealed body
 //! ```
 //!
 //! The wrap's AD is the header up to the salt; the body's is the whole
-//! header, so no field can be swapped without the tag failing.
+//! header, so no field can be swapped without the tag failing. Opening
+//! also accepts the old Gh0st magic "GH0STKR1".
 
 use std::fs::{File, OpenOptions};
 use std::io::Write;
@@ -23,7 +24,9 @@ use zeroize::{Zeroize, Zeroizing};
 use crate::db::Db;
 use crate::secure::{Locked, random_array};
 
-const MAGIC: &[u8; 8] = b"THALYXKR1";
+const MAGIC: &[u8; 8] = b"THALYXKR";
+/// Gh0st OS vaults, still openable after the rename.
+const MAGIC_LEGACY: &[u8; 8] = b"GH0STKR1";
 const VERSION: u8 = 1;
 const WRAP_AD: usize = 8 + 1 + 12 + 16;
 const HEADER: usize = WRAP_AD + 24 + 48 + 24;
@@ -165,7 +168,10 @@ impl Vault {
 
     /// Opens a file with the password. The tag decides, nothing else.
     pub fn open(file: &[u8], password: &[u8]) -> Result<(Vault, Db), Error> {
-        if file.len() < HEADER + 16 || &file[..8] != MAGIC || file[8] != VERSION {
+        if file.len() < HEADER + 16
+            || (&file[..8] != MAGIC && &file[..8] != MAGIC_LEGACY)
+            || file[8] != VERSION
+        {
             return Err(Error::Corrupt);
         }
         let word =
