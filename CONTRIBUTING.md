@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to haunt this repo. 👻
+Thanks for wanting to help with Thalyx OS.
 
 ## Pull requests go to `dev`
 

@@ -1,8 +1,9 @@
-# Gh0st OS beta: notes for testers
+# Thalyx OS: notes for testers
 
-Gh0st OS for the M5Stack CardputerZero. This is a beta build. It is ready to
-use every day, but it can still break. Apps built on SDK v1 keep working.
-Flashing it erases the card.
+Thalyx OS for the M5Stack CardputerZero. Based on Gh0st OS (MIT). Builds can
+still break. Apps built on SDK v1 keep working. Flashing erases the card.
+This fork does not ship a flashable image yet as i am still working on it; build one
+([image-build.md](image-build.md)) or use `scripts/deploy.sh`.
 
 ## What you need
 
@@ -16,11 +17,15 @@ Flashing it erases the card.
 
 ## Flash it
 
-1. From the [release page](https://github.com/therezor/CardPuterZeroOS/releases),
-   download `gh0st-release-DATE.img.xz` and `gh0st-release-DATE.sha256`.
+When this repo publishes an image, download it from
+[mohamedation/thalyx-os releases](https://github.com/mohamedation/thalyx-os/releases).
+Until then, build with `os/build.sh` ([image-build.md](image-build.md)).
+
+1. Get `*-release-DATE.img.xz` and its `.sha256` (names may still say `gh0st`
+   until the rename pass).
 2. Optional: check the download. In the folder that holds both, run
-   `shasum -a 256 -c --ignore-missing gh0st-release-DATE.sha256` (macOS) or
-   `sha256sum -c --ignore-missing gh0st-release-DATE.sha256` (Linux).
+   `shasum -a 256 -c --ignore-missing FILE.sha256` (macOS) or
+   `sha256sum -c --ignore-missing FILE.sha256` (Linux).
 3. In Imager, for the device pick Raspberry Pi Zero 2 W (the same chip), or
    no filter.
 4. For the OS, scroll to **Use custom** and pick the `.img.xz`. Do not unpack
@@ -35,12 +40,12 @@ terminal. It refuses internal disks and asks before it writes:
 
 ```sh
 diskutil list                                          # find the card: /dev/diskN
-scripts/flash.sh gh0st-release-DATE.img.xz /dev/diskN
+scripts/flash.sh path/to/release-DATE.img.xz /dev/diskN
 ```
 
 ## First boot
 
-Put the card in and power on. The Gh0st OS mark shows, then setup, within
+Put the card in and power on. The boot mark shows, then setup, within
 about 15 seconds. On the first boot the device grows its one partition to
 fill the card. Cards flashed with an early alpha keep a separate home
 partition: reflash to get the space (back up your home folder first).
@@ -89,12 +94,14 @@ the notification or from home. An update keeps your files and settings; only a
 new flash erases the card.
 
 To try what comes next before a release, pick Settings > System > Updates >
-Channel > Edge. Or flash the **Gh0st OS test build** from the releases page.
-Both follow the `dev` branch, and both can break.
+Channel > Edge, once this fork publishes an apt repo. Or flash a local
+test image. Edge builds can break.
 
 ## Report a bug
 
-Open an issue on GitHub and include:
+Open an issue on
+[mohamedation/thalyx-os](https://github.com/mohamedation/thalyx-os/issues)
+and include:
 
 - The **Build** from Settings > About.
 - What you did, what you expected, and what happened. A photo of the screen

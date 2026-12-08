@@ -1,9 +1,10 @@
-# CardPuterZeroOS
+# Thalyx OS
 
-**Gh0st OS**, a lean OS for the M5Stack CardputerZero. This workspace is its
-Rust shell (the launcher) and the apps that ship with it. The shell
-replaces the stock C++/LVGL APPLaunch and keeps its app contract. The image
-side is in `docs/image-build.md`.
+**Thalyx OS**, a lean OS for the M5Stack CardputerZero. Based on Gh0st OS
+(CardPuterZeroOS), MIT. This workspace is its Rust shell (the launcher) and
+the apps that ship with it. The shell replaces the stock C++/LVGL APPLaunch
+and keeps its app contract. The image side is in `docs/image-build.md`.
+Crate and binary names are still `gh0st*` until the rename pass.
 
 ## Writing style
 

@@ -1,6 +1,7 @@
-# Building the Gh0st OS image
+# Building the Thalyx OS image
 
 The image is Debian 13 trixie arm64, built from pinned inputs in a container.
+(Package filenames may still say `gh0st` until the rename pass. i am working on it slowly)
 Debian, because every CardputerZero app is an arm64 deb built for trixie.
 The Raspberry Pi `rpt` kernel is pinned, because M5's drivers are made for
 it. Everything here runs the same on the Mac and on CI.
