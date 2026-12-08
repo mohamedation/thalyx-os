@@ -1,5 +1,5 @@
 //! House rules that a scan of the source can hold: colour and faces come
-//! from the theme, and no em dash anywhere (CLAUDE.md, Writing style).
+//! from the theme, and no em dash anywhere (AGENTS.md, Writing style).
 
 use std::path::{Path, PathBuf};
 

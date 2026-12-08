@@ -41,7 +41,7 @@ Then say how you tested. "Ran it on a CardputerZero" is great. "Only in
 - **One thing per PR.** Two fixes, two PRs.
 - **Numbers for anything that touches speed or memory.** Before and after,
   from a device if you have one.
-- **A reason for every new dependency.** `CLAUDE.md` lists the ones we
+- **A reason for every new dependency.** `AGENTS.md` lists the ones we
   have and why.
 - **Pictures for UI changes.** A mockup PNG or a photo of the screen.
 - **Stock apps keep working.** Anything that installs from M5's Store must
