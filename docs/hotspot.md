@@ -14,20 +14,20 @@ masquerades the clients out whatever link is up. iw counts the clients
 
 | Piece | Where |
 |---|---|
-| The profile: render, parse, checks, the QR text | `crates/gh0st-core/src/hotspot.rs` |
-| Root verbs: `hotspot on\|off`, `name`, `password`, `security` | `crates/gh0st/src/helper.rs` |
-| The pages and the jobs | `crates/gh0st-settings/src/model/pages.rs`, `src/app.rs` |
-| "Is wlan0 an access point": `SIOCGIWMODE` | `crates/gh0st-core/src/status.rs` |
-| The QR code | `crates/gh0st-ui/src/qr.rs`, `widgets::qr_card` |
+| The profile: render, parse, checks, the QR text | `crates/thalyx-core/src/hotspot.rs` |
+| Root verbs: `hotspot on\|off`, `name`, `password`, `security` | `crates/thalyx/src/helper.rs` |
+| The pages and the jobs | `crates/thalyx-settings/src/model/pages.rs`, `src/app.rs` |
+| "Is wlan0 an access point": `SIOCGIWMODE` | `crates/thalyx-core/src/status.rs` |
+| The QR code | `crates/thalyx-ui/src/qr.rs`, `widgets::qr_card` |
 
 The helper is the only writer of the keyfile,
-`/etc/NetworkManager/system-connections/gh0st-hotspot.nmconnection`. It makes
+`/etc/NetworkManager/system-connections/thalyx-hotspot.nmconnection`. It makes
 one with a neutral name and a random password the first time anything needs
 it. It runs nmcli as root, so polkit needs no `wifi.share` rule. A change
 while the hotspot runs restarts it, so clients join again.
 
 The verbs need no password. They carry the trust the device user already has
-over NetworkManager through our polkit rule (`packaging/polkit/50-gh0st.rules`).
+over NetworkManager through our polkit rule (`packaging/polkit/50-thalyx.rules`).
 
 ## Settings
 
@@ -95,7 +95,7 @@ Automated, in `cargo test --workspace`:
   never reaches an argument.
 - The busy card: shown only past its grace, keys held, Esc hides it.
 
-Mockups: `cargo run -p gh0st-settings --example mockups` writes the hotspot
+Mockups: `cargo run -p thalyx-settings --example mockups` writes the hotspot
 pages to `mockups/settings/*hotspot*`.
 
 On the device (checked on the stock card over a cable, unless marked):
@@ -111,6 +111,6 @@ On the device (checked on the stock card over a cable, unless marked):
 | From upstream, 10.42.0.0/24 can't be reached | not yet |
 | `ss` and `nft` back to baseline after off | not yet |
 | Reboot leaves it off | not yet |
-| Our image: iw, dnsmasq-base and nftables come with the gh0st deb | `os/build.sh check release` passes: `iw` resolves, no Wi-Fi profile in the image |
+| Our image: iw, dnsmasq-base and nftables come with the thalyx deb | `os/build.sh check release` passes: `iw` resolves, no Wi-Fi profile in the image |
 | The hotspot running on our image | not yet |
 | Idle cost with the hotspot off equals the baseline (`measure.sh`) | not yet |

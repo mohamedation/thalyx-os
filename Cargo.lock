@@ -244,218 +244,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
-name = "gh0st"
-version = "0.6.0"
-dependencies = [
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-keyringd",
- "gh0st-session",
- "gh0st-shell",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-app"
-version = "1.0.0"
-dependencies = [
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-keyringd",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-app-c"
-version = "1.0.0"
-dependencies = [
- "gh0st-app",
- "libc",
-]
-
-[[package]]
-name = "gh0st-camera"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-core"
-version = "0.6.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "gh0st-dbus"
-version = "0.6.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "gh0st-desktop"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "gh0st-wayland",
- "libc",
-]
-
-[[package]]
-name = "gh0st-files"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-keyringd",
- "libc",
-]
-
-[[package]]
-name = "gh0st-keyboard"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-keyring"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-keyringd",
-]
-
-[[package]]
-name = "gh0st-keyringd"
-version = "0.6.0"
-dependencies = [
- "argon2",
- "chacha20poly1305",
- "gh0st-core",
- "gh0st-dbus",
- "libc",
- "zeroize",
-]
-
-[[package]]
-name = "gh0st-media"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-session"
-version = "0.6.0"
-dependencies = [
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-settings"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-ui",
-]
-
-[[package]]
-name = "gh0st-shell"
-version = "0.6.0"
-dependencies = [
- "gh0st-core",
- "gh0st-dbus",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-store"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-term"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
- "unicode-width",
- "vte",
-]
-
-[[package]]
-name = "gh0st-text"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
- "unicode-width",
-]
-
-[[package]]
-name = "gh0st-ui"
-version = "0.6.0"
-dependencies = [
- "ab_glyph",
- "libc",
- "png",
- "qrcodegen",
- "resvg",
-]
-
-[[package]]
-name = "gh0st-update"
-version = "0.6.0"
-dependencies = [
- "gh0st-app",
- "gh0st-core",
- "gh0st-ui",
- "libc",
-]
-
-[[package]]
-name = "gh0st-wayland"
-version = "0.6.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
 name = "hybrid-array"
 version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -673,6 +461,218 @@ checksum = "68c7541fff44b35860c1a7a47a7cadf3e4a304c457b58f9870d9706ece028afc"
 dependencies = [
  "kurbo",
  "siphasher",
+]
+
+[[package]]
+name = "thalyx"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-keyringd",
+ "thalyx-session",
+ "thalyx-shell",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-app"
+version = "1.0.0"
+dependencies = [
+ "libc",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-keyringd",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-app-c"
+version = "1.0.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+]
+
+[[package]]
+name = "thalyx-camera"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-core"
+version = "0.6.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "thalyx-dbus"
+version = "0.6.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "thalyx-desktop"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+ "thalyx-wayland",
+]
+
+[[package]]
+name = "thalyx-files"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-keyringd",
+]
+
+[[package]]
+name = "thalyx-keyboard"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-keyring"
+version = "0.6.0"
+dependencies = [
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-keyringd",
+]
+
+[[package]]
+name = "thalyx-keyringd"
+version = "0.6.0"
+dependencies = [
+ "argon2",
+ "chacha20poly1305",
+ "libc",
+ "thalyx-core",
+ "thalyx-dbus",
+ "zeroize",
+]
+
+[[package]]
+name = "thalyx-media"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-session"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-settings"
+version = "0.6.0"
+dependencies = [
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-shell"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-core",
+ "thalyx-dbus",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-store"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-term"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+ "unicode-width",
+ "vte",
+]
+
+[[package]]
+name = "thalyx-text"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+ "unicode-width",
+]
+
+[[package]]
+name = "thalyx-ui"
+version = "0.6.0"
+dependencies = [
+ "ab_glyph",
+ "libc",
+ "png",
+ "qrcodegen",
+ "resvg",
+]
+
+[[package]]
+name = "thalyx-update"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "thalyx-app",
+ "thalyx-core",
+ "thalyx-ui",
+]
+
+[[package]]
+name = "thalyx-wayland"
+version = "0.6.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

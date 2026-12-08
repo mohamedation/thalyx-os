@@ -4,7 +4,7 @@
  *
  * Copyright 2022 Noralf Trønnes
  *
- * gh0st changes (CardputerZero, ST7789V 320x170 on SPI):
+ * thalyx changes (CardputerZero, ST7789V 320x170 on SPI):
  * - TE sync: the TE IRQ timestamps both edges while frames flow, so the
  *   driver knows the refresh phase and period. A send starts where it cannot
  *   cross the scan: before the scan reaches its first line (lead), or late
@@ -17,12 +17,12 @@
  *   at the 50 MHz SPI clock stays ahead of the 20 ms refresh.
  * - fbdev delay: the fbdev helper waits HZ / 20 (50 ms) after a write before
  *   it sends. One jiffy (4 ms at HZ=250) cuts that lag for every fbdev app.
- * - Present ioctl: GH0ST_FBIO_PRESENT returns once everything written to the
+ * - Present ioctl: THALYX_FBIO_PRESENT returns once everything written to the
  *   fbdev mapping is on the wire, so a client can pace frames to the panel.
  * - Fast copy: rows are memcpy'd out of the write-combined GEM buffer, then
  *   swapped and transposed in one pass. Per-pixel loads from WC memory cost
  *   6.7 ms a frame.
- * - Overlays: GH0ST_FBIO_OVERLAY hands the driver up to three small images
+ * - Overlays: THALYX_FBIO_OVERLAY hands the driver up to three small images
  *   that it lays over every send, so an fbdev app drawing underneath never
  *   paints over the shell's banner, toast or mouse cursor (slot 2, on
  *   top). They are stored in send order and composed after
@@ -108,7 +108,7 @@ module_param(te_vblank_high, bool, 0644);
 MODULE_PARM_DESC(te_vblank_high, "TE is high during vertical blanking (default true)");
 
 /* Returns once the fbdev mapping's writes are on the wire. Stock fbdev: -ENOTTY. */
-#define GH0ST_FBIO_PRESENT	_IO('F', 0xC0)
+#define THALYX_FBIO_PRESENT	_IO('F', 0xC0)
 
 /*
  * Sets or clears an overlay slot: slot 0 the shell's banner, 1 its popup,
@@ -116,22 +116,22 @@ MODULE_PARM_DESC(te_vblank_high, "TE is high during vertical blanking (default t
  * mask: w*h bytes, non-zero where the overlay shows, or 0 for all of it.
  * Stock fbdev: -ENOTTY. A module without slot 2: -EINVAL for it.
  */
-struct gh0st_fb_overlay {
+struct thalyx_fb_overlay {
     __u32 slot;
     __u32 flags;
     __u16 x, y, w, h;
     __u64 pixels;
     __u64 mask;
 };
-#define GH0ST_FBIO_OVERLAY	_IOW('F', 0xC1, struct gh0st_fb_overlay)
-#define GH0ST_OVERLAY_SLOTS	3
-#define GH0ST_OVERLAY_MAX_PX	16384
+#define THALYX_FBIO_OVERLAY	_IOW('F', 0xC1, struct thalyx_fb_overlay)
+#define THALYX_OVERLAY_SLOTS	3
+#define THALYX_OVERLAY_MAX_PX	16384
 /* The cursor's slot, laid on last. A cursor is about 8x13: 32x32 at most. */
-#define GH0ST_OVERLAY_CURSOR	2
-#define GH0ST_CURSOR_MAX_PX	1024
+#define THALYX_OVERLAY_CURSOR	2
+#define THALYX_CURSOR_MAX_PX	1024
 
 /* One slot, in tbuf's order: column x of the rect is px[x * h ...]. */
-struct gh0st_overlay {
+struct thalyx_overlay {
     struct drm_rect r;
     unsigned int h;
     /* 0xffff where the overlay shows, or NULL for all of it. */
@@ -182,10 +182,10 @@ struct panel_mipi_dbi_device {
     struct mutex display_lock;		/* Serialize reset and display transfers */
     /* Overlays. ov_lock guards the slots; ov_set is read without it first. */
     struct mutex ov_lock;
-    struct gh0st_overlay *ov[GH0ST_OVERLAY_SLOTS];
+    struct thalyx_overlay *ov[THALYX_OVERLAY_SLOTS];
     unsigned int ov_set;
     /* tgid that set each slot, 0 when empty: its close clears that slot. */
-    pid_t ov_owner[GH0ST_OVERLAY_SLOTS];
+    pid_t ov_owner[THALYX_OVERLAY_SLOTS];
     /* A moved overlay's new rect, sent after the helper's damage. */
     struct drm_rect ov_extra;
 };
@@ -691,8 +691,8 @@ static void panel_mipi_dbi_compose(struct panel_mipi_dbi_device *panel,
     int x;
 
     mutex_lock(&panel->ov_lock);
-    for (i = 0; i < GH0ST_OVERLAY_SLOTS; i++) {
-        struct gh0st_overlay *o = panel->ov[i];
+    for (i = 0; i < THALYX_OVERLAY_SLOTS; i++) {
+        struct thalyx_overlay *o = panel->ov[i];
         struct drm_rect c;
 
         if (!o)
@@ -937,11 +937,11 @@ static void panel_mipi_dbi_rect_union(struct drm_rect *u, const struct drm_rect 
  * grows by both. A cleared slot has no owner, and with none left set no
  * move waits to be sent.
  */
-static struct gh0st_overlay *panel_mipi_dbi_overlay_swap(struct panel_mipi_dbi_device *panel,
-                             unsigned int i, struct gh0st_overlay *o,
+static struct thalyx_overlay *panel_mipi_dbi_overlay_swap(struct panel_mipi_dbi_device *panel,
+                             unsigned int i, struct thalyx_overlay *o,
                              struct drm_rect *dmg)
 {
-    struct gh0st_overlay *old = panel->ov[i];
+    struct thalyx_overlay *old = panel->ov[i];
 
     panel->ov[i] = o;
     WRITE_ONCE(panel->ov_set, o ? panel->ov_set | BIT(i) : panel->ov_set & ~BIT(i));
@@ -994,7 +994,7 @@ static void panel_mipi_dbi_overlay_damage(struct fb_info *info, const struct drm
 }
 
 /*
- * GH0ST_FBIO_OVERLAY. The copy, the transpose and the free happen outside
+ * THALYX_FBIO_OVERLAY. The copy, the transpose and the free happen outside
  * the lock; the send waits for the damage worker, so the caller never holds
  * up a frame. It never takes display_lock, which a send holds for 17 ms.
  */
@@ -1002,8 +1002,8 @@ static int panel_mipi_dbi_overlay_ioctl(struct fb_info *info, unsigned long arg)
 {
     struct panel_mipi_dbi_device *panel = panel_mipi_dbi_of_info(info);
     bool swap = panel->dbidev.dbi.swap_bytes;
-    struct gh0st_fb_overlay req;
-    struct gh0st_overlay *o = NULL, *old;
+    struct thalyx_fb_overlay req;
+    struct thalyx_overlay *o = NULL, *old;
     struct drm_rect dmg = {};
     u16 *px = NULL;
     u8 *mask = NULL;
@@ -1013,7 +1013,7 @@ static int panel_mipi_dbi_overlay_ioctl(struct fb_info *info, unsigned long arg)
 
     if (copy_from_user(&req, (void __user *)arg, sizeof(req)))
         return -EFAULT;
-    if (req.slot >= GH0ST_OVERLAY_SLOTS || req.flags)
+    if (req.slot >= THALYX_OVERLAY_SLOTS || req.flags)
         return -EINVAL;
     if (!panel_mipi_dbi_native(panel))
         return -EOPNOTSUPP;
@@ -1021,8 +1021,8 @@ static int panel_mipi_dbi_overlay_ioctl(struct fb_info *info, unsigned long arg)
         if ((u32)req.x + req.w > info->var.xres || (u32)req.y + req.h > info->var.yres)
             return -EINVAL;
         n = (size_t)req.w * req.h;
-        if (n > GH0ST_OVERLAY_MAX_PX ||
-            (req.slot == GH0ST_OVERLAY_CURSOR && n > GH0ST_CURSOR_MAX_PX))
+        if (n > THALYX_OVERLAY_MAX_PX ||
+            (req.slot == THALYX_OVERLAY_CURSOR && n > THALYX_CURSOR_MAX_PX))
             return -E2BIG;
         px = vmemdup_user(u64_to_user_ptr(req.pixels), n * 2);
         if (IS_ERR(px))
@@ -1078,18 +1078,18 @@ out:
 static int panel_mipi_dbi_fb_release(struct fb_info *info, int user)
 {
     struct panel_mipi_dbi_device *panel = panel_mipi_dbi_of_info(info);
-    struct gh0st_overlay *old[GH0ST_OVERLAY_SLOTS] = {};
+    struct thalyx_overlay *old[THALYX_OVERLAY_SLOTS] = {};
     struct drm_rect dmg = {};
     pid_t me = task_tgid_nr(current);
     unsigned int i;
 
     if (user) {
         mutex_lock(&panel->ov_lock);
-        for (i = 0; i < GH0ST_OVERLAY_SLOTS; i++)
+        for (i = 0; i < THALYX_OVERLAY_SLOTS; i++)
             if (panel->ov[i] && panel->ov_owner[i] == me)
                 old[i] = panel_mipi_dbi_overlay_swap(panel, i, NULL, &dmg);
         mutex_unlock(&panel->ov_lock);
-        for (i = 0; i < GH0ST_OVERLAY_SLOTS; i++)
+        for (i = 0; i < THALYX_OVERLAY_SLOTS; i++)
             kvfree(old[i]);
         panel_mipi_dbi_overlay_damage(info, &dmg);
     }
@@ -1097,7 +1097,7 @@ static int panel_mipi_dbi_fb_release(struct fb_info *info, int user)
 }
 
 /*
- * GH0ST_FBIO_PRESENT runs the pending deferred I/O now and waits for the
+ * THALYX_FBIO_PRESENT runs the pending deferred I/O now and waits for the
  * damage work, so it returns once the frame is on the wire. It must not call
  * drm_fb_helper_ioctl: that holds fb_helper->lock, which the damage blit takes.
  */
@@ -1105,13 +1105,13 @@ static int panel_mipi_dbi_fb_ioctl(struct fb_info *info, unsigned int cmd, unsig
 {
     struct drm_fb_helper *helper = info->par;
 
-    if (cmd == GH0ST_FBIO_PRESENT) {
+    if (cmd == THALYX_FBIO_PRESENT) {
         if (info->fbdefio)
             flush_delayed_work(&info->deferred_work);
         flush_work(&helper->damage_work);
         return 0;
     }
-    if (cmd == GH0ST_FBIO_OVERLAY)
+    if (cmd == THALYX_FBIO_OVERLAY)
         return panel_mipi_dbi_overlay_ioctl(info, arg);
     return panel_mipi_dbi_helper_ioctl ? panel_mipi_dbi_helper_ioctl(info, cmd, arg) : -ENOTTY;
 }
@@ -1334,7 +1334,7 @@ static void panel_mipi_dbi_spi_remove(struct spi_device *spi)
 {
     struct drm_device *drm = spi_get_drvdata(spi);
     struct panel_mipi_dbi_device *panel = to_panel_mipi_dbi_device(drm_to_mipi_dbi_dev(drm));
-    struct gh0st_overlay *old[GH0ST_OVERLAY_SLOTS];
+    struct thalyx_overlay *old[THALYX_OVERLAY_SLOTS];
     struct drm_rect dmg = {};
     unsigned int i;
 
@@ -1342,10 +1342,10 @@ static void panel_mipi_dbi_spi_remove(struct spi_device *spi)
     drm_atomic_helper_shutdown(drm);
     /* An fb fd still open closes later: leave it empty slots, not freed ones. */
     mutex_lock(&panel->ov_lock);
-    for (i = 0; i < GH0ST_OVERLAY_SLOTS; i++)
+    for (i = 0; i < THALYX_OVERLAY_SLOTS; i++)
         old[i] = panel_mipi_dbi_overlay_swap(panel, i, NULL, &dmg);
     mutex_unlock(&panel->ov_lock);
-    for (i = 0; i < GH0ST_OVERLAY_SLOTS; i++)
+    for (i = 0; i < THALYX_OVERLAY_SLOTS; i++)
         kvfree(old[i]);
 }
 

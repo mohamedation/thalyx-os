@@ -1,4 +1,4 @@
-# Gh0st OS boot configuration for the M5Stack CardputerZero (CM0).
+# Thalyx OS boot configuration for the M5Stack CardputerZero (CM0).
 # gpu_mem stays first: Settings > System > Advanced edits it there.
 gpu_mem=64
 arm_64bit=1
@@ -22,7 +22,7 @@ dtoverlay=imx219
 enable_uart=1
 dtoverlay=dwc2
 dtoverlay=cardputerzero-v5-overlay
-dtoverlay=gh0st-panel-te
+dtoverlay=thalyx-panel-te
 dtoverlay=bq27220_v5
 dtoverlay=bmi270_bmm150_overlay
 dtoverlay=gpio-ir,gpio_pin=13,gpio_pull=up

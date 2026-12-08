@@ -2,10 +2,10 @@
 Type=Application
 Name=Files
 Comment=The card, archives and servers
-Exec=/usr/bin/gh0st-files %f
+Exec=/usr/bin/thalyx-files %f
 MimeType=inode/directory;
-Icon=gh0st:folder
+Icon=thalyx:folder
 Terminal=false
-X-Gh0st-Background=true
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Background=true
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

@@ -1,7 +1,7 @@
 """Tests for mirror.py. Run: python3 -m unittest discover os/store
 
 The golden files in testdata/ are what the fixture registry turns into.
-gh0st-core's store tests parse the same files, so the two sides can't
+thalyx-core's store tests parse the same files, so the two sides can't
 drift. UPDATE=1 writes them again.
 """
 
@@ -136,7 +136,7 @@ class Icons(unittest.TestCase):
     def test_a_pack_reads_back(self):
         icons = {"b": b"\x89PNG two", "a": b"\x89PNG one"}
         pack = mirror.build_pack(icons)
-        self.assertTrue(pack.startswith(b"gh0st-icons 1\na 0 8\nb 8 8\n\n"))
+        self.assertTrue(pack.startswith(b"thalyx-icons 1\na 0 8\nb 8 8\n\n"))
         self.assertEqual(mirror.read_pack(pack), icons)
         self.assertEqual(mirror.read_pack(b"junk"), {})
 

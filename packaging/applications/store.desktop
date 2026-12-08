@@ -2,8 +2,8 @@
 Type=Application
 Name=Store
 Comment=Find and install apps
-Exec=/usr/bin/gh0st-store
-Icon=gh0st:shopping-bag
+Exec=/usr/bin/thalyx-store
+Icon=thalyx:shopping-bag
 Terminal=false
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

@@ -1,0 +1,9 @@
+Package: thalyx-term
+Version: @THALYX_VERSION@
+Architecture: arm64
+Maintainer: Thalyx OS <mohamedation@users.noreply.github.com>
+Section: x11
+Priority: optional
+Depends: thalyx (>= @THALYX_VERSION@)
+Description: the Thalyx OS terminal
+ A terminal app for the CardputerZero: tabs, history, bitmap fonts.

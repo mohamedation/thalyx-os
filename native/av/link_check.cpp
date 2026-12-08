@@ -1,11 +1,11 @@
-// The link's path escaping against the exact text gh0st_core::link writes
+// The link's path escaping against the exact text thalyx_core::link writes
 // (its any_path_survives_a_field test), and a round trip.
 #include "link.h"
 
 #include <cstdio>
 
-using gh0st::pathField;
-using gh0st::pathOf;
+using thalyx::pathField;
+using thalyx::pathOf;
 
 static int fails = 0;
 

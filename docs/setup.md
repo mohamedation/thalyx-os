@@ -5,7 +5,7 @@ user's: who they are, where they are, how private the device is, and how it look
 it hands over to the shell. The image side is in
 `image-build.md`.
 
-Mockups in `mockups/setup` (`cargo run -p gh0st-settings --example setup_mockups`).
+Mockups in `mockups/setup` (`cargo run -p thalyx-settings --example setup_mockups`).
 
 ## Rules
 
@@ -46,7 +46,7 @@ real thing from the first key:
   Enter next".
 - Fn+H lists every key on the step, as everywhere.
 
-**Welcome.** The mark, "Welcome to Gh0st OS", and "We know nothing about you. Let's keep
+**Welcome.** The mark, "Welcome to Thalyx OS", and "We know nothing about you. Let's keep
 it that way." A key pill, "Enter take the training", names the way on, and 6 has a Skip
 chip. Esc goes back to the notice when there is one.
 
@@ -85,7 +85,7 @@ settings. A wrong letter says "Typo. The van outside saw that."
 | 8 | Taking care | "Hold 7 to self-destruct. Relax, it's a drill." Erasing wants a hold; so does leaving an app, Esc; Fn+K switches. | the red Boom chip held: "Boom. Nothing happened. Breathe." |
 | 9 | Graduation | "Training complete. You were never here. Unlocked: Phantom, a palette for ghosts." | Enter wears it, 6 Later keeps the look |
 
-**The reward.** Reaching Graduation sets `gh0st.tour_done`, which setup's config carries
+**The reward.** Reaching Graduation sets `thalyx.tour_done`, which setup's config carries
 into the user's. Phantom, near-black with a pale violet accent, is a built-in palette
 (`theme::EARNED`) that Settings > Appearance lists only once it is set.
 
@@ -101,24 +101,24 @@ Rules for the account step:
 
 ## How it runs
 
-**The unit.** `gh0st-setup.service`, a system unit run as root, ships in the `gh0st`
+**The unit.** `thalyx-setup.service`, a system unit run as root, ships in the `thalyx`
 package:
 
 ```ini
 [Unit]
 Description=First-boot setup
-ConditionPathExists=/var/lib/gh0st/setup
+ConditionPathExists=/var/lib/thalyx/setup
 RequiresMountsFor=/home
-After=gh0st-grow-root.service fb_load.service dbus.service polkit.service
+After=thalyx-grow-root.service fb_load.service dbus.service polkit.service
 After=NetworkManager.service systemd-timesyncd.service
 Wants=NetworkManager.service
 StartLimitIntervalSec=0
 
 [Service]
-Environment=HOME=/var/lib/gh0st/setup-home
+Environment=HOME=/var/lib/thalyx/setup-home
 WorkingDirectory=/usr/share/APPLaunch
-ExecCondition=/usr/bin/test -e /var/lib/gh0st/setup
-ExecStart=/usr/bin/gh0st-settings --setup
+ExecCondition=/usr/bin/test -e /var/lib/thalyx/setup
+ExecStart=/usr/bin/thalyx-settings --setup
 Restart=always
 RestartSec=1
 
@@ -134,16 +134,16 @@ and `Restart=always` stops when it fails.
 **Why root.** Stock's wizard runs as root before any user session, for the same reason:
 there is no user yet. `nmcli` and `timedatectl` need no polkit as root.
 
-**The program.** `gh0st-settings --setup`. The same binary as Settings, so setup reuses
+**The program.** `thalyx-settings --setup`. The same binary as Settings, so setup reuses
 its Wi-Fi, country, time zone, appearance and logs code without making it public. Root
-actions keep Settings' call, `pkexec /usr/libexec/gh0st-helper ...`: the helper already
+actions keep Settings' call, `pkexec /usr/libexec/thalyx-helper ...`: the helper already
 passes a root caller without a password.
 
 **No way out but finishing.** The SDK app runs without "Close app" in its menu, no shell
 runs to close it on a held Esc, and the first step ignores Esc. SIGTERM ends it, and the unit starts it
 again.
 
-**Settings for the look.** Setup's `HOME` is `/var/lib/gh0st/setup-home`, so the look
+**Settings for the look.** Setup's `HOME` is `/var/lib/thalyx/setup-home`, so the look
 choices land in its own `config.json` through `Cx::settings()`, and theme setup at once.
 `user-create` installs that file into the new home.
 
@@ -153,7 +153,7 @@ and powering off after 10 idle minutes on battery.
 
 ## Power cuts
 
-**Resume.** `/var/lib/gh0st/setup.state` (root, 0600) keeps the step, whether the
+**Resume.** `/var/lib/thalyx/setup.state` (root, 0600) keeps the step, whether the
 training was taken, and the account name. Never the password, so a resume never starts past
 the account step. System steps apply as they are made and can run twice. The account is
 made only on Done. When a cut came after `user-create`, the account step keeps that name
@@ -162,7 +162,7 @@ reboot`): the marker may be gone already, and either boot path is then right.
 
 **Hand-over.** At any power cut, the next boot runs exactly one of setup or the shell:
 
-- `gh0st.service` (the shell's user unit) has `ConditionPathExists=!/var/lib/gh0st/setup`
+- `thalyx.service` (the shell's user unit) has `ConditionPathExists=!/var/lib/thalyx/setup`
   and `ConditionUser=1000`.
 - `setup-finish` writes the linger file and syncs it, removes the marker and syncs again,
   then starts `user@1000.service`.
@@ -174,7 +174,7 @@ finishes what is missing. A cut after it starts the shell.
 
 The password always goes on stdin, never in the arguments. Setup runs as root, so the
 gated verbs don't ask it. Each verb has its arm in `Verb::gated`, and parser tests. The verbs
-are in `crates/gh0st/src/helper.rs`, the text in `gh0st_core::sysconf`.
+are in `crates/thalyx/src/helper.rs`, the text in `thalyx_core::sysconf`.
 
 | Verb | Stdin | Allowed |
 |---|---|---|
@@ -182,13 +182,13 @@ are in `crates/gh0st/src/helper.rs`, the text in `gh0st_core::sysconf`.
 | `setup-finish` | none | Only during setup |
 | `set-time EPOCH` | the user's password | Gated. Sets the clock (`clock_settime`) and the RTC (`RTC_SET_TIME`), 2024 to 2099. `timedatectl set-time` is refused while network time is on. |
 | `ntp on\|off` | the user's password | Gated. `timedatectl set-ntp` |
-| `dhcp-hostname on\|off` | the user's password | Gated. `90-gh0st-dhcp-hostname.conf` |
-| `ip6-privacy on\|off` | the user's password | Gated. `90-gh0st-ip6-privacy.conf` |
-| `dns auto\|SERVERS` | the user's password | Gated. Settings > Network > DNS: Automatic, or Custom with the servers typed under it (1.1.1.1 offered). Up to three IPv4 or IPv6 addresses as NetworkManager's global DNS in `90-gh0st-dns.conf`, which replaces what every network offers; `auto` removes it |
-| `update-auto on\|off` | the user's password | Gated. Enables or disables `gh0st-update-daily.timer` |
+| `dhcp-hostname on\|off` | the user's password | Gated. `90-thalyx-dhcp-hostname.conf` |
+| `ip6-privacy on\|off` | the user's password | Gated. `90-thalyx-ip6-privacy.conf` |
+| `dns auto\|SERVERS` | the user's password | Gated. Settings > Network > DNS: Automatic, or Custom with the servers typed under it (1.1.1.1 offered). Up to three IPv4 or IPv6 addresses as NetworkManager's global DNS in `90-thalyx-dns.conf`, which replaces what every network offers; `auto` removes it |
+| `update-auto on\|off` | the user's password | Gated. Enables or disables `thalyx-update-daily.timer` |
 
 The network verbs each write one whole file in `/etc/NetworkManager/conf.d`, which
-NetworkManager reads after the image's `50-gh0st.conf`, then reload it. A new
+NetworkManager reads after the image's `50-thalyx.conf`, then reload it. A new
 connection takes the change.
 
 `user-create` runs `useradd -m -u 1000 -U -s /bin/bash` with the groups `sudo`,
@@ -197,12 +197,12 @@ connection takes the change.
 installs the staged `config.json`, and can run
 twice: UID 1000 with the same name carries on, any other clash refuses. `setup-finish`
 writes the linger file and syncs it and its directory, removes the marker and syncs
-`/var/lib/gh0st`, then starts `user@1000.service`. The existing verbs stay as they are:
+`/var/lib/thalyx`, then starts `user@1000.service`. The existing verbs stay as they are:
 `regdom`, `hostname`, `logs`, `ssh`, `rfkill`, `power`.
 
 ## The code
 
-**SDK** (`crates/gh0st-app`), with tests; the guide is `sdk.md`. The
+**SDK** (`crates/thalyx-app`), with tests; the guide is `sdk.md`. The
 chips, hint bar, menu, help and dialogs came with the design system.
 
 - `Steps`: one page per step, each made as it opens with its label ("Setup 6 of 8").
@@ -216,7 +216,7 @@ chips, hint bar, menu, help and dialogs came with the design system.
   password. Zeroed when dropped.
 - `testing::Driver::jobs` runs jobs to the end, so tests see their lines and codes.
 
-**Settings** (`crates/gh0st-settings`):
+**Settings** (`crates/thalyx-settings`):
 
 - `Settings::embedded(Embed { page, label, skip, done })`: one page as a setup step. It
   asks only what that page shows (no volume: no PipeWire as root), carries the step's
@@ -227,26 +227,26 @@ chips, hint bar, menu, help and dialogs came with the design system.
   network rows read what NetworkManager runs with from its config files
   (`sysconf::nm_privacy`) and change through the helper verbs.
 - System > Date and time: a dialog, "2026-11-21 14:32", set through `set-time`.
-- System > **Unlock with password**, config key `gh0st.lock.password`, default true.
+- System > **Unlock with password**, config key `thalyx.lock.password`, default true.
 - `PageId::Look`, setup's device name and look.
 
-**The setup module** (`src/setup`): `gh0st-settings --setup` runs
+**The setup module** (`src/setup`): `thalyx-settings --setup` runs
 `setup::steps` under `run_with(.., Options { closable: false })`. The notice, the welcome
 and the training are in `tour.rs`; Country, Time zone (`PageId::CountryZones`),
 Privacy, Network and Device and look are embedded Settings; `clock.rs`, `account.rs` and
 `finish.rs` are the rest. Done draws "Starting" before `setup-finish` runs, and quits when
-it succeeds. `$GH0ST_SETUP_ROOT` moves the files setup reads and writes, for a host run.
+it succeeds. `$THALYX_SETUP_ROOT` moves the files setup reads and writes, for a host run.
 
-**Shell** (`crates/gh0st-shell`): the lock screen asks for the password when
-`gh0st.lock.password` is true and `passwd -S` says the account has one. It checks with
+**Shell** (`crates/thalyx-shell`): the lock screen asks for the password when
+`thalyx.lock.password` is true and `passwd -S` says the account has one. It checks with
 `/usr/sbin/unix_chkpwd`, which lets a user check their own password, and waits longer after
-each wrong try. It starts locked, and locks on wake after `gh0st.lock.after` seconds of dark
+each wrong try. It starts locked, and locks on wake after `thalyx.lock.after` seconds of dark
 (System > Lock after, 5 minutes by default). A shorter dark goes straight back. `design.md`
 has the screen; `apps.md`, Pausing, has what happens to the app in front.
 
 **Image** (`docs/image-build.md`, First-boot setup):
 
-- No user and no linger; the marker and setup's `HOME`; `gh0st-setup.service`
+- No user and no linger; the marker and setup's `HOME`; `thalyx-setup.service`
   enabled by the preset; the shell's unit waits for the marker to go. Its checks: the
   marker, no UID 1000, root locked.
 - One image, no dev variant: a device under test runs setup too.
@@ -258,7 +258,7 @@ has the screen; `apps.md`, Pausing, has what happens to the app in front.
 
 ## Tests
 
-- `tests/setup_sim.rs` runs `gh0st-settings --setup --sim` from a key script, with
+- `tests/setup_sim.rs` runs `thalyx-settings --setup --sim` from a key script, with
   fake `pkexec`, `nmcli` and `timedatectl` first on `PATH`. It checks every helper call,
   `user-create` before `setup-finish`, the password on stdin only, and none in
   `setup.state`. `tests/embed.rs` checks the embedded steps' chips and Esc.

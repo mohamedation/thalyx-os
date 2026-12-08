@@ -26,20 +26,20 @@ SNAPSHOT=$(jq -r .debian.snapshot "$LOCK")
 # os/build.sh passes the commit time and hash: a worktree's .git is not
 # reachable from inside the container.
 SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(date +%s)}
-GH0ST_GIT_REV=${GH0ST_GIT_REV:-unknown}
+THALYX_GIT_REV=${THALYX_GIT_REV:-unknown}
 # A version moves only when its package's sources do (os/build.sh passes
 # the stamps), so apt on a device sees nothing new after a docs-only push.
 # To the second: two pushes in one minute must still give rising versions.
 stamp_time() { date -u -d "@$1" +%Y%m%d%H%M%S; }
-GH0ST_STAMP=${GH0ST_STAMP:-$SOURCE_DATE_EPOCH.$GH0ST_GIT_REV}
-GH0ST_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)+$(stamp_time "${GH0ST_STAMP%%.*}").${GH0ST_STAMP#*.}"
-BASE_VERSION="0.1+$(stamp_time "${GH0ST_BASE_STAMP:-$SOURCE_DATE_EPOCH}")"
-WIFI_VERSION="1+$(stamp_time "${GH0ST_WIFI_STAMP:-$SOURCE_DATE_EPOCH}")"
+THALYX_STAMP=${THALYX_STAMP:-$SOURCE_DATE_EPOCH.$THALYX_GIT_REV}
+THALYX_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)+$(stamp_time "${THALYX_STAMP%%.*}").${THALYX_STAMP#*.}"
+BASE_VERSION="0.1+$(stamp_time "${THALYX_BASE_STAMP:-$SOURCE_DATE_EPOCH}")"
+WIFI_VERSION="1+$(stamp_time "${THALYX_WIFI_STAMP:-$SOURCE_DATE_EPOCH}")"
 # Our driver package moves with the kernel, the M5 commit it was built from,
 # and our own driver's last change. The stamp comes before the M5 hash: a
 # new M5 pin then sorts by when it was pinned, not by its hash.
-PANEL_VERSION="${KVERSION#*:}+gh0st$(stamp_time "${GH0ST_PANEL_STAMP:-$SOURCE_DATE_EPOCH}").m5.${M5COMMIT:0:7}"
-export KVER KVERSION M5COMMIT PANEL_VERSION GH0ST_VERSION BASE_VERSION WIFI_VERSION SOURCE_DATE_EPOCH SRC OS WORK CACHE LOCK
+PANEL_VERSION="${KVERSION#*:}+thalyx$(stamp_time "${THALYX_PANEL_STAMP:-$SOURCE_DATE_EPOCH}").m5.${M5COMMIT:0:7}"
+export KVER KVERSION M5COMMIT PANEL_VERSION THALYX_VERSION BASE_VERSION WIFI_VERSION SOURCE_DATE_EPOCH SRC OS WORK CACHE LOCK
 
 log() { printf '\033[1m== %s\033[0m\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -104,7 +104,7 @@ step_vendor() {
     jq -r '.rpt[] | select(.control) | .url' "$LOCK" | while read -r url; do
         refit "$WORK/repo-vendor/$(basename "$url")" "$url"
     done
-    index_repo "$WORK/repo-vendor" gh0st-vendor
+    index_repo "$WORK/repo-vendor" thalyx-vendor
 }
 
 # A pinned deb with its control fields set as lock.json's "control" says,
@@ -148,14 +148,14 @@ build_camd() {
     done
     # From clean: -MP dependency files hide a header that moved.
     rm -rf "$WORK/camd"
-    make -s -C "$SRC/crates/gh0st-camera/camd" O="$WORK/camd" SYSROOT="$sys"
+    make -s -C "$SRC/crates/thalyx-camera/camd" O="$WORK/camd" SYSROOT="$sys"
 }
 
 # The media helper, against the image's ffmpeg and the libraries it loads.
 build_mediad() {
     log "media helper"
     rm -rf "$WORK/mediad"
-    make -s -C "$SRC/crates/gh0st-media/mediad" O="$WORK/mediad"
+    make -s -C "$SRC/crates/thalyx-media/mediad" O="$WORK/mediad"
 }
 
 step_debs() {
@@ -163,9 +163,9 @@ step_debs() {
     install_kernel_headers
     log "cargo build"
     cargo build -q --release --frozen --target aarch64-unknown-linux-musl \
-        --manifest-path "$SRC/Cargo.toml" -p gh0st -p gh0st-settings -p gh0st-term -p gh0st-update \
-        -p gh0st-store -p gh0st-camera -p gh0st-keyring -p gh0st-files -p gh0st-text -p gh0st-media \
-        -p gh0st-keyboard -p gh0st-desktop
+        --manifest-path "$SRC/Cargo.toml" -p thalyx -p thalyx-settings -p thalyx-term -p thalyx-update \
+        -p thalyx-store -p thalyx-camera -p thalyx-keyring -p thalyx-files -p thalyx-text -p thalyx-media \
+        -p thalyx-keyboard -p thalyx-desktop
     build_camd
     build_mediad
     log "debs"
@@ -175,7 +175,7 @@ step_debs() {
         [ -d "$p/DEBIAN" ] || continue
         "$OS/packages/build-deb.sh" "$p" "$WORK/repo-ours"
     done
-    index_repo "$WORK/repo-ours" gh0st
+    index_repo "$WORK/repo-ours" thalyx
 }
 
 # Package names from a manifest list: the first word of each line.
@@ -201,13 +201,13 @@ step_image() {
     export ROOTS=$roots
     while IFS= read -r line; do
         dpkgopts+=(--dpkgopt="$line")
-    done < <(grep -E '^path-' "$OS/packages/gh0st-base/root/etc/dpkg/dpkg.cfg.d/50gh0st-excludes")
+    done < <(grep -E '^path-' "$OS/packages/thalyx-base/root/etc/dpkg/dpkg.cfg.d/50thalyx-excludes")
     mmdebstrap --mode=root --variant=minbase --architectures=arm64 \
         --aptopt='APT::Install-Recommends "false"' \
         --aptopt='Acquire::Languages "none"' \
         "${dpkgopts[@]}" \
         --include="$roots" \
-        --setup-hook="install -D -m 644 $OS/packages/gh0st-base/root/etc/apt/preferences.d/gh0st-deny.pref \"\$1/etc/apt/preferences.d/gh0st-deny.pref\"" \
+        --setup-hook="install -D -m 644 $OS/packages/thalyx-base/root/etc/apt/preferences.d/thalyx-deny.pref \"\$1/etc/apt/preferences.d/thalyx-deny.pref\"" \
         --customize-hook="bash ${TRACE:+-x} $OS/image/hooks/customize.sh \"\$1\"" \
         --customize-hook="sync-out /boot/firmware $build/boot" \
         --customize-hook='rm -rf "$1"/boot/firmware/*' \
@@ -242,7 +242,7 @@ step_image() {
         -d "$build/rootfs.tar" "$build/root.ext4" "${ROOT_MIB}M"
 
     log "disk image"
-    local img=$build/gh0st-$variant.img
+    local img=$build/thalyx-$variant.img
     local s1=$((ALIGN_MIB * 2048)) b=$((BOOT_MIB * 2048)) r=$((ROOT_MIB * 2048))
     truncate -s $(( (ALIGN_MIB + BOOT_MIB + ROOT_MIB) * 1024 * 1024 )) "$img"
     sfdisk -q "$img" <<SFDISK
@@ -260,7 +260,7 @@ SFDISK
     bmaptool -q create -o "$img.bmap" "$img"
     xz -T0 -6 -f -k "$img"
     local name
-    name=gh0st-$variant-$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d)
+    name=thalyx-$variant-$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d)
     install -m 644 "$img.xz" "/out/$name.img.xz"
     install -m 644 "$img.bmap" "/out/$name.bmap"
     install -m 644 "$REPORTS/packages.tsv" "/out/$name.packages.tsv"
@@ -271,7 +271,7 @@ SFDISK
 # name<TAB>version, with our own packages' versions masked: they move with
 # every commit, and the lock is for what comes from outside.
 lock_lines() {
-    awk -F'\t' -v OFS='\t' '$1 ~ /^gh0st/ {$2 = "(ours)"} {print $1, $2}' "$1"
+    awk -F'\t' -v OFS='\t' '$1 ~ /^thalyx/ {$2 = "(ours)"} {print $1, $2}' "$1"
 }
 export -f lock_lines
 
@@ -298,15 +298,15 @@ case ${1:-} in
     fetch) step_fetch ;;
     debs) step_debs ;;
     # The helper alone, for scripts/deploy.sh camera.
-    camd) build_camd && mkdir -p /out/camd && cp "$WORK/camd/gh0st-camd" /out/camd/ ;;
+    camd) build_camd && mkdir -p /out/camd && cp "$WORK/camd/thalyx-camd" /out/camd/ ;;
     # And the media helper, for scripts/deploy.sh media.
-    mediad) build_mediad && mkdir -p /out/mediad && cp "$WORK/mediad/gh0st-mediad" /out/mediad/ ;;
-    # libgh0st_app against trixie's glibc, with the headers and the Python
+    mediad) build_mediad && mkdir -p /out/mediad && cp "$WORK/mediad/thalyx-mediad" /out/mediad/ ;;
+    # libthalyx_app against trixie's glibc, with the headers and the Python
     # package: what a C, C++ or Python app builds on (docs/sdk-c.md).
-    sdk) "$SRC/crates/gh0st-app-c/kit.sh" /out/sdk ;;
+    sdk) "$SRC/crates/thalyx-app-c/kit.sh" /out/sdk ;;
     # The drivers alone, staged into os/out/modules, to try on a device.
     modules) install_kernel_headers && rm -rf /out/modules &&
-        "$OS/packages/gh0st-panel-modules/stage.sh" /out/modules ;;
+        "$OS/packages/thalyx-panel-modules/stage.sh" /out/modules ;;
     image) step_image "${2:-}" ;;
     check) "$OS/image/checks/run.sh" "${2:?variant}" ;;
     smoke) "$OS/image/checks/smoke.sh" ;;
@@ -320,7 +320,7 @@ case ${1:-} in
     store)
         STORE_PREV=${STORE_PREV:-${REPO_PREV:+${REPO_PREV%/apt}/store}} \
             python3 "$OS/store/mirror.py" /out/pages/store \
-            --keyring "${STORE_KEYRING:-$OS/repo/gh0st-archive-keyring.pgp}" \
+            --keyring "${STORE_KEYRING:-$OS/repo/thalyx-archive-keyring.pgp}" \
             ${STORE_ONLY:+--only "$STORE_ONLY"} ;;
     shell) exec bash ;;
     *) die "usage: build-image.sh fetch|debs|camd|mediad|modules|image VARIANT|check VARIANT|smoke|relock VARIANT|publish SUITE|resign|store|shell" ;;

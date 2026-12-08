@@ -14,8 +14,7 @@ Small image, sandboxed apps, keyboard-first UI. Compatible with CardputerZero ap
 </div>
 
 Based on [therezor/CardPuterZeroOS](https://github.com/therezor/CardPuterZeroOS)
-(Gh0st OS), MIT. Independently maintained. Package and binary names are still
-`gh0st` in the tree until the rename pass; the product name is Thalyx OS.
+(Gh0st OS), MIT. Independently maintained.
 
 ## What you get
 
@@ -89,7 +88,7 @@ CardputerZero with `scripts/deploy.sh`. Tester notes:
 
 ```sh
 # On a CardputerZero over SSH (builds musl arm64 on your machine)
-GH0ST_HOST=<user>@<device> scripts/deploy.sh
+THALYX_HOST=<user>@<device> scripts/deploy.sh
 ```
 
 ## Keys
@@ -111,8 +110,7 @@ too.
 
 ## Status
 
-**Rebrand in progress.** The product is Thalyx OS. Paths and binaries still
-use `gh0st` names until the rename pass. Report bugs on
+**Beta / rebrand.** Report bugs on
 [this repo's issues](https://github.com/mohamedation/thalyx-os/issues).
 
 ## For developers
@@ -124,14 +122,14 @@ Rust static binaries. Camera and Media decode in small C++ helpers.
 ```sh
 cargo test --workspace
 cargo build --release --target aarch64-unknown-linux-musl
-cargo run -p gh0st -- shell --sim DIR
-GH0ST_HOST=<user>@<device> scripts/deploy.sh
+cargo run -p thalyx -- shell --sim DIR
+THALYX_HOST=<user>@<device> scripts/deploy.sh
 ```
 
 - [docs/sdk.md](docs/sdk.md): write an app with SDK v1 (Rust, [C/C++](docs/sdk-c.md), [Python](docs/sdk-python.md)).
 - [docs/design.md](docs/design.md): the design system.
 - [docs/apps.md](docs/apps.md): what the shell gives any app.
-- [skills/gh0st-app](skills/gh0st-app): build an app for stock and Thalyx.
+- [skills/thalyx-app](skills/thalyx-app): build an app for stock and Thalyx.
 - [docs/updates.md](docs/updates.md): the update engine and the apt repo.
 - [CONTRIBUTING.md](CONTRIBUTING.md): send a pull request (to `dev`).
 
@@ -145,4 +143,4 @@ The terminal's icons are a subset of Symbols Nerd Font, MIT
 ([assets/fonts/nerd/README.md](assets/fonts/nerd/README.md)).
 
 An app built on the SDK may have any licence. It ships
-[crates/gh0st-app/NOTICES.txt](crates/gh0st-app/NOTICES.txt).
+[crates/thalyx-app/NOTICES.txt](crates/thalyx-app/NOTICES.txt).

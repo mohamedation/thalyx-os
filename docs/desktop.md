@@ -1,6 +1,6 @@
 # Desktop
 
-`gh0st-desktop` puts a window desktop on the HDMI port. It is a work in
+`thalyx-desktop` puts a window desktop on the HDMI port. It is a work in
 progress. The image ships it, and migration `0007-desktop` adds it to
 devices flashed before. Nothing of it runs until the desktop opens, and
 closing it ends everything it started.
@@ -24,31 +24,31 @@ closing it ends everything it started.
 
 ## The look
 
-The desktop takes the device's palette (`gh0st.palette`) and wallpaper
-(`gh0st.wallpaper`) at each start. `gh0st-desktop session` writes:
+The desktop takes the device's palette (`thalyx.palette`) and wallpaper
+(`thalyx.wallpaper`) at each start. `thalyx-desktop session` writes:
 
 | What | Where | From |
 |---|---|---|
-| sway's config | `$XDG_RUNTIME_DIR/gh0st-desktop/sway/config` | the mode, the wallpaper, 1 px borders in `border` and `accent` on the focused window, 6 px gaps, tab titles on `surface` in Inter, the keys |
-| GTK 3 | `share/themes/Gh0st/gtk-3.0/gtk.css` | Adwaita, dark or light by `bg`, with the palette over grounds, text, selection, focus and "on" states |
-| Editors | `share/gtksourceview-4/styles/gh0st.xml` | the Text app's syntax colours |
+| sway's config | `$XDG_RUNTIME_DIR/thalyx-desktop/sway/config` | the mode, the wallpaper, 1 px borders in `border` and `accent` on the focused window, 6 px gaps, tab titles on `surface` in Inter, the keys |
+| GTK 3 | `share/themes/Thalyx/gtk-3.0/gtk.css` | Adwaita, dark or light by `bg`, with the palette over grounds, text, selection, focus and "on" states |
+| Editors | `share/gtksourceview-4/styles/thalyx.xml` | the Text app's syntax colours |
 | foot | `etc/foot/foot.ini` | the palette's ANSI colours |
-| Wallpaper | `~/.cache/gh0st-desktop/wallpaper.png` | the built-in picture drawn at the desktop's size; the user's own picture as picked |
+| Wallpaper | `~/.cache/thalyx-desktop/wallpaper.png` | the built-in picture drawn at the desktop's size; the user's own picture as picked |
 
 `XDG_DATA_DIRS` and `XDG_CONFIG_DIRS` put these folders first, so the
 user's own files in `~/.config` still win. GTK on Wayland reads
 `org/gnome/desktop/interface` from GSettings; the session keeps GSettings
 in `~/.config/glib-2.0/settings/keyfile` (no dconf daemon) and sets the
 theme, fonts, cursor, no blinking caret and no animations there at each
-start. Mousepad's scheme starts as `gh0st` and stays what the user picks.
+start. Mousepad's scheme starts as `thalyx` and stays what the user picks.
 
 Inter and JetBrains Mono come with the package, in
-`/usr/share/fonts/truetype/gh0st/`.
+`/usr/share/fonts/truetype/thalyx/`.
 
 ## The Desktop app
 
 Desktop on home runs the session and stays on the panel while it runs.
-It starts on Enter, at `gh0st.desktop.mode`, and shows the TV's windows.
+It starts on Enter, at `thalyx.desktop.mode`, and shows the TV's windows.
 
 | View | Shows | Keys |
 |---|---|---|
@@ -68,11 +68,11 @@ It starts on Enter, at `gh0st.desktop.mode`, and shows the TV's windows.
   keys stay with the OS. Apps repeat held keys themselves, at sway's rate.
 - The app lets go of every key when it leaves the front or something
   covers its page. Fn+K leaves the session running behind
-  (`X-Gh0st-Background=true`).
+  (`X-Thalyx-Background=true`).
 - Esc goes back and Fn+Esc is the Esc key, as in every app. Esc held
   3 s closes the app, and Close app in its menu does too: either ends
   the session first, and kills what is left after 2 s.
-- One session at a time: `$XDG_RUNTIME_DIR/gh0st-desktop.lock`. sway gets
+- One session at a time: `$XDG_RUNTIME_DIR/thalyx-desktop.lock`. sway gets
   a death signal from the app, and the app, a subreaper, ends sway's apps
   when sway goes.
 - USB and Bluetooth keyboards and mice reach sway directly, on seat0.
@@ -126,7 +126,7 @@ edges.
 
 A bar across the top of the TV, drawn by the Desktop app with the
 device's fonts, icons and palette (`src/bar.rs`, geometry in
-`gh0st-ui`'s `theme::TV`). sway keeps its strip clear of windows. A
+`thalyx-ui`'s `theme::TV`). sway keeps its strip clear of windows. A
 window filling the TV covers it; the pointer at the top edge brings it
 back over the window until the pointer leaves it.
 
@@ -201,12 +201,12 @@ the bar moves it back. Our surfaces set the arrow cursor through
 Nothing polls. The clock moves once a minute while the session runs,
 behind or not. The battery and charger come with uevents, the network
 with rtnetlink, and both are read again on the minute too. Alt+Space and
-Super+D are sway bindings to `nop gh0st menu`, which reach the app as IPC
+Super+D are sway bindings to `nop thalyx menu`, which reach the app as IPC
 binding events: no process starts.
 
 ## The window list
 
-The Desktop app sees sway's windows through `gh0st-wayland`, our own
+The Desktop app sees sway's windows through `thalyx-wayland`, our own
 client, with no libwayland. It binds `zwlr_foreign_toplevel_manager_v1`
 (version 3) for each window's title, app id and state, and to focus and
 close it; `wl_seat` to focus; and
@@ -228,7 +228,7 @@ soon as it hangs up, without reading what it sent, so a one-shot client
 must round-trip before it exits. `examples/windows.rs` does:
 
 ```sh
-cargo build --release --target aarch64-unknown-linux-musl -p gh0st-wayland --example windows
+cargo build --release --target aarch64-unknown-linux-musl -p thalyx-wayland --example windows
 windows                       # list
 windows watch                 # print changes as they come
 windows focus|close|min|max|restore ID
@@ -254,16 +254,16 @@ runs in the app sandbox, in a cgroup of its own named for it
 
 The Apps view lists the device's own apps after the desktop's, ours and
 stock alike, as home shows them. Each opens on a virtual panel and
-keyboard from `gh0st-vfb` (`os/kernel/gh0st-vfb`, in
-`gh0st-panel-modules`), which the package loads at install and at boot:
+keyboard from `thalyx-vfb` (`os/kernel/thalyx-vfb`, in
+`thalyx-panel-modules`), which the package loads at install and at boot:
 
-- Each open of `/dev/gh0st-vfb` makes a 320x170 RGB565 framebuffer (or one
-  of the size `GH0ST_VFB_SIZE` asks, before the app starts) and a
+- Each open of `/dev/thalyx-vfb` makes a 320x170 RGB565 framebuffer (or one
+  of the size `THALYX_VFB_SIZE` asks, before the app starts) and a
   keyboard. Deferred I/O tracks the app's writes; `read()` and `poll()`
   on the control fd give the rows that changed, so nothing polls.
   `write()` types into the keyboard. Closing the fd removes both. At most
   8 pairs.
-- The keyboard sits on a seat of its own (`60-gh0st-vfb.rules`), so
+- The keyboard sits on a seat of its own (`60-thalyx-vfb.rules`), so
   neither sway nor the shell reads it.
 - The app runs in its sandbox and its own cgroup, with the pair bound over
   `/dev/fb0`, `/dev/fb1`, the keyboard's by-path and `cardputer-zero-internal`
@@ -302,12 +302,12 @@ With sway, foot, AbiWord and NetSurf open, 122 MB stays available. At
 idle the session takes no CPU and no wakeups. mpv at 720p30 takes 70 MB
 and about 1.8 cores.
 
-`gh0st.desktop.mode` picks the mode: `1280x720` (the default),
+`thalyx.desktop.mode` picks the mode: `1280x720` (the default),
 `1920x1080`, or `auto` for the display's own.
 
-`gh0st.desktop.scale` (the Desktop's App scale) is how many TV pixels an
-app's pixel takes: `auto`, or 2 to 6. An app marked `X-Gh0st-Screen=any`
-gets a panel of its window's room divided by it (`gh0st_ui::screen::fit`):
+`thalyx.desktop.scale` (the Desktop's App scale) is how many TV pixels an
+app's pixel takes: `auto`, or 2 to 6. An app marked `X-Thalyx-Screen=any`
+gets a panel of its window's room divided by it (`thalyx_ui::screen::fit`):
 at 720p, Auto is 4x, about the panel's size, and 2x gives 640x344 with
 twice the rows. Any other app keeps 320x170. The size is fixed when the
 window opens: a device app has no link to hear a resize on.

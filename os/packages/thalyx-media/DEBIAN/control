@@ -1,0 +1,16 @@
+Package: thalyx-media
+Version: @THALYX_VERSION@
+Architecture: arm64
+Maintainer: Thalyx OS <mohamedation@users.noreply.github.com>
+Section: graphics
+Priority: optional
+Depends: thalyx (>= @THALYX_VERSION@), libstdc++6, libjpeg62-turbo,
+ libavformat61, libavcodec61, libavutil59, libswscale8, libswresample5, libpulse0,
+ libwebp7, libwebpdemux2, libavfilter10, libass9, libheif1, libheif-plugin-ffmpegdec,
+ libraw23
+Description: the Thalyx OS pictures, video and music app
+ Media shows pictures, plays video and music, and browses them as a
+ gallery. thalyx-mediad, its helper, decodes: ffmpeg's libraries for most
+ formats, libheif for phone photos, LibRaw for camera RAW, libwebpdemux for
+ animated WebP and libass for subtitles. libavfilter, libass, libheif and
+ LibRaw load only when a file needs them.

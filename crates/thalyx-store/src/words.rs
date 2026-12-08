@@ -1,0 +1,179 @@
+//! What the Store says, in one place.
+
+use thalyx_app::Tone;
+use thalyx_core::store::{Flags, Outcome};
+use thalyx_core::update::size_text;
+
+/// Help's About section.
+pub const ABOUT: &str = "The Store lists every app in M5Stack's catalog, \
+read straight from M5. Each download must match the SHA-256 M5 gives for \
+it. Thalyx doesn't review the apps. Each runs in its own sandbox, apart from \
+your secrets and other apps. No account, no device ID.";
+
+/// Asked before installing apps named like a system package: what the
+/// install does to it. `names`: the Store apps' titles.
+pub fn shared(names: &[String]) -> (String, String) {
+    let line = "A system package has the same name. Installing replaces it, \
+and a system update may put it back over the app.";
+    match names {
+        [one] => (format!("Replace {one}?"), line.to_string()),
+        _ => (
+            format!("Replace {}?", names.join(", ")),
+            "System packages have the same names. Installing replaces them, \
+and a system update may put them back over the apps."
+                .to_string(),
+        ),
+    }
+}
+
+/// For a description the device can't draw.
+pub const NO_ENGLISH: &str = "M5's description of this app isn't in English yet.";
+
+/// What the app uses, in M5's permission words, as pills for its page.
+pub fn pills(f: Flags) -> Vec<(&'static str, Tone)> {
+    [
+        (Flags::SERVICE, "Service"),
+        (Flags::NETWORK, "Network"),
+        (Flags::CAMERA, "Camera"),
+        (Flags::MICROPHONE, "Mic"),
+        (Flags::HARDWARE, "Pins"),
+        (Flags::DISPLAY, "Display"),
+        (Flags::IMU, "Motion"),
+    ]
+    .into_iter()
+    .filter(|(b, _)| f.has(*b))
+    .map(|(_, w)| (w, Tone::Info))
+    .collect()
+}
+
+/// The most letters a tile's name shows whole, in its 73 px.
+pub const TILE_LETTERS: usize = 8;
+
+/// What the list of installed apps is called, on its tile, its row and
+/// in the top bar: "Installed" would lose its end on a tile.
+pub const MY_APPS: &str = "My apps";
+
+/// A category's Lucide icon and its short name for a tile, of at most
+/// [`TILE_LETTERS`].
+pub fn category(name: &str) -> (&'static str, &str) {
+    match name {
+        "Games" => ("gamepad-2", "Games"),
+        "Radio & Comms" => ("radio-tower", "Radio"),
+        "Hardware & IoT" => ("cpu", "Hardware"),
+        "System Tools" => ("wrench", "Tools"),
+        "Media" => ("music", "Media"),
+        "Creative & Office" => ("palette", "Creative"),
+        "Security" => ("shield", "Security"),
+        "Lifestyle" => ("heart", "Life"),
+        "AI" => ("sparkles", "AI"),
+        "Development" => ("code-xml", "Dev"),
+        "Education" => ("graduation-cap", "Learn"),
+        "Emulators" => ("joystick", "Retro"),
+        other => ("package", other),
+    }
+}
+
+/// A failed run, for a toast: what went wrong, in a few words.
+pub fn outcome(o: Outcome, op: &str, title: &str) -> String {
+    match o {
+        Outcome::Offline => "No network: join Wi-Fi in Settings".into(),
+        Outcome::BadSignature => "The app list failed its signature check".into(),
+        Outcome::Stale => "The app list is out of date. Try again later".into(),
+        Outcome::Clock => "The clock is behind: set it in Settings".into(),
+        Outcome::Checksum => format!("{title} didn't match the list. Nothing changed"),
+        Outcome::Depends => format!("{title} needs a package Thalyx OS lacks"),
+        Outcome::Locked => "Another install is running. Try again soon".into(),
+        Outcome::Space => "Not enough space".into(),
+        Outcome::Battery => "Battery low: charge to install".into(),
+        _ if op == "refresh" => "Couldn't get the app list".into(),
+        _ if op == "remove" => format!("Couldn't remove {title}"),
+        _ => format!("Couldn't install {title}"),
+    }
+}
+
+/// "AcidZero · 0.2.0 · 58 KB".
+pub fn line(author: &str, version: &str, size: u64) -> String {
+    let mut parts = Vec::new();
+    if !author.is_empty() {
+        parts.push(author.to_string());
+    }
+    parts.push(version.to_string());
+    parts.push(size_text(size));
+    parts.join(" \u{b7} ")
+}
+
+pub fn apps(n: usize) -> String {
+    match n {
+        1 => "1 app".into(),
+        n => format!("{n} apps"),
+    }
+}
+
+pub fn updates(n: usize) -> String {
+    match n {
+        1 => "1 app update".into(),
+        n => format!("{n} app updates"),
+    }
+}
+
+/// How long ago the list was fetched: "today", "3 days ago".
+pub fn age(secs: u64) -> String {
+    match secs / 86_400 {
+        0 => "today".into(),
+        1 => "yesterday".into(),
+        n => format!("{n} days ago"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shared_name_is_asked_about_by_title() {
+        let (title, line) = shared(&["Loki".into()]);
+        assert_eq!(title, "Replace Loki?");
+        assert!(line.starts_with("A system package"));
+        let (title, line) = shared(&["Loki".into(), "Htop".into()]);
+        assert_eq!(title, "Replace Loki, Htop?");
+        assert!(line.starts_with("System packages"));
+    }
+
+    #[test]
+    fn a_tile_s_name_fits_its_tile() {
+        let names = [
+            "Games",
+            "Radio & Comms",
+            "Hardware & IoT",
+            "System Tools",
+            "Media",
+            "Creative & Office",
+            "Security",
+            "Lifestyle",
+            "AI",
+            "Development",
+            "Education",
+            "Emulators",
+        ];
+        for n in names {
+            let short = category(n).1;
+            assert!(short.len() <= TILE_LETTERS, "{short}");
+        }
+        assert!(MY_APPS.len() <= TILE_LETTERS);
+    }
+
+    #[test]
+    fn pills_are_m5s_words_and_all_info() {
+        let p = pills(Flags::parse("service,scripts,network,camera"));
+        assert_eq!(
+            p.iter().map(|(w, _)| *w).collect::<Vec<_>>(),
+            ["Service", "Network", "Camera"]
+        );
+        assert!(p.iter().all(|(_, t)| *t == Tone::Info));
+    }
+
+    #[test]
+    fn a_line_skips_a_missing_author() {
+        assert_eq!(line("", "1.0", 2048), "1.0 \u{b7} 2 kB");
+    }
+}

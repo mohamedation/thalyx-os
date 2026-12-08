@@ -1,0 +1,30 @@
+[package]
+name = "thalyx-settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Settings for the CardputerZero, a thalyx app"
+
+[[bin]]
+name = "thalyx-settings"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-ui.workspace = true
+# The app list, pins, rfkill and the backlight are the device's, shared with
+# the shell.
+thalyx-core.workspace = true
+# BlueZ on the system bus: the Bluetooth page follows its signals.
+thalyx-dbus.workspace = true
+
+# The mockups double as fixtures: `cargo test` draws every page under the
+# design lint.
+[[example]]
+name = "mockups"
+test = true
+
+[[example]]
+name = "setup_mockups"
+test = true

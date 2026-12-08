@@ -1,12 +1,12 @@
 // Pictures as the helpers pass them around: YUV 4:2:0 planes, a view of
-// someone else's pixels, and RGB565 packing. Shared by gh0st-camd and
-// gh0st-mediad.
+// someone else's pixels, and RGB565 packing. Shared by thalyx-camd and
+// thalyx-mediad.
 #pragma once
 
 #include <cstdint>
 #include <vector>
 
-namespace gh0st {
+namespace thalyx {
 
 // A full-range 4:2:0 picture with packed planes.
 struct Yuv420 {
@@ -77,4 +77,4 @@ inline uint16_t yuv565Video(int y, int u, int v)
                    clamp8((y + 541 * u) >> 8));
 }
 
-} // namespace gh0st
+} // namespace thalyx

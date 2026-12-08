@@ -2,7 +2,7 @@
 
 Keyboard makes the CardputerZero a keyboard, mouse and media remote for a
 computer or a phone, over Bluetooth LE or a USB cable. It is an SDK app,
-`crates/gh0st-keyboard`, with its own binary, `gh0st-keyboard`.
+`crates/thalyx-keyboard`, with its own binary, `thalyx-keyboard`.
 
 ## Screens
 
@@ -74,7 +74,7 @@ HID over GATT through BlueZ, on the system bus as the user. No root.
   come back, for 2 minutes. None runs while a host is connected.
 - The agent shows pairing codes and refuses pairing outside the Pair screen.
 - Classic Bluetooth (BR/EDR) is off while the Pair screen is open
-  (`gh0st-helper bt-classic off`, then `on`, through the kernel's management
+  (`thalyx-helper bt-classic off`, then `on`, through the kernel's management
   socket). Android, seeing a classic side on a device it pairs with over LE,
   looks for a classic keyboard there and never starts the LE one. Pairing
   with classic off makes it an LE keyboard for good; classic comes back
@@ -99,7 +99,7 @@ HID over GATT through BlueZ, on the system bus as the user. No root.
 With the side switch on Slave, the right-hand USB-C port is a USB device.
 That cuts the hub: the USB-A port, Ethernet and the other USB-C.
 
-`gh0st-helper usb-hid hold` (root, through pkexec, no password) builds a
+`thalyx-helper usb-hid hold` (root, through pkexec, no password) builds a
 configfs gadget with three HID functions: a boot keyboard with its lights,
 a boot mouse and consumer control. It binds the board's controller and
 sends `node NAME PATH` for each with the `/dev/hidgN` node open, over its
@@ -119,7 +119,7 @@ per node and tries again every 4 ms, only while reports wait.
 | not attached, with the hub on the bus | Set the side switch to Slave |
 | anything else | Plug into a computer or phone |
 
-The gadget is `1d6b:0104`, "Gh0st Keyboard" by "Gh0st", serial `gh0st`:
+The gadget is `1d6b:0104`, "Thalyx Keyboard" by "Thalyx", serial `thalyx`:
 nothing in it names the device or its owner.
 
 A Mac shows its Keyboard Setup Assistant for the gadget, as for any USB

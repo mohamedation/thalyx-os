@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace gh0st {
+namespace thalyx {
 
 struct Source {
     std::string name, desc;
@@ -58,4 +58,4 @@ private:
     int rate_ = 0;
 };
 
-} // namespace gh0st
+} // namespace thalyx

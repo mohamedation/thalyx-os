@@ -13,14 +13,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The top bar's clock, fixed so two runs draw the same frames.
-export GH0ST_CLOCK=9:41
+export THALYX_CLOCK=9:41
 
 render() {
     rm -rf mockups
-    cargo run -q -p gh0st-ui --example design >/dev/null 2>&1
+    cargo run -q -p thalyx-ui --example design >/dev/null 2>&1
     for toml in crates/*/Cargo.toml; do
         grep -q '^name = "mockups"' "$toml" || continue
-        crate=$(sed -n 's/^name = "\(gh0st[a-z0-9-]*\)"$/\1/p' "$toml" | head -1)
+        crate=$(sed -n 's/^name = "\(thalyx[a-z0-9-]*\)"$/\1/p' "$toml" | head -1)
         cargo run -q -p "$crate" --example mockups >/dev/null 2>&1
     done
     find mockups -name '*.png' -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256

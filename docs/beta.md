@@ -21,8 +21,7 @@ When this repo publishes an image, download it from
 [mohamedation/thalyx-os releases](https://github.com/mohamedation/thalyx-os/releases).
 Until then, build with `os/build.sh` ([image-build.md](image-build.md)).
 
-1. Get `*-release-DATE.img.xz` and its `.sha256` (names may still say `gh0st`
-   until the rename pass).
+1. Get `thalyx-release-DATE.img.xz` and its `.sha256`.
 2. Optional: check the download. In the folder that holds both, run
    `shasum -a 256 -c --ignore-missing FILE.sha256` (macOS) or
    `sha256sum -c --ignore-missing FILE.sha256` (Linux).
@@ -118,7 +117,7 @@ and include:
 - Wi-Fi is 2.4 GHz only: that is the chip. Its firmware has no monitor
   mode. A USB adapter can do it: the image carries firmware for the common
   monitor-capable chips (Atheros AR9271, Ralink RT5370, MediaTek MT7601U and
-  MT7612U, Realtek RTL8812AU and RTL8811AU, and more; `gh0st-wifi`).
+  MT7612U, Realtek RTL8812AU and RTL8811AU, and more; `thalyx-wifi`).
 - The HDMI desktop is a work in progress.
 - The hotspot takes the Wi-Fi: the device leaves its network while it runs.
 - The training runs only in setup.

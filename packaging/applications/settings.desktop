@@ -2,8 +2,8 @@
 Type=Application
 Name=Settings
 Comment=Display, sound, appearance
-Exec=/usr/bin/gh0st-settings
-Icon=gh0st:settings
+Exec=/usr/bin/thalyx-settings
+Icon=thalyx:settings
 Terminal=false
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

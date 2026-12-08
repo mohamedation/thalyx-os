@@ -5,7 +5,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-namespace gh0st {
+namespace thalyx {
 
 static const size_t MAX = 8192;
 
@@ -147,4 +147,4 @@ std::string pathOf(const std::string &field)
     return out;
 }
 
-} // namespace gh0st
+} // namespace thalyx

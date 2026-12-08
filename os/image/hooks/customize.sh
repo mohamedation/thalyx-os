@@ -5,7 +5,7 @@ set -euo pipefail
 root=$1
 ch() { chroot "$root" "$@"; }
 
-# The build's apt sources and dpkg options go. gh0st-base ships the
+# The build's apt sources and dpkg options go. thalyx-base ships the
 # device's own.
 rm -f "$root/etc/apt/sources.list" "$root"/etc/apt/apt.conf.d/99mmdebstrap \
     "$root"/etc/dpkg/dpkg.cfg.d/99mmdebstrap
@@ -14,11 +14,11 @@ echo zero > "$root/etc/hostname"
 printf '127.0.0.1\tlocalhost\n127.0.1.1\tzero\n::1\t\tlocalhost ip6-localhost ip6-loopback\n' > "$root/etc/hosts"
 
 # No user: first-boot setup (docs/setup.md) makes UID 1000 on the device.
-# Its marker starts gh0st-setup.service and keeps the shell off until setup
+# Its marker starts thalyx-setup.service and keeps the shell off until setup
 # hands over.
-install -d -m 755 "$root/var/lib/gh0st"
-install -d -m 700 "$root/var/lib/gh0st/setup-home"
-: > "$root/var/lib/gh0st/setup"
+install -d -m 755 "$root/var/lib/thalyx"
+install -d -m 700 "$root/var/lib/thalyx/setup-home"
+: > "$root/var/lib/thalyx/setup"
 
 # /home shares the root filesystem. The bind mount keeps it nodev,nosuid.
 # /boot/firmware mounts on first use: at boot it held sysinit.target, and
@@ -32,7 +32,7 @@ FSTAB
 # Only the units in our presets stay enabled. The tmpfiles timer is static,
 # so it is masked: /tmp is a tmpfs and the daily wakeup buys nothing.
 # systemd-backlight would restore the brightness saved at shutdown, often 0
-# after the screen timed out; the driver starts it lit and gh0st restores
+# after the screen timed out; the driver starts it lit and thalyx restores
 # the user's level. Stock masks it too.
 ch systemctl preset-all >/dev/null 2>&1
 ch systemctl --global preset-all >/dev/null 2>&1

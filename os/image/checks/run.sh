@@ -36,7 +36,7 @@ done < <(words "$M/deny.list" "$V/deny.list")
 if [ -z "$hits" ]; then ok "nothing from the deny list"; else bad "denied packages:$hits"; fi
 
 # Raspberry Pi builds only where lock.json pins them.
-rpt=$(awk -F'\t' '$2 ~ /rpt/ && $1 !~ /^gh0st-/ {print $1}' "$R/packages.tsv" | sort)
+rpt=$(awk -F'\t' '$2 ~ /rpt/ && $1 !~ /^thalyx-/ {print $1}' "$R/packages.tsv" | sort)
 allowed=$(jq -r '.rpt[].name' "$LOCK" | sort)
 extra=$(comm -23 <(echo "$rpt") <(echo "$allowed"))
 if [ -z "$extra" ]; then ok "rpt packages all pinned in lock.json"; else bad "unpinned rpt packages: $extra"; fi
@@ -75,7 +75,7 @@ for kind in system user; do
     fi
 done
 # One timer: the daily update check, which the user can turn off.
-if grep '\.timer enabled' "$R/units-system.txt" | grep -qv '^gh0st-update-daily\.timer '; then
+if grep '\.timer enabled' "$R/units-system.txt" | grep -qv '^thalyx-update-daily\.timer '; then
     bad "a timer other than the daily update check is enabled"
 else
     ok "only the update check's timer"
@@ -95,7 +95,7 @@ if grep -E 'var/lib/apt/lists/[^/]+_' "$list" | grep -q .; then bad "apt lists i
 if grep -q 'system-connections/.' "$list"; then bad "Wi-Fi profiles in the image"; else ok "no Wi-Fi profiles"; fi
 
 # First-boot setup makes the user: its marker, no UID 1000 yet, root locked.
-if grep -qE ' \./var/lib/gh0st/setup$' "$list"; then ok "setup's marker present"; else bad "no setup marker"; fi
+if grep -qE ' \./var/lib/thalyx/setup$' "$list"; then ok "setup's marker present"; else bad "no setup marker"; fi
 if tar -xOf "$build/rootfs.tar" ./etc/passwd | awk -F: '$3 == 1000 {f = 1} END {exit !f}'; then
     bad "a UID 1000 user in the image"
 else
@@ -144,10 +144,10 @@ else
     bad "setuid or setgid bits wrong:"
     cat "$build/modes.txt"
 fi
-if [ "$(stat -c %i "$tree/usr/bin/gh0st")" = "$(stat -c %i "$tree/usr/libexec/gh0st-helper")" ]; then
-    ok "gh0st-helper is a hard link to gh0st"
+if [ "$(stat -c %i "$tree/usr/bin/thalyx")" = "$(stat -c %i "$tree/usr/libexec/thalyx-helper")" ]; then
+    ok "thalyx-helper is a hard link to thalyx"
 else
-    bad "gh0st-helper is not a hard link to gh0st"
+    bad "thalyx-helper is not a hard link to thalyx"
 fi
 
 # Our systemd-user-sessions is systemd's but for network.target.
@@ -184,13 +184,13 @@ else
     ok "depmod finds no unknown symbols"
 fi
 
-# USB Wi-Fi firmware: every name gh0st-wifi's drivers ask for is there.
+# USB Wi-Fi firmware: every name thalyx-wifi's drivers ask for is there.
 # ath9k_htc asks for 1.4.0 and loads htc_9271.fw (1.3) when that's absent.
 # mt76x0u names the PCIe chip's file too, and rtw88_8822c a wake-on-LAN one.
 optional=" ath9k_htc/htc_9271-1.4.0.fw ath9k_htc/htc_7010-1.4.0.fw mediatek/mt7610e.bin rtw88/rtw8822c_wow_fw.bin "
 fwdir=$tree/usr/lib/firmware
 gone=
-for m in $(words "$OS/packages/gh0st-wifi/drivers"); do
+for m in $(words "$OS/packages/thalyx-wifi/drivers"); do
     ko=$(find "$tree/usr/lib/modules/$kver" -name "$m.ko*" | head -1)
     [ -n "$ko" ] || { gone="$gone $m(no module)"; continue; }
     for n in $(modinfo -F firmware "$ko"); do

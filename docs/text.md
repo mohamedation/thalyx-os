@@ -5,10 +5,10 @@ screen, so a gigabyte log opens as fast as a short note. Up to four files
 are open at once.
 
 ```sh
-gh0st-text [FILE]
-cargo run -p gh0st-text --example mockups   # writes mockups/text/*.png
-cargo run --release -p gh0st-text --example corpus -- DIR   # test files
-cargo run --release -p gh0st-text --example bench -- FILE   # timings
+thalyx-text [FILE]
+cargo run -p thalyx-text --example mockups   # writes mockups/text/*.png
+cargo run --release -p thalyx-text --example corpus -- DIR   # test files
+cargo run --release -p thalyx-text --example bench -- FILE   # timings
 ```
 
 ## Opening
@@ -21,7 +21,7 @@ cargo run --release -p gh0st-text --example bench -- FILE   # timings
   end, the top bar shows how far it has read, and the line count is a
   guess.
 - For a file past 8 MB, a reader process brings it into memory at idle IO
-  priority (`gh0st-text --warm`). The index, find and save take only what is
+  priority (`thalyx-text --warm`). The index, find and save take only what is
   there and try again 15 ms later, so the card's pace and its stalls never
   freeze the page. The reader dies with the editor.
 - A file with a NUL in its first 64 KB opens as hex, read only.
@@ -194,7 +194,7 @@ so a scheme file colours code too.
 
 What Text must meet. `examples/bench.rs` checks the times and heap use
 against them, on a host or the device, over the 1 GB log from
-`examples/corpus.rs`. `scripts/measure.sh gh0st-text` reads PSS and
+`examples/corpus.rs`. `scripts/measure.sh thalyx-text` reads PSS and
 wakes. The panel's send comes on top of a key's time; it is in
 `panel-driver.md`.
 

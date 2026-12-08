@@ -6,7 +6,7 @@
 #include <memory>
 #include <new>
 
-namespace gh0st {
+namespace thalyx {
 
 void onJpegError(j_common_ptr c)
 {
@@ -411,4 +411,4 @@ void unorientRect(int o, double W, double H, double &x, double &y, double &w, do
     h = nh;
 }
 
-} // namespace gh0st
+} // namespace thalyx

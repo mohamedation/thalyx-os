@@ -2,9 +2,9 @@
 Type=Application
 Name=Terminal
 Comment=Shell, tabs, history
-Exec=/usr/bin/gh0st-term
-Icon=gh0st:square-terminal
+Exec=/usr/bin/thalyx-term
+Icon=thalyx:square-terminal
 Terminal=false
-X-Gh0st-Background=true
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Background=true
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

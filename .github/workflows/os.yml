@@ -1,17 +1,14 @@
-# Builds the Gh0st OS release image on an arm64 runner and runs the tier 1
+# Builds the Thalyx OS release image on an arm64 runner and runs the tier 1
 # checks. Same script as on the Mac (os/build.sh). A v* tag also attaches
 # the image to its release; apt.yml publishes the tag's packages. A push to
 # dev replaces the test build: one prerelease that never becomes Latest.
 name: os
 
+# Manual only for now: avoid burning Actions minutes on every push.
+
 on:
-  push:
-    branches: [main, dev, image]
-    tags: ['v*']
-    paths: [os/**, crates/**, packaging/**, Cargo.lock, .github/workflows/os.yml]
-  pull_request:
-    paths: [os/**, crates/**, packaging/**, Cargo.lock, .github/workflows/os.yml]
   workflow_dispatch:
+
 
 permissions:
   # A tag's run attaches the image to the release.
@@ -42,7 +39,7 @@ jobs:
         run: os/build.sh check release
       - uses: actions/upload-artifact@v4
         with:
-          name: gh0st-release
+          name: thalyx-release
           path: |
             os/out/*.img.xz
             os/out/*.bmap
@@ -57,7 +54,7 @@ jobs:
           tag="${{ github.ref_name }}"
           # apt.yml may have made the release first.
           gh release view "$tag" >/dev/null 2>&1 ||
-            gh release create "$tag" --title "Gh0st OS $tag" \
+            gh release create "$tag" --title "Thalyx OS $tag" \
               --notes "Flash the .img.xz (scripts/flash.sh, or bmaptool with the .bmap). Updates come from the stable apt suite: docs/updates.md." ||
             true
           gh release upload "$tag" os/out/*.img.xz os/out/*.bmap os/out/*.sha256 --clobber
@@ -70,7 +67,7 @@ jobs:
           tag=test-build
           gh release delete "$tag" --yes --cleanup-tag || true
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Gh0st OS test build" \
+            --title "Thalyx OS test build" \
             --notes "A build of dev, ${GITHUB_SHA::7}, for testers. Not a release: it can break.
           Flash the .img.xz (scripts/flash.sh, or bmaptool with the .bmap). On a device, Settings > System > Updates > Channel > Edge gets the same builds as updates." \
             os/out/*.img.xz os/out/*.bmap os/out/*.sha256

@@ -1,6 +1,6 @@
 # The terminal
 
-`gh0st-term`, in `crates/gh0st-term`. It replaces stock APPLaunch's built-in
+`thalyx-term`, in `crates/thalyx-term`. It replaces stock APPLaunch's built-in
 CLI page and runs `Terminal=true` apps (`apps.md`).
 
 ## On the screen
@@ -133,13 +133,13 @@ The menu's More settings, or `s` in scroll mode. Saved in `~/.config/cardputerze
 
 | Key | Values | Default |
 |---|---|---|
-| `gh0st.term.zoom` | index into the face's sizes | 0 |
-| `gh0st.term.mode` | `magnify`, `fit` | `magnify` |
-| `gh0st.term.window` | `80x24`, `100x30`, `120x40`, `132x43` | `80x24` |
-| `gh0st.term.bar` | top bar | on |
-| `gh0st.term.history_kb` | history for all tabs together | 1024 |
-| `gh0st.term.cursor` | `block`, `underline`, `bar` | `block` |
-| `gh0st.term.alt_esc` | Alt sends Esc first | on |
+| `thalyx.term.zoom` | index into the face's sizes | 0 |
+| `thalyx.term.mode` | `magnify`, `fit` | `magnify` |
+| `thalyx.term.window` | `80x24`, `100x30`, `120x40`, `132x43` | `80x24` |
+| `thalyx.term.bar` | top bar | on |
+| `thalyx.term.history_kb` | history for all tabs together | 1024 |
+| `thalyx.term.cursor` | `block`, `underline`, `bar` | `block` |
+| `thalyx.term.alt_esc` | Alt sends Esc first | on |
 
 ## What programs can do
 

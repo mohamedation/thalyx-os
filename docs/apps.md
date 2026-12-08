@@ -4,44 +4,45 @@ This page is the contract between the shell and every app, stock or ours.
 Everything past the home screen is an app, Settings and the terminal included.
 SDK apps get all of it through the SDK: Rust (`sdk.md`), C and C++
 (`sdk-c.md`) and Python (`sdk-python.md`). Apps in other languages, and
-apps that draw their own, use this page directly. `skills/gh0st-app` is the short guide for app
+apps that draw their own, use this page directly. `skills/thalyx-app` is the short guide for app
 developers, with a starter app and a skill for AI agents.
 
-The `gh0st` package provides `applaunch`, the stock launcher's package
+The `thalyx` package provides `applaunch`, the stock launcher's package
 name, so a Store app that depends on it installs. Nothing of the stock
 launcher ships.
 
 ## Finding apps
 
 - The shell reads `.desktop` files in `/usr/share/APPLaunch/applications`
-  (stock and Store installs) and `/usr/share/gh0st/applications` (ours).
+  (stock and Store installs) and `/usr/share/thalyx/applications` (ours).
 - It reads these keys: `Name`, `Exec`, `Icon`, `Comment`, `TryExec`,
   `Terminal`, `Sysplause`, `Hidden`, `NoDisplay`, `MimeType`, `Type` (which
-  must be `Application`), and our own `X-Gh0st-Background` (see Pausing)
-  and `X-Gh0st-Sandbox`, which only our own apps
+  must be `Application`), and our own `X-Thalyx-Background` (see Pausing)
+  and `X-Thalyx-Sandbox`, which only our own apps
   may use (`isolation.md`, Leaving).
-- `X-Gh0st-Permissions` names what the app needs from its sandbox. A
+- `X-Thalyx-Permissions` names what the app needs from its sandbox. A
   request only: the shell asks the user about what is off by default
   before the first open (`isolation.md`, What an app asks for).
-- `X-Gh0st-SDK=1` says the app was built on SDK v1, digits only. The
+- `X-Thalyx-SDK=1` says the app was built on SDK v1, digits only. The
   shell speaks to it as that SDK expects, and an app on a major newer
   than the shell knows doesn't open: the shell says it needs a newer
-  Gh0st OS. An SDK app also says it in its `hello` (Shell link), which
+  Thalyx OS. An SDK app also says it in its `hello` (Shell link), which
   wins; this key lets any app say it, and gets the first `hello` right.
   Without either, the app is on this raw contract.
-- `X-Gh0st-Screen=any` says the app lays out on a screen of any size, as SDK
+- `X-Thalyx-Screen=any` says the app lays out on a screen of any size, as SDK
   apps do. On the TV its window gets a screen of its own size at the
-  user's scale, and `GH0ST_KEYS=apart` says no keys sit under it. Without
+  user's scale, and `THALYX_KEYS=apart` says no keys sit under it. Without
   it an app gets the panel's 320x170, scaled up.
+- The same keys under `X-Gh0st-*` still parse, for older apps.
 - `Hidden=true` drops the entry. `NoDisplay=true` keeps it off home and
   Settings > Apps, but it may still open files.
 - `Exec` follows the stock rule. It contains no `| & ; < > $ \` or backtick,
   and it starts with an absolute path to an executable or with one of
   `bash python3 vim vi nano sh`.
 - `Icon` is a PNG path, absolute or relative to `/usr/share/APPLaunch`, or
-  `gh0st:<name>` for a symbol built into gh0st. Without an icon the shell
+  `thalyx:<name>` for a symbol built into thalyx. Without an icon the shell
   shows the first letter of the name. Stock drops such an entry.
-- A system app is one in `/usr/share/gh0st/applications` with a `gh0st:`
+- A system app is one in `/usr/share/thalyx/applications` with a `thalyx:`
   icon, such as Settings and Terminal. Its symbol draws in the theme's
   accent on the same neutral badge as a PNG icon. Every other symbol or
   letter badge takes a tint picked from the app's file name.
@@ -65,13 +66,13 @@ go in `Exec`, with a field code:
 | `%U` | Every URI |
 
 ```ini
-Exec=/usr/bin/gh0st-text %f
+Exec=/usr/bin/thalyx-text %f
 MimeType=text/plain;
 ```
 
 An entry without a field code opens no files.
 
-- **Types.** gh0st names a file's type as shared-mime-info does: a known file
+- **Types.** thalyx names a file's type as shared-mime-info does: a known file
   name, then the extension, then the first bytes, then UTF-8 text with no
   NUL. Every `text/*` type is a kind of `text/plain`, so an app that opens
   `text/plain` opens code too. `image/*` covers every picture.
@@ -83,7 +84,7 @@ An entry without a field code opens no files.
   a whole kind (text and code, pictures, video, music, folders), or goes
   back to the built-in choice.
 - **Desktop ids.** Our entries are also in `/usr/share/applications` as
-  `gh0st-<name>.desktop`, the ids `gio` and `xdg-mime` write into
+  `thalyx-<name>.desktop`, the ids `gio` and `xdg-mime` write into
   `mimeapps.list`. Either name picks the same app.
 - **Recent files.** Apps add what they open to
   `~/.local/share/recently-used.xbel`, the list GTK apps keep too. The
@@ -99,7 +100,7 @@ An entry without a field code opens no files.
   the shell says to close it first: nothing it holds is lost.
 - **The way back** is a stack. Files opens Text, Text opens the chooser: each
   close brings back the one before.
-- From the terminal, `gh0st open <path>` does the same.
+- From the terminal, `thalyx open <path>` does the same.
 
 ## Running
 
@@ -115,10 +116,10 @@ An entry without a field code opens no files.
   | `LV_LINUX_FBDEV_DEVICE`, `APPLAUNCH_LINUX_FBDEV_DEVICE` | The panel, usually `/dev/fb_lcd` |
   | `LV_LINUX_KEYBOARD_DEVICE`, `APPLAUNCH_LINUX_KEYBOARD_DEVICE` | The keyboard's evdev node. In a sandbox that path is the app's own keyboard (Keys) |
   | `APPLAUNCH_LINUX_KEYBOARD_MAP` | The symbol-layer map file |
-  | `GH0ST_SYSPLAUSE` | `1` when a terminal should wait for a key after its command exits |
+  | `THALYX_SYSPLAUSE` | `1` when a terminal should wait for a key after its command exits |
   | `CAMERA_APP_KEYBOARD_GRAB` | `false`: the stock camera grabs the keyboard otherwise |
-  | `GH0ST_SHELL_FD` | The app's end of the shell link (Shell link) |
-  | `PULSE_PROP` | `gh0st.app=<desktop file stem>`, which names the app's sound streams |
+  | `THALYX_SHELL_FD` | The app's end of the shell link (Shell link) |
+  | `PULSE_PROP` | `thalyx.app=<desktop file stem>`, which names the app's sound streams |
 
 - **Keys.** No app reads the keys typed into another, or types into one:
   - An app on the link that answers `hello` with `keys` (every SDK app)
@@ -126,7 +127,7 @@ An entry without a field code opens no files.
   - A sandboxed app sees one input device: a keyboard of its own, at the
     device keyboard's paths (`/dev/input/by-path/platform-3f804000.i2c-event`,
     `/dev/input/cardputer-zero-internal`). Root's helper makes it at the
-    app's start (`gh0st-helper app-keyboard`, uinput), and the shell types
+    app's start (`thalyx-helper app-keyboard`, uinput), and the shell types
     into it only while the app is in front. As the app leaves the front, the
     keys held go up in it.
   - While either kind is in front, the shell holds the device's keyboard
@@ -151,7 +152,7 @@ An entry without a field code opens no files.
 ## Shell link
 
 Each app has a socket to the shell, for the messages below. An app draws
-all 170 rows, its own action bar included. Where gh0st's panel driver
+all 170 rows, its own action bar included. Where thalyx's panel driver
 holds overlays, the shell offers to draw the top bar (`hello 5 bar`): the
 app sends what the bar shows with `bar`, leaves its top rows blank, and
 keeps no clock or battery of its own. Elsewhere, and with no shell, the app
@@ -164,7 +165,7 @@ never speaks on the link sees no change, and gets no pointer.
 ### Transport
 
 - Every app gets one end of a `socketpair(AF_UNIX, SOCK_SEQPACKET)`.
-  `GH0ST_SHELL_FD` holds its fd number. Without that variable there is no
+  `THALYX_SHELL_FD` holds its fd number. Without that variable there is no
   shell.
 - Set `FD_CLOEXEC` on the fd once you have it, so your children don't inherit
   it.
@@ -192,7 +193,7 @@ Each packet carries one message, in UTF-8. Tabs separate the fields:
   before never offers it.
 - **An SDK major** goes in the app's `hello` as `sdk=1`, after the
   version. The shell then speaks to the app as that SDK expects: one
-  table in `gh0st-core` (`link::for_sdk`) maps each major to the link
+  table in `thalyx-core` (`link::for_sdk`) maps each major to the link
   version and the words its `hello` offers. Major 1 gets all of
   version 5, as an app with no major does. A shell from before ignores
   the word.
@@ -214,7 +215,7 @@ App to shell:
 | `toast` text | A short message above the bottom bar for 1.5 s. Not shown while the device is locked |
 | `awake` `1` or `0` | Keep the screen on while the app is in front, for a player or a clock. `0` lets it go dark again |
 | `open` name | Bring up app `name` (its desktop file stem, or the program its `Exec` runs). Only the app in front may ask. It pauses, and comes back when `name` closes |
-| `sound` name | Play a system sound: `move`, `select`, `back`, `open`, `close`, `lock`, `unlock`, `error`, `notice`, `warn`, `boot`, `shutter`, `rec-start`, `rec-stop` or `count`. Only the app in front may ask, and only while the user has sounds on (`gh0st.sounds`): the app checks the setting, so a change in Settings counts at once. The shell plays nothing while dark or muted |
+| `sound` name | Play a system sound: `move`, `select`, `back`, `open`, `close`, `lock`, `unlock`, `error`, `notice`, `warn`, `boot`, `shutter`, `rec-start`, `rec-stop` or `count`. Only the app in front may ask, and only while the user has sounds on (`thalyx.sounds`): the app checks the setting, so a change in Settings counts at once. The shell plays nothing while dark or muted |
 | `open-file` path | Open a file in the app its type opens with, as `open` does. The path is absolute and the file exists. The shell toasts if none does |
 | `open-with` name path | Open a file in app `name`. The path is absolute and the file exists |
 | `leave` | Step back without closing: the app that opened this one comes back, or home, and this one runs on behind if it may (a player whose music plays on) |
@@ -225,7 +226,7 @@ Shell to app:
 
 | Message | Meaning |
 |---|---|
-| `hello` `5` [`bar`] [`pointer`] [`home`] [`keys`] | The protocol version, sent first, as the app starts: for an app's `X-Gh0st-SDK` major, what that SDK speaks. `bar`: the shell draws the top bar, if the app sends `bar`. `pointer`: the shell reads a mouse or a touchscreen, and sends `pointer`. `home`: the shell takes `home`. `keys`: the shell types into the app, if its `hello` says `keys` too |
+| `hello` `5` [`bar`] [`pointer`] [`home`] [`keys`] | The protocol version, sent first, as the app starts: for an app's `X-Thalyx-SDK` major, what that SDK speaks. `bar`: the shell draws the top bar, if the app sends `bar`. `pointer`: the shell reads a mouse or a touchscreen, and sends `pointer`. `home`: the shell takes `home`. `keys`: the shell types into the app, if its `hello` says `keys` too |
 | `key` code value | A key of the device's keyboard, as evdev gives it: 1 down, 0 up, 2 a repeat. Only to an app that answered `keys`, while it is in front |
 | `pointer` kind x y [n] | Version 5: the shell's mouse or a touch on the app's page, in screen pixels. `kind` is `press`, `release`, `move`, `wheel` (n notches, positive down), `cancel`, `menu` (the right button: the page's menu, on what is under it) or `back` (the middle or a side button: tap Esc). A press from a touchscreen ends in `touch`. A move comes only while the button is down. A release or a cancel goes to the app that had the press, wherever the pointer is. A cancel ends a press with no click: the mouse was pulled out, or the shell took it back |
 | `open` path | Open this file: another app opened it here. The app is in front |
@@ -261,7 +262,7 @@ slots belong to those keys. `design.md` has the rules; in short:
 
 ## The mouse
 
-The shell owns the mouse, as a desktop does. Where gh0st's panel driver
+The shell owns the mouse, as a desktop does. Where thalyx's panel driver
 holds overlays it reads every mouse, touchscreen and tablet in
 `/dev/input`, follows them coming and going with inotify, and never grabs
 one. On M5's driver, and on stock M5 OS, there is no mouse.
@@ -335,8 +336,8 @@ A notice is a small file, so any app, in any language, posts one without a
 daemon, and it waits even when the app is gone. The shell watches two
 folders with inotify:
 
-- `~/.local/state/gh0st/notify/` for apps,
-- `/var/lib/gh0st/notify/` for system services.
+- `~/.local/state/thalyx/notify/` for apps,
+- `/var/lib/thalyx/notify/` for system services.
 
 The file name is `<app>.<tag>`: `app` is the desktop file stem or the
 program name, `tag` names the notice. Both are lowercase letters, digits,
@@ -375,7 +376,7 @@ The shell runs these on the session bus before any app starts
 | `org.freedesktop.Notifications` | Each notification becomes a notice, as above. Its actions are chips; `ActionInvoked` and `NotificationClosed` go back to the poster. A program installed by root, in a folder only root writes, posts under its file name. Any other adds a hash of its path, so a copy can't post as the program it copies |
 | `org.freedesktop.ScreenSaver` | Inhibit keeps the app's screen on, as `awake 1` does. A program an app started counts as that app. Its holds and the portal's count together: the screen may dim once the last ends |
 | `org.freedesktop.portal.Desktop` | The XDG portal (`docs/portal.md`): files, opening, notifications, the look, inhibit, the user's name |
-| `org.gh0st.Clipboard` | One clipboard for every app: `Set(s mime, ay)`, `Get(s mime)`, `Types`, `Clear`, and `Changed`. Only the app in front, or a program it started, may use it. 1 MiB less 4 KiB at most: one D-Bus message carries it. The lock clears it, unless Settings > Privacy keeps it |
+| `org.thalyx.Clipboard` | One clipboard for every app: `Set(s mime, ay)`, `Get(s mime)`, `Types`, `Clear`, and `Changed`. Only the app in front, or a program it started, may use it. 1 MiB less 4 KiB at most: one D-Bus message carries it. The lock clears it, unless Settings > Privacy keeps it |
 
 The keyring's questions show on a shell screen. The app in front is parked
 for it, as Fn+K parks it, and gets `pause` and `resume` on its link.
@@ -411,7 +412,7 @@ for it, as Fn+K parks it, and gets `pause` and `resume` on its link.
   events to the device until every paused reader's queue overflows, so the
   app reads `SYN_DROPPED` instead of keys typed elsewhere. Ignore `EV_MSC`.
 - A stopped app's sound is parked. A stopped app leaves its streams open,
-  which keeps the codec and PipeWire running. `gh0st audio park` moves its
+  which keeps the codec and PipeWire running. `thalyx audio park` moves its
   uncorked playback and capture streams to a null sink of its own, and the
   codec sleeps. On resume, or once the app is gone, the sink is unloaded
   and PipeWire moves the streams back to the default device. An app that
@@ -425,7 +426,7 @@ for it, as Fn+K parks it, and gets `pause` and `resume` on its link.
   the switcher shows, with its CPU share. The first CPU figure comes 250 ms
   after opening. Nothing is read while the switcher is closed.
 - An app allowed to run in the background (Settings > Apps) is not stopped.
-  `X-Gh0st-Background=true` in its `.desktop` file makes that the default for
+  `X-Thalyx-Background=true` in its `.desktop` file makes that the default for
   an app that answered `hello`.
 - An app on the link gets `pause` when it leaves the front, whether it may run
   behind or not. The shell waits up to 100 ms for `paused`. The app then draws
@@ -535,14 +536,14 @@ the same.
 
 ## Terminal
 
-- The terminal command comes from `gh0st.terminal` in config.json, a key set
-  by hand: no screen sets it. The default is `/usr/bin/gh0st-term -e`, built
-  from `crates/gh0st-term`.
+- The terminal command comes from `thalyx.terminal` in config.json, a key set
+  by hand: no screen sets it. The default is `/usr/bin/thalyx-term -e`, built
+  from `crates/thalyx-term`.
 - The shell runs a `Terminal=true` entry as `<terminal> /bin/sh -c "<Exec>"`.
   A program in it that opens the panel and draws on it itself gets the
   screen: the terminal draws nothing until it closes the panel
   (`terminal.md`).
-- With `GH0ST_SYSPLAUSE=1`, the terminal waits for a key press after the
+- With `THALYX_SYSPLAUSE=1`, the terminal waits for a key press after the
   command exits, then exits.
 - Programs in it see `TERM=xterm-256color` and `COLORTERM=truecolor`. Each
   runs in its own session, so pausing the terminal's group never stops them,

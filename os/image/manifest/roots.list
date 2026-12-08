@@ -3,7 +3,7 @@
 systemd-sysv            init: systemd as PID 1
 udev                    device nodes and our rules
 dbus                    system bus: NetworkManager, BlueZ, logind
-dbus-user-session       session bus for UID 1000: PipeWire, gh0st
+dbus-user-session       session bus for UID 1000: PipeWire, thalyx
 libpam-systemd          logind, and linger for UID 1000
 kmod                    module loading
 sudo                    the device user's own admin commands, in the terminal
@@ -55,18 +55,18 @@ bluez                   Bluetooth, Settings and bluetoothctl
 polkitd                 authorizes Settings' root helper
 pkexec                  runs Settings' root helper
 openssh-server          SSH, off until the user turns it on in Settings
-gh0st-base              our configuration
-gh0st-kernel            kernel, drivers and firmware, pinned together
+thalyx-base              our configuration
+thalyx-kernel            kernel, drivers and firmware, pinned together
 xdg-user-dirs           ~/Music, ~/Pictures for the stock apps
 pipewire-pulse          audio server; stock apps speak PulseAudio
 wireplumber             PipeWire session manager; wpctl for volume
 libspa-0.2-bluetooth    Bluetooth audio: headphones and speakers through PipeWire
 pulseaudio-utils        pactl, which Music and Recorder run
 alsa-utils              amixer, aplay and arecord, which Store apps run; its boot restore is masked
-gh0st                   the shell and Settings
-gh0st-term              the terminal
-gh0st-camera            the Camera app and its libcamera helper
-gh0st-media             pictures, video and music, and their helper
-gh0st-desktop           the HDMI desktop: sway and light GTK apps, idle until opened
+thalyx                   the shell and Settings
+thalyx-term              the terminal
+thalyx-camera            the Camera app and its libcamera helper
+thalyx-media             pictures, video and music, and their helper
+thalyx-desktop           the HDMI desktop: sway and light GTK apps, idle until opened
 ffmpeg                  ffmpeg and ffprobe, for the terminal and Store apps
 m5cardputerzero-recorder stock Recorder app

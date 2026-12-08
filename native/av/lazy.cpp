@@ -5,7 +5,7 @@
 #include <mutex>
 #include <string>
 
-namespace gh0st::lazy {
+namespace thalyx::lazy {
 
 namespace {
 std::mutex m;
@@ -31,4 +31,4 @@ void *sym(const char *soname, const char *name)
     return dlsym(libs[soname], name);
 }
 
-} // namespace gh0st::lazy
+} // namespace thalyx::lazy

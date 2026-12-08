@@ -2,7 +2,7 @@
 
 The Store installs CardputerZero apps: the ones M5Stack lists in its own
 AppStore, from the same packages. It replaces M5's AppStore, which the image
-carried repacked as `gh0st-m5-appstore`. Migration `0002-store` removes that
+carried repacked as `thalyx-m5-appstore`. Migration `0002-store` removes that
 from devices that had it.
 
 ## What was wrong with M5's
@@ -27,8 +27,8 @@ launcher-v0.6.111 pins) and measured on the device (`hardware-facts.md`):
 ## How ours works
 
 ```text
-Store app ──> gh0st-helper store-install ──> /run/gh0st-store/job ──> gh0st-store.service
-gh0st store job: refresh ──> M5's registry.json ──> catalog, about, icons in /var/lib/gh0st/store
+Store app ──> thalyx-helper store-install ──> /run/thalyx-store/job ──> thalyx-store.service
+thalyx store job: refresh ──> M5's registry.json ──> catalog, about, icons in /var/lib/thalyx/store
                  install ──> deb from M5's release ──> SHA-256 ──> apt-get install ./x.deb
 Store app: reads those files and watches them with inotify
 ```
@@ -61,7 +61,7 @@ entry it can't read: see Left out, below. It does not judge what an app
 does.
 
 - **An app whose dependencies can't be met is listed.** Its install fails
-  before anything changes, and the Store says it needs a package Gh0st OS
+  before anything changes, and the Store says it needs a package Thalyx OS
   lacks. apt's own words are in the engine's `state` (`detail`).
 - **A name is only a name.** An app named like a Debian package, such as
   `loki`, is listed as a plain app. Before an install or Update all, the
@@ -92,7 +92,7 @@ The flags are M5's own permission words, as its registry gives them:
 
 ## Reading M5's registry
 
-`gh0st_core::registry` reads it. M5's registry is untrusted input:
+`thalyx_core::registry` reads it. M5's registry is untrusted input:
 
 - **Sources.** The registry from `raw.githubusercontent.com` (M5's own URL
   redirects to plain HTTP), `schema_version` 2 only. Their China copy
@@ -110,7 +110,7 @@ The flags are M5's own permission words, as its registry gives them:
 - **Text.** Control characters go, fields are capped, markdown becomes
   plain paragraphs. A field in Chinese or Japanese is taken from M5's `en`
   locale when there is one.
-- **The JSON reader** (`gh0st_core::json`) caps the input at 16 MB and the
+- **The JSON reader** (`thalyx_core::json`) caps the input at 16 MB and the
   nesting at 32, and never indexes past the end. A mutation test feeds it
   broken registries.
 - **A bad run changes nothing.** A registry that doesn't parse, lists no
@@ -119,12 +119,12 @@ The flags are M5's own permission words, as its registry gives them:
 
 `os/store/mirror.py` turns the same registry into a signed catalog on our
 Pages for engines that read that, by the same rules, plus the debs' own
-facts. `gh0st_core::registry`'s tests read its fixture registry and check
+facts. `thalyx_core::registry`'s tests read its fixture registry and check
 the result against `testdata/`.
 
 ## Files
 
-All in `/var/lib/gh0st/store`, written only by the engine, as root:
+All in `/var/lib/thalyx/store`, written only by the engine, as root:
 
 | File | What |
 |---|---|
@@ -134,8 +134,8 @@ All in `/var/lib/gh0st/store`, written only by the engine, as root:
 | `icon-cache/` | each app's icon at 48 px, `<package>.<key>.png`, the key from its URL and version; empty when it wasn't a usable PNG |
 | `state` | the last run: `refreshed`, `ended`, `op`, `outcome`, `packages`, `failed`, `detail` |
 
-`/run/gh0st-store` holds `progress` (the update engine's format) and `job`,
-what the helper asked for. Debs download to `/var/cache/gh0st/store`.
+`/run/thalyx-store` holds `progress` (the update engine's format) and `job`,
+what the helper asked for. Debs download to `/var/cache/thalyx/store`.
 
 ### The catalog
 
@@ -143,7 +143,7 @@ UTF-8, one record a line. Unknown keys are skipped, so an older device
 reads a newer catalog. A bad `app` line fails the whole file.
 
 ```text
-gh0st-store 1
+thalyx-store 1
 date 1763870000
 expires 1766462000
 about <sha256> <bytes>
@@ -161,22 +161,22 @@ least 13. `flags` is a comma list of M5's words, or `-`; a word this
 build doesn't know is skipped. `desktop` is the stem of the `.desktop`
 file the deb installs. M5's registry doesn't name it, so it is empty, and
 the stem comes from dpkg's file list (`/var/lib/dpkg/info/<package>.list`,
-`gh0st_core::store::desktop_of`) once the app is installed: Enter opens
+`thalyx_core::store::desktop_of`) once the app is installed: Enter opens
 it, and a removal reads it first to take the app off the unsandboxed
 list. An `app-pin` line reads as `app`, and fields past `desktop` are
-ignored. `gh0st_core::store` reads and writes it.
+ignored. `thalyx_core::store` reads and writes it.
 
 `about` has one app a line: the package, its description with `\n` for a
 paragraph, then `<sha256> <url>` for each screenshot, all tab-separated.
 `-` in place of the hash means none to check, as with every screenshot
 M5 lists.
 
-`icons` is `gh0st-icons 1`, then `<package> <offset> <length>` lines, a
+`icons` is `thalyx-icons 1`, then `<package> <offset> <length>` lines, a
 blank line, and the PNGs back to back.
 
 ## The engine and the helper
 
-`gh0st store job` runs as root in `gh0st-store.service`, as the update
+`thalyx store job` runs as root in `thalyx-store.service`, as the update
 engine does. It takes the update engine's lock without waiting: when that
 is held, the run ends as `locked`. The app never runs it itself.
 
@@ -191,33 +191,33 @@ The helper checks each name against Debian's grammar and the engine's
 catalog, refuses while an engine runs, writes `job` and starts the unit.
 The engine reads `job` once and deletes it. The password has the helper's
 5-minute grace, so a run of installs asks once. Debian version order
-(`gh0st_core::debver`) decides what is an update.
+(`thalyx_core::debver`) decides what is an update.
 
 - **Refresh.** curl fetches M5's registry (HTTPS only, compressed), and
   its China copy unless the job's mirror is GitHub (30 s at most, no
   retry: it is optional). The engine builds the catalog, `about` and the
   icon pack in a temporary folder. Icons the cache
   lacks download in one `curl --parallel` run, at most 2 MB each, and are
-  shrunk to 48 px under a pixel cap (`gh0st_ui::image::shrink_png`). An
+  shrunk to 48 px under a pixel cap (`thalyx_ui::image::shrink_png`). An
   icon that fails is left out, never the refresh. The catalog moves in
   last, so a failure leaves the old set whole. `about` and `icons` move
-  only when they changed. `GH0ST_STORE_REGISTRY` and
-  `GH0ST_STORE_CN_REGISTRY` point a test or host run at another URL or a
+  only when they changed. `THALYX_STORE_REGISTRY` and
+  `THALYX_STORE_CN_REGISTRY` point a test or host run at another URL or a
   file.
 - **Install.** A catalog a day old is refreshed first, and an expired one
   is never used. Each app is its own apt transaction: the deb downloads to
-  `/var/cache/gh0st/store/<sha256>.part` (root only, resumed after a
+  `/var/cache/thalyx/store/<sha256>.part` (root only, resumed after a
   failure), must match the catalog's SHA-256 and, by `dpkg-deb -f`, its
   package and version. Then `apt-get -s install --no-remove ./<sha256>.deb`
   checks dependencies and space, and the real run follows. An app whose
-  install would upgrade a Gh0st OS package waits: "Update Gh0st OS
+  install would upgrade a Thalyx OS package waits: "Update Thalyx OS
   first", since Updates installs the system as a whole. Old lists are
   fetched again when a dependency is missing. The deb is deleted after.
 - **Remove.** Only an app the catalog lists, and only when apt's simulation
   removes nothing else.
 - `state` gains `ended`, so two runs that end alike still differ.
 
-Tests: `crates/gh0st/tests/store_sim.rs` runs the engine with a fake curl
+Tests: `crates/thalyx/tests/store_sim.rs` runs the engine with a fake curl
 that serves a folder for M5's servers, and a fake dpkg-deb, apt-get and
 apt-mark. Real installs were checked as root in the build container:
 acidzero with its dependencies on empty lists in 23 s, zero-weather from the
@@ -225,12 +225,12 @@ China mirror, an unlisted app and a system package refused, a removal.
 
 ## The app
 
-`crates/gh0st-store`, binary `gh0st-store`. `examples/mockups.rs` renders
+`crates/thalyx-store`, binary `thalyx-store`. `examples/mockups.rs` renders
 every screen into `mockups/store`.
 
 **Home.** Tiles, as home's grid: Updates with its count, My apps, All
 apps, then a tile per category with its own icon. The menu's "Categories
-as" turns them into a list with app counts (`gh0st.store.layout`). Enter
+as" turns them into a list with app counts (`thalyx.store.layout`). Enter
 opens one. Find (6 or s, as on the home screen) searches every app by name,
 share code, summary and author. With updates waiting, Find moves to 5 and
 7 updates them all.
@@ -257,10 +257,10 @@ With a pointer, a press on a screenshot's left or right half shows the
 previous or next one.
 
 On an app's page the top bar names the app. The menu (8) has Find, Update
-all, Refresh, Download from (Auto, GitHub, China; `gh0st.store.mirror`) and
+all, Refresh, Download from (Auto, GitHub, China; `thalyx.store.mirror`) and
 Categories as. Help opens with an About section that says the Store lists
 every app in M5's catalog, read straight from M5, that each download must
-match M5's SHA-256, that Gh0st doesn't review them, and that each runs in
+match M5's SHA-256, that Thalyx doesn't review them, and that each runs in
 its own sandbox. Auto picks China's mirror in a Chinese time zone, as M5's
 Store does, with no network call.
 

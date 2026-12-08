@@ -66,10 +66,10 @@ From M5's documentation and device tree (Sources, below), not measured.
   chip (CoreChips `0fe6:9900`) has no address of its own and takes a random
   one at every plug. Its `enx` name followed it, and NetworkManager's stable
   wired address mixes in the name, so every plug got a new IP. The image
-  names it `eth0` (`50-gh0st-lan.link`), stock's name, which stock apps
+  names it `eth0` (`50-thalyx-lan.link`), stock's name, which stock apps
   look for: the address and the lease now stay the same across plugs and
   boots.
-- First boot of the Gh0st OS image (kernel `6.18.60+rpt-rpi-v8`, stock
+- First boot of the Thalyx OS image (kernel `6.18.60+rpt-rpi-v8`, stock
   firmware), read off the card: userspace in 6.5 s, 9.3 s in all.
   vc4 takes DRM minor 0, the panel minor 1 at 8.5 s; `fb_load` waits for
   `/dev/dri/card1` and shows the logo at 9.0 s. The keyboard, battery,
@@ -101,9 +101,9 @@ From M5's documentation and device tree (Sources, below), not measured.
   Its M5 panel module is the newest M5 version: the sysfs reset is in, and
   there is no TE code (M5 turned TE off on 2026-09-23 "until timing is
   verified"). That file is unchanged through `a3fd3e8` (2026-11-19), which the
-  official 2026-11-19 image and Gh0st OS build from. Our driver started from it.
+  official 2026-11-19 image and Thalyx OS build from. Our driver started from it.
 - The init file sets MADCTL 0xA0 (MV|MY): the panel refreshes across the
-  landscape rows. gh0st's driver (`os/kernel/panel-mipi-dbi-m`) sends along
+  landscape rows. thalyx's driver (`os/kernel/panel-mipi-dbi-m`) sends along
   the scan lines with MADCTL 0x90 and runs the panel at 50.6 Hz.
   0x40 is upside down, 0x80 still tears, 0x90 tears least. Those MADCTL tests
   ran while the TE wait was broken (see Frame pacing), so redo them.
@@ -117,7 +117,7 @@ From M5's documentation and device tree (Sources, below), not measured.
   at 90, 336 mA at 1. Level 1 (1% duty) still glows in a dark room. The PWM
   running at 0% duty is dark, about 7 mA under level 1. Our build of the
   driver (`os/kernel/m5-patches`) keeps the PWM running at 0, at shutdown
-  and in suspend, and reports module version `gh0st-dark`. Dark writes 0
+  and in suspend, and reports module version `thalyx-dark`. Dark writes 0
   with that driver, 1 with M5's, and a black frame either way.
 - Battery: `bq27220-0`, `type=Battery`, with no interrupt in the device tree.
   The kernel polls it every 360 s (`poll_interval`). Nothing tells the kernel
@@ -126,7 +126,7 @@ From M5's documentation and device tree (Sources, below), not measured.
   send a `change` uevent when something moved. On stock, `wf-panel-pi` (the
   HDMI desktop's panel) reads it every 5 s, so most uevents come from that.
   The delay from the cable to `status` is not timed.
-  gh0st reads it every 2 s while a bar is lit. With the screen dark and
+  thalyx reads it every 2 s while a bar is lit. With the screen dark and
   nothing reading it, the gauge's own poll still sent a `change` uevent
   5 min 14 s in. The shell watches uevents in the dark too; its
   low-battery countdown firing from one is not yet seen on the device.
@@ -147,7 +147,7 @@ From M5's documentation and device tree (Sources, below), not measured.
 - M5's `powerfail_suo` ran SysRq U (read-only, no sync) 500 ms after the
   flip and turned the backlight off; the timer cut at about 2.4 s. Its last
   step, M5IOE1 pin 11 ("disabled"), does not cut power.
-- `gh0st-power` (`os/kernel/gh0st-power`) replaces it. At the flip it writes
+- `thalyx-power` (`os/kernel/thalyx-power`) replaces it. At the flip it writes
   65535 and starts a poweroff; at the end of that poweroff it writes 1000.
   A full shutdown with Wi-Fi and the shell running took 3.3 s from the flip
   to the journal's end.
@@ -167,11 +167,11 @@ From M5's documentation and device tree (Sources, below), not measured.
   line has `cgroup_disable=memory`, so memcg events are out too. With
   `psi=1` the file is mode 0666, and UID 1000 sets triggers with a 2 s
   window. An awk filling 380 MB (206 MB of swap there) stalled tasks for
-  533 ms, and `gh0st session` sent `LowMemoryWarning 255` once.
+  533 ms, and `thalyx session` sent `LowMemoryWarning 255` once.
 - `user.max_user_namespaces` is 1494. `unshare -Ur` and `unshare -Urm` work
   as UID 1000; inside, `/dev/fb_lcd` and `/dev/input` open and a tmpfs
   mounts.
-- `gh0st.service` runs in `user@1000.service/app.slice/gh0st.service`.
+- `thalyx.service` runs in `user@1000.service/app.slice/thalyx.service`.
   With `Delegate=yes` the shell makes `app-<stem>` there and moves an app
   in before exec; the freezer works on it, and an app with
   `/sys/fs/cgroup` hidden can't leave.
@@ -179,7 +179,7 @@ From M5's documentation and device tree (Sources, below), not measured.
   namespaces, with the panel, keys, camera, codec and sound opening through
   group membership. Its two processes take about 0.4 MB PSS per app.
 - Inside a sandbox the session bus refuses systemd, activation environment
-  changes and monitoring once `session.d/gh0st.conf` is loaded; before
+  changes and monitoring once `session.d/thalyx.conf` is loaded; before
   that, a transient unit started from a sandbox ran in the host user
   namespace. Bus activation through systemd (dconf) still works.
 - A pulse client on `native-nomic` lists no source; recording the sink's
@@ -188,8 +188,8 @@ From M5's documentation and device tree (Sources, below), not measured.
 - The CoreChips SR9900A Ethernet chip (`0fe6:9900`) has no address of
   its own: it comes up as `enx4adbd2912288`, a locally administered MAC,
   with NetworkManager's "Wired connection 1". Its stable-id is now fixed
-  (`50-gh0st.conf`) so the lease survives a replug.
-- The keyring on the device (gh0st 11d399c): its daemon and `gh0st session`
+  (`50-thalyx.conf`) so the lease survives a replug.
+- The keyring on the device (thalyx 11d399c): its daemon and `thalyx session`
   are one thread and about 490 kB PSS each, and woke 0 times in 20 s idle.
   `unix_chkpwd` takes 0.30 s. Argon2id (`examples/argon_bench`): 64 MiB
   three passes 1.50 s, two 1.03 s; 32 MiB two passes 0.51 s; 19 MiB two
@@ -204,7 +204,7 @@ From M5's documentation and device tree (Sources, below), not measured.
   notification as a toast. Settings, Store, Terminal, Updates, Files,
   Camera, Weather and Music all start as before.
 
-## Gh0st OS memory
+## Thalyx OS memory
 
 On the release image after setup, idle on home, Wi-Fi up, read over SSH.
 
@@ -239,14 +239,14 @@ On the release image after setup, idle on home, Wi-Fi up, read over SSH.
 - PSS: NetworkManager 13.0 MB, WirePlumber 8.8, systemd 8.8, PipeWire 6.8,
   wpa_supplicant 6.8, systemd --user 4.4, udevd 3.8, polkitd 3.4, bluetoothd 3.0,
   logind 2.3, journald 2.2, (sd-pam) 2.0, timesyncd 2.0, the two dbus-daemons
-  2.5, gh0st shell 1.8. 85 MB in all, 38 MB of it private.
+  2.5, thalyx shell 1.8. 85 MB in all, 38 MB of it private.
 - The camera stack loads at boot from `dtoverlay=imx219` with no camera app
   open: unicam, ISP, codec, legacy V4L2, MMAL and `vc_sm_cma`.
 - No swap in use. Keys were made by the first SSH start in under a second.
 
 ## M5's Store
 
-`gh0st-m5-appstore` 0.6.111+gh0st1 on the release image, opened from home
+`thalyx-m5-appstore` 0.6.111+thalyx1 on the release image, opened from home
 over Ethernet, read over SSH with `scripts/measure.sh` and `/proc`. The
 baseline our Store is measured against (docs/store.md).
 
@@ -263,7 +263,7 @@ baseline our Store is measured against (docs/store.md).
 
 ## Our Store
 
-`gh0st-store` built for the device, run as the user with `--sim` (frames to
+`thalyx-store` built for the device, run as the user with `--sim` (frames to
 PNG, no panel) against CI's catalog of 163 apps, keys from a script: scroll,
 open an app, step the filters, search. Read from `/proc` over SSH. Not yet
 through the shell on the panel: that needs the engine deployed as root.
@@ -280,7 +280,7 @@ through the shell on the panel: that needs the engine deployed as root.
 
 ## The stock system
 
-Read without changing anything, on the stock M5 image with gh0st installed.
+Read without changing anything, on the stock M5 image with thalyx installed.
 
 - 352 MB visible to Linux, 216 MB used and 93 MB in swap at idle.
 - Swap is already zram: `rpi-swap` sets up `/dev/zram0` (352 MB, priority 100)
@@ -348,7 +348,7 @@ averaged over 10 to 20 s. Each change was reverted after its run.
   user, gives the same 212 mA. Wi-Fi off in the dark at 1 min blocked the
   radio 61 s into the dark, through `nmcli` from the shell's unit. The wake
   turning it back on is not yet checked on the device.
-- After a restart of Gh0st OS the Ethernet chip reads `power/control=auto`
+- After a restart of Thalyx OS the Ethernet chip reads `power/control=auto`
   from the image's rule, the hub and root hub are suspended, and dwc2 fired
   no IRQ in 10 s.
 - A USB stick in the USB-A port sits under `usb1/1-1/1-1.2` in sysfs, on
@@ -380,7 +380,7 @@ difference.
 
 ## Sound of a paused app
 
-Stock Music playing, then stopped with Fn+K, on Gh0st OS with the charger
+Stock Music playing, then stopped with Fn+K, on Thalyx OS with the charger
 in, so no current figures. Wakeups a second over 20 s of PipeWire's threads
 (its and pipewire-pulse's data loops, pipewire-pulse's main loop) and
 schedutil's `sugov` thread, which follow the screen less than the system
@@ -420,7 +420,7 @@ The baseline was dark; the switcher showed for part of the other two.
   restored.
 - `pactl suspend-sink` on the null sink does nothing while a stream is
   linked to it.
-- `gh0st audio park` took 0.25 s; with no audio library mapped in the group
+- `thalyx audio park` took 0.25 s; with no audio library mapped in the group
   it returns in 19 ms without calling pactl.
 - The AW8737A amplifier's enable (GPIO24, `pinctrl lev 24`) follows the
   stream: M5's `simple-amplifier.c` sets it in DAPM's POST_PMU and clears
@@ -544,12 +544,12 @@ What `os/kernel/panel-mipi-dbi-m` does now:
   `te_margin_us` (300). The wire time comes from measured sends: 163 ns/byte.
 - **Fast copy.** Each row is memcpy'd out of the GEM buffer, then swapped and
   transposed in one pass. Prep went from 7.2 ms to 1.33 ms per full frame.
-- **Present.** `GH0ST_FBIO_PRESENT` (`_IO('F', 0xC0)`) returns once the
+- **Present.** `THALYX_FBIO_PRESENT` (`_IO('F', 0xC0)`) returns once the
   mapping's writes are on the wire. Stock fbdev answers ENOTTY.
 - **Stats.** `/sys/bus/spi/devices/spi0.0/te_stats` shows period, blanking,
   wire speed, and lead/trail/sleep counts.
 
-gh0st waits on `present` after each animation frame and draws the next one at
+thalyx waits on `present` after each animation frame and draws the next one at
 once, so animations lock to the refresh.
 
 | | Before | Now |
@@ -588,7 +588,7 @@ Measured with `python3` reading the evdev node directly.
 
 - `/boot/firmware` is vfat (`fmask=0022`), so UID 1000 can read `config.txt`
   and `cmdline.txt`. A copy of `config.txt` is the test fixture in
-  `gh0st-core/src/testdata`. Its `gpu_mem=128` sits at the top, before any
+  `thalyx-core/src/testdata`. Its `gpu_mem=128` sits at the top, before any
   section. The `[cm4]` and `[cm5]` sections don't apply to the CM0.
 - `vcgencmd get_mem gpu` works as UID 1000 and prints `gpu=128M`.
   `/proc/cmdline` carries `cmdline.txt` after the firmware's own arguments.
@@ -600,13 +600,13 @@ Measured with `python3` reading the evdev node directly.
   performance and schedutil. Stock's udev rule `60-ondemand-governor.rules`
   (raspberrypi-sys-mods) sets ondemand when the CPUs appear.
 - pkexec passes stdin through: a wrong password piped to
-  `pkexec gh0st-helper gpu-mem 64` exits 11, no stdin exits 10, and the
+  `pkexec thalyx-helper gpu-mem 64` exits 11, no stdin exits 10, and the
   fourth wrong try exits 12 (`locked 5`).
 - `/etc/hosts` has two `127.0.1.1` lines, `cardputerzero` and `RZR-ZERO`.
   `iw` is not installed. `/usr/share/zoneinfo/iso3166.tab` is.
 - Swap on stock, the helper run as root over SSH (not yet through pkexec
-  from Settings): `gh0st-helper swap 256` writes `FixedSizeMiB=256` to
-  `/etc/rpi/swap.conf.d/90-gh0st-swap.conf`. After a restart zram0 is
+  from Settings): `thalyx-helper swap 256` writes `FixedSizeMiB=256` to
+  `/etc/rpi/swap.conf.d/90-thalyx-swap.conf`. After a restart zram0 is
   268435456 bytes. `swap 0` (`Mechanism=none`) boots with no swap and
   deletes `/var/swap`; `swap 256` after it brings both back. No failed units
   at any step; 900 is refused (cap 828 with 414 MB RAM).
@@ -651,7 +651,7 @@ Read on the stock Raspberry Pi OS card (pi-gen 2026-09-29), kernel
   4 MB RSS. Its lease file is root-only and holds client names.
 - Battery `current_now`, screen on, cable in: 337 mA with the access point
   off, 375 mA on with two idle clients.
-- Timing as UID 1000: `pkexec gh0st-helper` 150 to 300 ms, an nmcli call
+- Timing as UID 1000: `pkexec thalyx-helper` 150 to 300 ms, an nmcli call
   about 150 ms, `hotspot on` 2.4 s.
 
 ## Wi-Fi firmware at boot (release image)
@@ -664,12 +664,12 @@ Read on the stock Raspberry Pi OS card (pi-gen 2026-09-29), kernel
 - brcmfmac then unbinds both SDIO functions (`mmc1:0001:1` and `:2`, SDIO ID
   `04B4:BD3D`, function 1 has `OF_NAME=wifi`). Binding them again, or
   reloading the module, loads the firmware and `wlan0` comes up. How often it
-  fails is not counted yet. `gh0st-wifi` binds them again on the unbind
+  fails is not counted yet. `thalyx-wifi` binds them again on the unbind
   event, twice a boot at most.
 - `iw phy` on the built-in chip lists IBSS, managed, AP and the P2P modes: no
   monitor (firmware 7.95.75).
 
-## Camera (`gh0st-camd --probe`)
+## Camera (`thalyx-camd --probe`)
 
 - IMX219 at `/base/soc/i2c0mux/i2c@1/imx219@10`, libcamera v0.7.2+rpt20260817.
   Pixel array 3280x2464. Modes: 640x480, 1640x1232, 1920x1080, 3280x2464.
@@ -720,8 +720,8 @@ Read on the stock Raspberry Pi OS card (pi-gen 2026-09-29), kernel
 - The sensor runs 1.2x slower than libcamera's model of it: frames came
   40.0 ms apart while `FrameDuration` said 33.3, so 30 fps gave 25, and a
   15 fps cap gave 12.5. The ratio measured 1.200 to 1.202 in both video
-  modes. gh0st-camd scales every time it sets or reads by it
-  (`GH0ST_CAMD_CLOCK` overrides).
+  modes. thalyx-camd scales every time it sets or reads by it
+  (`THALYX_CAMD_CLOCK` overrides).
 - In video mode the ISP's second output gives YUV420, not RGB565, at
   302x170: the helper converts it.
 - Video, 5 s each, with the clock fixed: 1080p (the 1920x1080 crop) 149
@@ -732,7 +732,7 @@ Read on the stock Raspberry Pi OS card (pi-gen 2026-09-29), kernel
 - Looks on an 8 MP still, four cores: 85 ms without grain, 125 ms with it
   (JPEG at q95 takes 430 to 500 ms after).
 
-## Media (`gh0st-mediad`'s `bench`, kernel `6.18.60+rpt-rpi-v8`)
+## Media (`thalyx-mediad`'s `bench`, kernel `6.18.60+rpt-rpi-v8`)
 
 Clips are ffmpeg's `testsrc2` at 30 fps, 10 s each, played silent to
 302x170. The governor is schedutil, up to 1 GHz. A test pattern decodes
@@ -796,33 +796,33 @@ Checked in a container with trixie's packages, not on a device.
 
 | Check | Assumed now | Where it matters |
 |---|---|---|
-| Kernel key repeat | Ignored; gh0st repeats at 500/50 ms | `keys.rs` |
-| Backlight GPIO | stock drives M5IOE1 line 9 low at boot; gh0st does not yet | cold boot |
+| Kernel key repeat | Ignored; thalyx repeats at 500/50 ms | `keys.rs` |
+| Backlight GPIO | stock drives M5IOE1 line 9 low at boot; thalyx does not yet | cold boot |
 | Remaining tearing | check by eye with `scripts/tear-test.sh`; if it tears, widen `te_margin_us` or slow the refresh (FRCTRL2). No faster SPI clock (above the DT cap and the ST7789V rating) | driver |
-| Root actions | time and ADB need root; 5V rails do not. Reboot and power off: logind answers `challenge` outside an active seat session, which the shell (a user service) is not, so the shell and Settings go through `gh0st-helper power` | Settings, shell |
+| Root actions | time and ADB need root; 5V rails do not. Reboot and power off: logind answers `challenge` outside an active seat session, which the shell (a user service) is not, so the shell and Settings go through `thalyx-helper power` | Settings, shell |
 | `unix_chkpwd` right password | exits 0 with `password\0` on stdin, run by root | helper auth |
 | `unix_chkpwd` as the user | exits 0 for the user's own password and 7 (`PAM_AUTH_ERR`) for a wrong one, run by UID 1000 (setgid `shadow`). Any other exit lets the user in and stops the lock asking | lock screen |
 | `passwd -S` as the user | prints `<user> P ...` for the user's own account, `NP` or `L` otherwise | lock screen |
-| Text: first screen of a 1 GB file | under 150 ms | `gh0st-text` bench (`examples/bench.rs`) |
-| Text: PSS with a 1 GB file open | under 12 MB | `scripts/measure.sh gh0st-text` |
-| Text: keystroke to flush | under 4 ms, one text row flushed | `GH0ST_LOG=debug` |
-| Text: index and find slices | 8 ms at most each | `gh0st-text` bench |
+| Text: first screen of a 1 GB file | under 150 ms | `thalyx-text` bench (`examples/bench.rs`) |
+| Text: PSS with a 1 GB file open | under 12 MB | `scripts/measure.sh thalyx-text` |
+| Text: keystroke to flush | under 4 ms, one text row flushed | `THALYX_LOG=debug` |
+| Text: index and find slices | 8 ms at most each | `thalyx-text` bench |
 | `EVIOCGRAB` while an app holds the grab | fails with `EBUSY` | dark over an app |
 | Dark current | `current_now` lower with the terminal sent behind and the backlight off than on home | dark state |
-| Restore-target off | a new stream with a parked app's key plays on the default device | `50-gh0st-streams.conf` |
-| System sounds' current | lit home with sounds on draws no more than with them off, past the 2 s hold | `gh0st-shell/src/sound.rs` |
-| A parked app's current | about 35 to 40 mA less than a stopped app with its stream open, as `cz-battery-saver` measured for the stock launcher | `gh0st audio` |
+| Restore-target off | a new stream with a parked app's key plays on the default device | `50-thalyx-streams.conf` |
+| System sounds' current | lit home with sounds on draws no more than with them off, past the 2 s hold | `thalyx-shell/src/sound.rs` |
+| A parked app's current | about 35 to 40 mA less than a stopped app with its stream open, as `cz-battery-saver` measured for the stock launcher | `thalyx audio` |
 | Grace window | the helper's parent under pkexec is Settings, so a second change within 5 minutes skips the prompt | helper auth |
 | `gpu_mem=64` | `vcgencmd` reads `gpu=64M` after a restart; camera and splash still work | Advanced |
-| `61-gh0st-cpu.rules` | runs after stock's rule, so the governor survives a restart | Advanced |
-| Swap on the image | `zram-size` in `/etc/systemd/zram-generator.conf.d/90-gh0st-swap-size.conf` beats `50-gh0st.conf`; 0 leaves no zram0 | Advanced |
+| `61-thalyx-cpu.rules` | runs after stock's rule, so the governor survives a restart | Advanced |
+| Swap on the image | `zram-size` in `/etc/systemd/zram-generator.conf.d/90-thalyx-swap-size.conf` beats `50-thalyx.conf`; 0 leaves no zram0 | Advanced |
 | Swap compression and swappiness on the image | the same drop-ins work without rpi-swap | Advanced |
-| USB drives | exFAT and NTFS mount (the modules load on demand); `blkid -p -o export` gives the type and label as root; a card pushed into a plugged reader raises a uevent; mountinfo raises POLLPRI on a mount and nothing else; a mount made after a sandboxed app starts shows inside it; the hub suspends after Eject; a label with a space and a non-ASCII letter comes through `blkid` export intact; a Mac's GPT stick prints `PART_ENTRY_TYPE` and its EFI part is skipped; Enter on the ready notice opens Files in the drive; the free space of a large FAT32 stick reads fast on the first Places load | `gh0st-helper drive`, Files |
+| USB drives | exFAT and NTFS mount (the modules load on demand); `blkid -p -o export` gives the type and label as root; a card pushed into a plugged reader raises a uevent; mountinfo raises POLLPRI on a mount and nothing else; a mount made after a sandboxed app starts shows inside it; the hub suspends after Eject; a label with a space and a non-ASCII letter comes through `blkid` export intact; a Mac's GPT stick prints `PART_ENTRY_TYPE` and its EFI part is skipped; Enter on the ready notice opens Files in the drive; the free space of a large FAT32 stick reads fast on the first Places load | `thalyx-helper drive`, Files |
 | NetworkManager secret agent | accepted from UID 1000 with linger and no logind session; `psk-flags 1` calls `SaveSecrets`; registering clears `NO_SECRETS` | Wi-Fi in the keyring |
 
 ## Stock system baseline (`scripts/measure.sh system`)
 
-Read on the stock M5 image with gh0st installed, 30 s idle, screen on, over
+Read on the stock M5 image with thalyx installed, 30 s idle, screen on, over
 SSH.
 
 | | Stock |

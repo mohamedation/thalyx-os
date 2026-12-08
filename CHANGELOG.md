@@ -25,7 +25,7 @@
   [@Zhaolin-Yu](https://github.com/Zhaolin-Yu) for the security report.
 - 🔋 Updates install only with 30% battery or the charger.
 - 🧑‍💻 For developers: SDK v1, for apps in Rust, C, C++ and Python, and
-  a guide to building one ([skills/gh0st-app](skills/gh0st-app)).
+  a guide to building one ([skills/thalyx-app](skills/thalyx-app)).
 - 🐛 Fixes: the screen is fully dark when it turns off, and the LoRa Cap
   works in its apps.
 
@@ -43,7 +43,7 @@
 ## v0.5.1 beta
 
 - 🔐 **Apps that need root open again.** RaspyJack and apps like it ask
-  for your password on Gh0st's own screen. Or let one run as root without
+  for your password on Thalyx's own screen. Or let one run as root without
   asking, as on stock firmware: the Store asks when you install it, and
   Settings > Apps can take it back.
 - 💻 **Terminal.** Tap Esc for its menu, and select text to copy with

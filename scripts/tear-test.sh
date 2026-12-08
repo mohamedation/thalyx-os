@@ -6,10 +6,10 @@
 #   overlay   lays an opaque 320x18 banner on top through the overlay ioctl
 #   overlay2  adds a masked 300x20 toast at the bottom too
 # Usage:
-#   GH0ST_HOST=pi@cardputer.local scripts/tear-test.sh [seconds] [px per frame] [overlay|overlay2]
+#   THALYX_HOST=pi@cardputer.local scripts/tear-test.sh [seconds] [px per frame] [overlay|overlay2]
 set -euo pipefail
 
-host=${GH0ST_HOST:?set GH0ST_HOST}
+host=${THALYX_HOST:?set THALYX_HOST}
 secs=${1:-10}
 step=${2:-4}
 mode=${3:-}
@@ -17,8 +17,8 @@ mode=${3:-}
 ssh "$host" python3 - "$secs" "$step" "$mode" <<'PY'
 import ctypes, fcntl, mmap, os, struct, sys, time
 
-PRESENT = 0x46C0  # GH0ST_FBIO_PRESENT
-OVERLAY = 0x402046C1  # GH0ST_FBIO_OVERLAY
+PRESENT = 0x46C0  # THALYX_FBIO_PRESENT
+OVERLAY = 0x402046C1  # THALYX_FBIO_OVERLAY
 STATS = "/sys/bus/spi/devices/spi0.0/te_stats"
 secs, step = float(sys.argv[1]), int(sys.argv[2])
 mode = sys.argv[3] if len(sys.argv) > 3 else ""

@@ -1,16 +1,16 @@
 # Design system
 
 One look and one set of keys for every screen: the shell, Settings, the
-terminal and every SDK app. gh0st-ui draws each piece and the SDK puts them on
+terminal and every SDK app. thalyx-ui draws each piece and the SDK puts them on
 screen, so an app gets them by asking, not by drawing. Apps built on the
 official [CardputerZero template](https://github.com/CardputerZero/Template)
 keep working: the keys mean the same thing there.
 
-The pictures come from `crates/gh0st-ui/examples/design.rs`, which renders
+The pictures come from `crates/thalyx-ui/examples/design.rs`, which renders
 every screen below into `mockups/design` and these into `docs/design`:
 
 ```sh
-cargo run -p gh0st-ui --example design
+cargo run -p thalyx-ui --example design
 ```
 
 ## Principles
@@ -102,11 +102,11 @@ Contrast is tested for every palette: `fg` on `bg` 7:1, `fg` on `surface` 4.5:1,
 
 A scheme is a text file, `<Name>.palette`. The file name is the name Settings
 shows. Yours go in `~/.config/cardputerzero/palettes/`; the ones we ship are
-in `/usr/share/gh0st/palettes/`. To make one, in the Terminal:
+in `/usr/share/thalyx/palettes/`. To make one, in the Terminal:
 
 ```sh
 mkdir -p ~/.config/cardputerzero/palettes
-cp "/usr/share/gh0st/palettes/Solarized Dark.palette" \
+cp "/usr/share/thalyx/palettes/Solarized Dark.palette" \
     ~/.config/cardputerzero/palettes/Mine.palette
 nano ~/.config/cardputerzero/palettes/Mine.palette
 ```
@@ -136,7 +136,7 @@ rest.
 
 A scheme whose text would not read is refused: `fg` under 4.5:1 on `bg` or
 3:1 on `surface`, or `accent_fg` under 3:1 on `accent`. A refused file is
-left out of the list, and if `gh0st.palette` names it, the device stays on
+left out of the list, and if `thalyx.palette` names it, the device stays on
 Mint. Aim for the built-ins' rules above, so hints and tones read too. A
 built-in's name is taken: a file called `Dracula.palette` never shows.
 
@@ -199,7 +199,7 @@ the front one underlined, as the shell shows open apps.
 
 **Right: the device.** Read from right to left:
 
-1. The clock, 24 or 12 hour as `gh0st.clock` says.
+1. The clock, 24 or 12 hour as `thalyx.clock` says.
 2. The battery and its percent. It fills in `warning` at 20% and `critical`
    at 5%, where the percent turns `critical` too. A bolt shows while it
    charges.
@@ -382,7 +382,7 @@ blurs or polls per frame.
 ## Wallpaper
 
 Home, the switcher, the notifications and the lock screen stand on a
-picture; apps and Settings stand on `bg`. `gh0st.wallpaper` names it:
+picture; apps and Settings stand on `bg`. `thalyx.wallpaper` names it:
 `aurora` (the default) or `contour`, drawn from the palette's colours, so
 they change with it; `picture`, the user's own; or `off`.
 
@@ -400,7 +400,7 @@ and a frost. A frame copies them and never blends a picture.
 
 The bake dithers to RGB565, so a soft gradient doesn't band. It takes
 about 100 ms on the device, so the shell keeps the result in
-`~/.cache/gh0st/wallpaper.bin`, named by the picture and the palette; a
+`~/.cache/thalyx/wallpaper.bin`, named by the picture and the palette; a
 start reads it back in under 3 ms.
 
 Settings > Appearance > Wallpaper steps through them. Your picture lists
@@ -408,7 +408,7 @@ the pictures in ~/Pictures; Enter on one makes it the wallpaper.
 
 A picture of the user's own is cropped to the screen's shape, from its
 middle, when it is picked. Settings runs the crop in a child of its own
-(`gh0st-settings --import-wallpaper`), so the page never waits on it. The source is read a row at a time and only the
+(`thalyx-settings --import-wallpaper`), so the page never waits on it. The source is read a row at a time and only the
 320x170 crop is kept, beside config.json as `wallpaper.png`, so a large
 photo never sits in memory. The shell refuses a kept file of any other
 size.
@@ -530,7 +530,7 @@ is a held chip, as All in the switcher: every app closes first. A tap says
 to hold it, and Esc cancels. A tap of Esc on home says "Hold Esc for power".
 There is no Off: the side switch powers off, through a full shutdown. While
 the system goes down, restarting or shutting down, the screen shows the mark,
-"Gh0st OS" and which it is. A flat battery shuts down with the power still
+"Thalyx OS" and which it is. A flat battery shuts down with the power still
 on, so that screen also asks for the switch.
 
 ![The switcher](design/37-switcher.png)

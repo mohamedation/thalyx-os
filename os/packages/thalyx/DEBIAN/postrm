@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+# Older versions let some apps past sudo's password; dpkg keeps a
+# conffile a new version drops unless told.
+dpkg-maintscript-helper rm_conffile /etc/sudoers.d/thalyx-root-apps @THALYX_VERSION@ thalyx -- "$@"
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    dpkg-divert --package thalyx --remove --rename \
+        --divert /usr/bin/xdg-open.xdg-utils /usr/bin/xdg-open >/dev/null || true
+fi

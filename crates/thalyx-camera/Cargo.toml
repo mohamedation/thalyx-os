@@ -1,0 +1,23 @@
+[package]
+name = "thalyx-camera"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The camera for the CardputerZero: photos and video, a thalyx app"
+
+[[bin]]
+name = "thalyx-camera"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-core.workspace = true
+thalyx-ui.workspace = true
+libc.workspace = true
+
+# The mockups double as fixtures: `cargo test` draws every scene under the
+# design lint.
+[[example]]
+name = "mockups"
+test = true

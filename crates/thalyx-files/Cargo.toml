@@ -1,0 +1,27 @@
+[package]
+name = "thalyx-files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Files for the CardputerZero: the card, archives and servers, a thalyx app"
+
+[[bin]]
+name = "thalyx-files"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-core.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+# The real Secret Service behind the keyring in tests, with no bus.
+thalyx-dbus.workspace = true
+thalyx-keyringd.workspace = true
+
+# The mockups double as fixtures: `cargo test` draws every scene under the
+# design lint.
+[[example]]
+name = "mockups"
+test = true

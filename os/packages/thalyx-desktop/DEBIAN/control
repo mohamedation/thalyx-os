@@ -1,0 +1,14 @@
+Package: thalyx-desktop
+Version: @THALYX_VERSION@
+Architecture: arm64
+Maintainer: Thalyx OS <mohamedation@users.noreply.github.com>
+Section: x11
+Priority: optional
+Depends: thalyx (>= @THALYX_VERSION@), thalyx-panel-modules (>= @PANEL_VERSION@), sway, swaybg, xwayland, grim,
+ adwaita-icon-theme, fontconfig, foot, pcmanfm, netsurf-gtk, mousepad,
+ abiword, gnumeric, zathura, zathura-pdf-poppler, imv, mpv
+Description: a light window desktop on the Thalyx OS HDMI port
+ sway tiles windows on the HDMI display in the device's palette, with
+ the device's fonts and wallpaper. Nothing runs until the desktop opens.
+ It comes with a terminal, files, a browser, a text editor, a word
+ processor, a spreadsheet, a PDF viewer, pictures and a media player.

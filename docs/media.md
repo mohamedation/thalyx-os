@@ -1,13 +1,13 @@
 # Media
 
-`gh0st-media` shows pictures and plays video and sound. It is an SDK app:
-the screen, the keys and the files. A helper it starts, `gh0st-mediad`,
+`thalyx-media` shows pictures and plays video and sound. It is an SDK app:
+the screen, the keys and the files. A helper it starts, `thalyx-mediad`,
 decodes every file. A file that crashes a decoder takes the helper with it,
 never the app, and the app starts the helper again.
 
 ## The app
 
-One page in five views. `cargo run -p gh0st-media --example mockups`
+One page in five views. `cargo run -p thalyx-media --example mockups`
 draws each into `mockups/media`.
 
 | View | What it shows | Keys |
@@ -18,7 +18,7 @@ draws each into `mockups/media`.
 | Player | A video, or a moving picture that loops. Its time and a line over the buttons | Enter or 6 plays and pauses, 5 and 7 or Left and Right move 10 s. The menu has speed, the sound track, subtitles, A to B and the next picture |
 | Music | A song with its cover, title, artist and album; the folder is the queue | 6 plays and pauses, 5 and 7 the previous and next song. `q` the queue, `s` shuffle, `r` repeat |
 
-- Opened with a file (`gh0st-media PATH`, as the shell starts it for one),
+- Opened with a file (`thalyx-media PATH`, as the shell starts it for one),
   it shows that file, and Left and Right step through its folder. A file
   the folder's listing would hide (a dot file, a name of no known type)
   shows there too, and the helper's probe says what it is.
@@ -39,7 +39,7 @@ draws each into `mockups/media`.
   and the music ends there, unless Repeat is on.
 - A clip of five minutes or more goes on from where it stopped, unless it
   was near its start or end: the newest 64 places, in
-  `~/.local/share/gh0st-media/positions`, written as a clip stops, fails
+  `~/.local/share/thalyx-media/positions`, written as a clip stops, fails
   or the app leaves the front. Only while Settings > Privacy lets apps
   remember recent files; its Clear removes them.
 - Music plays on behind other apps and with the screen dark. A video and a
@@ -74,7 +74,7 @@ draws each into `mockups/media`.
 What the image's libraries decode: FFmpeg 7.1 (`libavcodec` 61,
 `libavformat` 61, Debian's build with dav1d, libjxl, librsvg, libopenjpeg,
 libwebp and libvpx), libjpeg-turbo, and three libraries where FFmpeg falls
-short. `crates/gh0st-media/mediad/corpus.sh` writes a file of each kind;
+short. `crates/thalyx-media/mediad/corpus.sh` writes a file of each kind;
 `make check` in `mediad/` opens every one.
 
 | Kind | Formats | Decoder |
@@ -105,7 +105,7 @@ them (`native/av/lazy.h`): a HEIC, a RAW, subtitles, a speed other than
 1x. Linked, Debian's libavfilter alone maps speech voices and libplacebo
 into the helper. A picture or a video at normal speed costs none of it.
 
-Opened from another app (Files, `gh0st open`), the file shows on the
+Opened from another app (Files, `thalyx open`), the file shows on the
 whole screen, and Esc goes back to that app. Browsed to here, Esc goes
 back to the folder.
 
@@ -115,7 +115,7 @@ song playing goes back to its page. Leaving for another app posts a Now
 playing notice, gone when Media is in front again. A video takes the
 player and stops it.
 
-While music plays, Media is `org.mpris.MediaPlayer2.gh0st_media` on the
+While music plays, Media is `org.mpris.MediaPlayer2.thalyx_media` on the
 session bus: `playerctl`, a headset's buttons (through BlueZ's
 mpris-proxy) and any player widget see the track and press Play, Pause,
 Next, Previous, Stop and Seek. The name goes when the music stops. The bus
@@ -123,11 +123,11 @@ fd joins the page's loop: no thread, and nothing wakes at idle.
 
 ## The helper
 
-`crates/gh0st-media/mediad` is C++17 with a plain Makefile. It shares the
+`crates/thalyx-media/mediad` is C++17 with a plain Makefile. It shares the
 JPEG reader, the player, the link and the ring with the camera helper:
 those are in `native/av`. The app starts it as an SDK sidecar
-(`gh0st_app::sidecar`) with its link in `GH0ST_MEDIAD_FD` and a frame ring
-of four screen-sized slots in `GH0ST_MEDIAD_RING`. Slots 0 to 2 take a
+(`thalyx_app::sidecar`) with its link in `THALYX_MEDIAD_FD` and a frame ring
+of four screen-sized slots in `THALYX_MEDIAD_RING`. Slots 0 to 2 take a
 playing video's pictures in turn; slot 3 answers asks.
 
 ### Messages
@@ -186,7 +186,7 @@ Playing:
   with no full-size RGBA copy.
 - A song's picture is its embedded cover, else `cover.jpg`, `folder.jpg`
   or `front.jpg` beside it. A video's is its frame a tenth of the way in.
-- Tiles are kept in `~/.cache/gh0st-media/thumbs`, one raw RGB565 file each,
+- Tiles are kept in `~/.cache/thalyx-media/thumbs`, one raw RGB565 file each,
   named by the path, the file's time and size, and the tile's size. A file
   that failed is kept as an empty one, so it is not decoded again. Past
   32 MB the least used go, down to 24 MB, when the helper starts and as
@@ -260,4 +260,4 @@ PipeWire, so the loop's thread only moves finished pictures to the ring.
   it before anything else. `RLIMIT_AS` holds it to 1536 MB of address
   space, which stops a decoder that asks for gigabytes at once but sits
   past the board's RAM: thread stacks, malloc's arenas and the libraries
-  count too. `GH0ST_MEDIAD_AS_MB` changes it, 0 turns it off.
+  count too. `THALYX_MEDIAD_AS_MB` changes it, 0 turns it off.

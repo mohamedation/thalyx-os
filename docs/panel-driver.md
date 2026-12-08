@@ -3,9 +3,9 @@
 **Tear-free 50 fps on the CardputerZero's SPI panel, full-screen redraws included.**
 
 A patched ST7789V driver that times every send against the panel's scan, a present ioctl that
-locks gh0st's animations to the refresh, and overlays that apps can't draw over.
+locks thalyx's animations to the refresh, and overlays that apps can't draw over.
 
-The image ships it in `gh0st-panel-modules`. On a stock card, install it by
+The image ships it in `thalyx-panel-modules`. On a stock card, install it by
 hand:
 
 ```sh
@@ -51,19 +51,19 @@ and transposed in a single pass. M5's path loaded every pixel from uncached memo
 
 ### Present ioctl
 
-`GH0ST_FBIO_PRESENT` (`_IO('F', 0xC0)`) returns once everything written to `/dev/fb_lcd` is on the
-wire. gh0st calls it after each animation frame and draws the next one at once, so frames lock to
-the refresh. M5's driver answers `ENOTTY`, and gh0st falls back to a 20 ms timer.
+`THALYX_FBIO_PRESENT` (`_IO('F', 0xC0)`) returns once everything written to `/dev/fb_lcd` is on the
+wire. thalyx calls it after each animation frame and draws the next one at once, so frames lock to
+the refresh. M5's driver answers `ENOTTY`, and thalyx falls back to a 20 ms timer.
 
 ### Overlay ioctl
 
-`GH0ST_FBIO_OVERLAY` (`_IOW('F', 0xC1, struct gh0st_fb_overlay)`) hands the driver an image to lay
+`THALYX_FBIO_OVERLAY` (`_IOW('F', 0xC1, struct thalyx_fb_overlay)`) hands the driver an image to lay
 over every send. The shell's strip, an app's top bar and toasts go there, so an app drawing underneath never covers
 them, and the app's buffer never holds them. The shell's mouse cursor goes there too, over the app
 and the bar, so moving it draws nothing.
 
 ```c
-struct gh0st_fb_overlay {
+struct thalyx_fb_overlay {
     __u32 slot;		/* 0 strip or an app's top bar, 1 popup, 2 cursor */
     __u32 flags;		/* 0 */
     __u16 x, y, w, h;	/* w or h 0 clears the slot */
@@ -86,12 +86,12 @@ struct gh0st_fb_overlay {
 - The shell sets all three. A slot belongs to the process that set it, and its close, a crash
   included, clears that slot and no other. The driver's fb hooks get no file, so a slot is a
   process's, not one fd's. No app sets slot 2: the shell alone draws the cursor
-  (`crates/gh0st-shell/src/mouse.rs`). At start it clears all three, and the clear of slot 2 is
+  (`crates/thalyx-shell/src/mouse.rs`). At start it clears all three, and the clear of slot 2 is
   its probe: `EINVAL` means an old module, and then no cursor shows, so only a touchscreen
   works. A move goes at most once a panel refresh (20 ms), with a deadline only while one waits;
   a key press clears the slot, and so do the dark and the bye screen.
 - Errors: `EINVAL` for a bad slot, flags or rect, `E2BIG` past the cap, `EOPNOTSUPP` without native
-  order. M5's driver answers `ENOTTY`, and gh0st draws them itself. A driver from before slot 2
+  order. M5's driver answers `ENOTTY`, and thalyx draws them itself. A driver from before slot 2
   answers `EINVAL` for it, and slots 0 and 1 work as before.
 - A DRM client in front sends only through its own commits, so an overlay set or cleared over one
   shows or goes with its next frame. Stock apps draw through fbdev.
@@ -103,7 +103,7 @@ path without changes.
 
 ### Boot
 
-`gh0st boot` runs as `fb_load.service`, through gh0st's drop-in. It shows the mark with a moving
+`thalyx boot` runs as `fb_load.service`, through thalyx's drop-in. It shows the mark with a moving
 bar until setup or the shell takes the panel.
 
 - It finds the panel's fbdev and DRM nodes through sysfs, with inotify on `/dev`. udev's
@@ -126,7 +126,7 @@ frame, so its first write lands after the splash's last. The splash stops when:
 - 60 s pass. The bar then rests empty.
 
 Its last frame stays on the glass until the drawer's first full write. The unit stays active once
-it exits, so it runs once a boot. If `gh0st boot` crashes, the unit runs `fb_load` once so the
+it exits, so it runs once a boot. If `thalyx boot` crashes, the unit runs `fb_load` once so the
 panel still turns on.
 
 ## Reference
@@ -155,8 +155,8 @@ how many sends led, trailed or slept, and the phase of the last send.
 ### Testing
 
 ```sh
-GH0ST_HOST=pi@<device> scripts/tear-test.sh 10   # scrolling stripes; a tear is a vertical seam
-GH0ST_HOST=pi@<device> scripts/tear-test.sh 10 4 overlay2   # with a banner and a toast on top
+THALYX_HOST=pi@<device> scripts/tear-test.sh 10   # scrolling stripes; a tear is a vertical seam
+THALYX_HOST=pi@<device> scripts/tear-test.sh 10 4 overlay2   # with a banner and a toast on top
 ```
 
 It prints the frame rate and how many sends led, trailed or slept, from `te_stats`. On the

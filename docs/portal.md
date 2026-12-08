@@ -1,6 +1,6 @@
 # The portal
 
-`gh0st session` serves the XDG desktop portal on the session bus, as
+`thalyx session` serves the XDG desktop portal on the session bus, as
 `org.freedesktop.portal.Desktop` at `/org/freedesktop/portal/desktop`. It is
 our own, not the upstream `xdg-desktop-portal`: no extra daemons, nothing
 more at idle. Any portal client works: our SDK apps, SDL3 (its dialogs ask
@@ -62,8 +62,8 @@ The response carries `uris` (`as`, `file://`), `current_filter` and
 `choices`.
 
 The chooser is Files (`files.md`, The file chooser), started by the shell
-over the asking app with `gh0st-files --pick <id>`. It gets the question
-from `gh0st session` with `org.gh0st.Portal.Take` and answers with
+over the asking app with `thalyx-files --pick <id>`. It gets the question
+from `thalyx session` with `org.thalyx.Portal.Take` and answers with
 `Done`; the session checks it is the process the shell started. Paths never
 travel the shell link.
 
@@ -76,7 +76,7 @@ travel the shell link.
   `OpenFile`; we take them anyway. Other schemes are refused with
   `InvalidArgs`: there is no browser. `SchemeSupported` is true for `file`
   alone.
-- `gh0st open <path>` calls `OpenURI` from the terminal.
+- `thalyx open <path>` calls `OpenURI` from the terminal.
 
 ## Notification
 
@@ -122,7 +122,7 @@ A change to config.json sends `SettingChanged` for each key that moved.
 (the full name in passwd, else the login) and an empty `image`. The shell
 asks first: "<App> wants to see your name", Once on 5 or Always on 7. Esc
 denies (`1`). Always is kept in
-`~/.local/state/gh0st/portal-always`.
+`~/.local/state/thalyx/portal-always`.
 
 ## Trash
 
@@ -138,14 +138,14 @@ answers `1` done, `0` not: a folder on another drive has no Trash here.
 - Only the app in front, or one with Always, may ask. The URI's file is
   opened after that check, and only a regular file: a FIFO or a device is
   refused unopened.
-- `gh0st-settings --import-wallpaper - TMP` fits the picture to the screen
+- `thalyx-settings --import-wallpaper - TMP` fits the picture to the screen
   in a child, reading the fd as its stdin. A PNG is read directly; any
   other picture goes through ffmpeg first.
 - The shell then asks "Use as wallpaper?" over the fitted picture, Once on
   5 or Always on 7, Esc to deny. A yes keeps it as Settings' own picture.
 - `show-preview` and `set-on` are taken and ignored: the question always
   shows the picture, and home and the lock share one wallpaper.
-- Always is kept with Account's, in `~/.local/state/gh0st/portal-always`,
+- Always is kept with Account's, in `~/.local/state/thalyx/portal-always`,
   one `what<TAB>id` a line: the app's desktop id, or `exe:` and the path
   of a program outside apps. Such a program skips the question only while
   it is in front, since every script of an interpreter shares its path.
@@ -222,6 +222,6 @@ The shell decides, as it does for the keyring's questions:
 
 ## Tests
 
-`crates/gh0st-session/tests/compat.sh` drives each interface with `gdbus`
+`crates/thalyx-session/tests/compat.sh` drives each interface with `gdbus`
 and a Python Gio client under `dbus-run-session`. It needs a Linux session
 bus: CI, the image container or the device.

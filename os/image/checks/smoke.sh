@@ -8,12 +8,12 @@
 set -uo pipefail
 build=$WORK/build/image-release
 s=$WORK/smoke
-[ -f "$build/gh0st-release.img" ] || { echo "no image: run os/build.sh image release"; exit 1; }
+[ -f "$build/thalyx-release.img" ] || { echo "no image: run os/build.sh image release"; exit 1; }
 # shellcheck source=/dev/null
 . "$OS/image/layout.conf"
 rm -rf "$s"
 mkdir -p "$s/tree/j"
-cp --sparse=always "$build/gh0st-release.img" "$s/sd.img"
+cp --sparse=always "$build/thalyx-release.img" "$s/sd.img"
 # A power of two for QEMU; root grows into it. Larger cards stall QEMU's slow
 # SD emulation behind ext4's inode table writes (SMOKE_CARD=64G to try).
 truncate -s "${SMOKE_CARD:-8G}" "$s/sd.img"
@@ -52,12 +52,12 @@ expect() {
     if grep -qE "$2" "$s/journal.txt"; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n' "$1"; fails=$((fails + 1)); fi
 }
 expect "kernel mounted root without an initramfs" 'EXT4-fs \(mmcblk0p2\): mounted filesystem'
-expect "root partition grown" 'Finished gh0st-grow-root.service'
+expect "root partition grown" 'Finished thalyx-grow-root.service'
 expect "root filesystem grown" 'EXT4-fs \(mmcblk0p2\): resized filesystem to'
 expect "root checked" 'Finished systemd-fsck-root.service'
 expect "/home bind-mounted" 'Mounted home.mount'
 # The stamp keeps the next boot from growing again.
-if debugfs -R "stat /var/lib/gh0st/root-grown" "$s/root.ext4" 2>/dev/null | grep -q '^Inode:'; then
+if debugfs -R "stat /var/lib/thalyx/root-grown" "$s/root.ext4" 2>/dev/null | grep -q '^Inode:'; then
     printf 'ok    grow stamp written\n'
 else
     printf 'FAIL  no grow stamp\n'; fails=$((fails + 1))
@@ -70,7 +70,7 @@ fi
 expect "zram swap active" 'Activated swap dev-zram0.swap'
 # Setup starts, and no user session until it hands over. QEMU has no
 # keyboard, so setup itself fails and restarts.
-expect "setup started" 'Started gh0st-setup.service'
+expect "setup started" 'Started thalyx-setup.service'
 if grep -q 'Started user@1000.service' "$s/journal.txt"; then
     printf 'FAIL  a user session before setup\n'; fails=$((fails + 1))
 else
@@ -82,9 +82,9 @@ else
     printf 'ok    SSH off\n'
 fi
 expect "system reached multi-user" 'Reached target multi-user.target'
-# Failures QEMU causes are expected: no keyboard for gh0st and setup, and
+# Failures QEMU causes are expected: no keyboard for thalyx and setup, and
 # no panel for the splash, which gives up. Any other failed unit is not.
-other=$(grep -E 'Failed to start|failed with result' "$s/journal.txt" | grep -vE '(gh0st|gh0st-setup|fb_load).service' | head -5)
+other=$(grep -E 'Failed to start|failed with result' "$s/journal.txt" | grep -vE '(thalyx|thalyx-setup|fb_load).service' | head -5)
 if [ -z "$other" ]; then printf 'ok    no failed units beyond what QEMU lacks\n'; else printf 'FAIL  failed units:\n%s\n' "$other"; fails=$((fails + 1)); fi
 echo
 grep -E 'Startup finished in .*\(kernel\)' "$s/journal.txt" | head -1 | sed 's/.*Startup/QEMU: startup/'

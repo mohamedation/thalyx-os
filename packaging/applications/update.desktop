@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Updates
-Comment=Gh0st OS and every package
-Exec=/usr/bin/gh0st-update
-Icon=gh0st:refresh-cw
+Comment=Thalyx OS and every package
+Exec=/usr/bin/thalyx-update
+Icon=thalyx:refresh-cw
 Terminal=false
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

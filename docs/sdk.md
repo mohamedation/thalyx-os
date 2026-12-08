@@ -1,6 +1,6 @@
-# Writing a gh0st app
+# Writing a thalyx app
 
-`gh0st-app` is the SDK for CardputerZero apps written in Rust. An app is a
+`thalyx-app` is the SDK for CardputerZero apps written in Rust. An app is a
 stack of pages. Each page says which OS bars it wants, draws itself, and
 answers keys. The SDK runs the event loop, maps the keyboard, draws the bars,
 and sends only the changed rows to the panel.
@@ -9,18 +9,18 @@ What every screen looks like, and what every key does, is in `design.md`.
 The SDK draws all of it, so an app follows it by using the SDK.
 
 For whole apps on this SDK alone, read the Rust starter
-(`skills/gh0st-app/starter/rust`: a list, a menu, a dialog, a job and a
-setting), the examples in `crates/gh0st-app/examples` (`hello`, `counter`,
-`prefs`) and `crates/gh0st-app/tests/own_widget.rs`. Gh0st's own apps,
-such as Settings, also use `gh0st-core` and `gh0st-ui`, which make no
+(`skills/thalyx-app/starter/rust`: a list, a menu, a dialog, a job and a
+setting), the examples in `crates/thalyx-app/examples` (`hello`, `counter`,
+`prefs`) and `crates/thalyx-app/tests/own_widget.rs`. Thalyx's own apps,
+such as Settings, also use `thalyx-core` and `thalyx-ui`, which make no
 promise to apps, so they are no model for one.
 
-C, C++ and Python apps use the same SDK through `libgh0st_app`, its C
+C, C++ and Python apps use the same SDK through `libthalyx_app`, its C
 ABI: `sdk-c.md` for C and C++, `sdk-python.md` for Python. This page
 stays the guide to what each part does. An app in any other language
 uses the contract in `apps.md` directly.
 
-The SDK draws the OS bars inside the app. Under Gh0st, on its panel driver,
+The SDK draws the OS bars inside the app. Under Thalyx, on its panel driver,
 the shell draws the top bar over the app instead, from what the page says
 it shows, so an idle app keeps no clock of its own. A page sees no
 difference.
@@ -43,7 +43,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-gh0st-app = { git = "https://github.com/therezor/CardPuterZeroOS", branch = "sdk-v1" }
+thalyx-app = { git = "https://github.com/mohamedation/thalyx-os", branch = "main" }
 
 [profile.release]
 opt-level = "s"
@@ -53,7 +53,7 @@ panic = "abort"
 strip = "symbols"
 ```
 
-The release profile is Gh0st's own: small code, one unit, no symbols,
+The release profile is Thalyx's own: small code, one unit, no symbols,
 for a 512 MB device. Keep `panic = "abort"`. The SDK is written for it:
 nothing in it catches a panic or expects to outlive one, so a panic must
 end the app at once. With it, the binary also carries no unwind tables.
@@ -61,7 +61,7 @@ end the app at once. With it, the binary also carries no unwind tables.
 `src/main.rs`:
 
 ```rust,no_run
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Hello;
 
@@ -77,7 +77,7 @@ impl Page for Hello {
 }
 
 fn main() {
-    gh0st_app::run(Hello);
+    thalyx_app::run(Hello);
 }
 ```
 
@@ -113,7 +113,7 @@ cargo build --release --target aarch64-unknown-linux-musl
 ```
 
 The binary is `target/aarch64-unknown-linux-musl/release/hello`, static,
-so it runs on Gh0st OS and on stock firmware alike.
+so it runs on Thalyx OS and on stock firmware alike.
 
 ### Install it
 
@@ -123,7 +123,7 @@ An app is four files:
 /usr/share/APPLaunch/bin/hello                  the binary, mode 0755
 /usr/share/APPLaunch/applications/hello.desktop
 /usr/share/APPLaunch/share/images/hello.png     its icon
-/usr/share/doc/hello/gh0st-app-NOTICES.txt      the SDK's licences
+/usr/share/doc/hello/thalyx-app-NOTICES.txt      the SDK's licences
 ```
 
 `hello.desktop`:
@@ -134,28 +134,28 @@ Type=Application
 Name=Hello
 Exec=/usr/share/APPLaunch/bin/hello
 Icon=share/images/hello.png
-X-Gh0st-SDK=1
-X-Gh0st-Screen=any
-X-Gh0st-Permissions=
+X-Thalyx-SDK=1
+X-Thalyx-Screen=any
+X-Thalyx-Permissions=
 ```
 
 - `Icon` is a square PNG, its path relative to `/usr/share/APPLaunch`.
   Stock firmware hides an entry without a PNG icon. Use your own; a
-  `gh0st:` symbol is for Gh0st's own apps.
-- `X-Gh0st-SDK=1` says the app is built on SDK v1 (Versions, below).
-- `X-Gh0st-Screen=any` says the app lays out on any screen, as every SDK
+  `thalyx:` symbol is for Thalyx's own apps.
+- `X-Thalyx-SDK=1` says the app is built on SDK v1 (Versions, below).
+- `X-Thalyx-Screen=any` says the app lays out on any screen, as every SDK
   app does. On a TV its window gets a screen of its own size.
-- `X-Gh0st-Permissions` asks the sandbox for what the app uses:
+- `X-Thalyx-Permissions` asks the sandbox for what the app uses:
   `network`, `camera`, `mic`, `keyboard`, `;` between them. Hello uses
   none. The first three are on unless the user turns them off; for
-  `keyboard` (every input device) Gh0st asks the user first.
+  `keyboard` (every input device) Thalyx asks the user first.
 
-The other folder, `/usr/share/gh0st/applications`, is for the OS's own
+The other folder, `/usr/share/thalyx/applications`, is for the OS's own
 apps. `apps.md` lists every key the file can have.
 
 ### Hello to a .deb
 
-`skills/gh0st-app/starter/rust` is a fuller Hello, ready to pack: the
+`skills/thalyx-app/starter/rust` is a fuller Hello, ready to pack: the
 same `Cargo.toml` and `.cargo/config.toml`, a page with a menu, a dialog
 and a job, the `.desktop` file, an icon, `DEBIAN/control`, the notices
 and `build-deb.sh`, which lays out the four files above:
@@ -168,15 +168,15 @@ sudo apt install ./hello-zero_0.1.0_arm64.deb    # on the device
 
 Copy the folder and rename `hello-zero` in every file. Put your name in
 `DEBIAN/control`. To list the app in the Store, follow
-`skills/gh0st-app/reference/packaging.md`, Getting into M5's Store.
+`skills/thalyx-app/reference/packaging.md`, Getting into M5's Store.
 
 ### On stock firmware
 
-An SDK app runs on M5's stock firmware too, with no Gh0st shell. The SDK
+An SDK app runs on M5's stock firmware too, with no Thalyx shell. The SDK
 then draws its own bars and keeps its own clock, opens the panel itself
 (`$LV_LINUX_FBDEV_DEVICE`, else `/dev/fb_lcd`), and reads the keyboard
 itself (`$LV_LINUX_KEYBOARD_DEVICE`, else the stock path). Stock's
-launcher closes it on Esc held 3 s, as Gh0st does. With no shell link,
+launcher closes it on Esc held 3 s, as Thalyx does. With no shell link,
 these do nothing or stay in the app:
 
 - The keyring: `secret` reaches only a Secret Service that runs there.
@@ -234,12 +234,12 @@ whenever the page still keeps the panel's 132 rows: on a 320x240 screen or
 a TV window, never on the CardputerZero. Files shows a file's size and
 date this way. Keep anything the user needs in the page itself.
 
-`GH0ST_SIZE=320x240` runs `--sim` and the test driver at that size, so a
+`THALYX_SIZE=320x240` runs `--sim` and the test driver at that size, so a
 page can be checked at a size no device has yet:
 
 ```sh
-GH0ST_SIZE=320x240 cargo test        # your Driver tests at that size
-GH0ST_SIZE=320x240 cargo run -- --sim frames < keys.txt
+THALYX_SIZE=320x240 cargo test        # your Driver tests at that size
+THALYX_SIZE=320x240 cargo run -- --sim frames < keys.txt
 ```
 
 The top bar shows where you are and the device. The action bar has the page's
@@ -248,7 +248,7 @@ A page can change its bars at any time, for example to hide them while a
 video plays:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Player {
     playing: bool,
@@ -336,7 +336,7 @@ Close app: the Home key as a row (`home`), and the shell pauses the app. `cx.qui
 | `Key::Soft(4)` to `Key::Soft(7)` | Number keys 4 to 7, under a chip the page shows |
 | `Key::Char(c)` | Any key that types, with Shift, Caps and the Sym layer applied |
 | `Key::Ctrl(c)`, `Key::Alt(c)` | Ctrl or Alt with a letter or digit |
-| `Key::Other(code)` | Anything else, by Linux input code (`gh0st_app::codes`). Alt on its own comes here while the page types: a form shows a password on it |
+| `Key::Other(code)` | Anything else, by Linux input code (`thalyx_app::codes`). Alt on its own comes here while the page types: a form shows a password on it |
 
 8 opens the app menu and Fn+H opens Help; neither reaches a page. While the
 page types, 8 types. Fn+Esc goes back as Esc does, except on a raw-key page,
@@ -393,7 +393,7 @@ action, `Prev` or `Next` for a toggle or a choice, and `Nth(n)` for a key
 from a range such as `1-9`. A toggle flips on any step.
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 const SIZE: u32 = 1;
 const NIGHT: u32 = 2;
@@ -500,10 +500,10 @@ That frame learns the room it really has (a detail panel takes rows), and
 four arrows as commands; step the grid with `Tiles::step`.
 
 ```rust
-use gh0st_app::Tiles;
-use gh0st_app::gfx::theme::CARDPUTER;
-use gh0st_app::media::{Picture, Thumb};
-use gh0st_app::prelude::*;
+use thalyx_app::Tiles;
+use thalyx_app::gfx::theme::CARDPUTER;
+use thalyx_app::media::{Picture, Thumb};
+use thalyx_app::prelude::*;
 
 const LEFT: u32 = 1;
 const RIGHT: u32 = 2;
@@ -556,7 +556,7 @@ template, unless the page puts a chip there too; Esc is still Back. A chip
 with no word shows its icon, and Help names it by the command it runs.
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Counter {
     n: i32,
@@ -603,7 +603,7 @@ impl Page for Counter {
 - **Commands.** `Chip::new(..).runs(id)` runs a command instead of sending
   `Key::Soft`; `Command::chip` does the same from the command's side.
 - **While typing** digits type, so the bar shows `Bars::hints` instead.
-- Icons are the Lucide names gh0st has built in (`assets/icons`).
+- Icons are the Lucide names thalyx has built in (`assets/icons`).
 
 ## Lists
 
@@ -611,7 +611,7 @@ Most settings pages are a list. Keep a `List` in the page for the selection,
 and build the rows in `draw`:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Prefs {
     list: List,
@@ -689,7 +689,7 @@ bar shows the page's hints instead of its chips. Name what Esc and Enter do;
 Enter's pill is filled:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Rename {
     name: TextField,
@@ -732,7 +732,7 @@ until the user types in it. Alt shows and hides the password with focus.
 `hints` names Tab's job for you, or Alt's on a password:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Account {
     form: Form,
@@ -785,7 +785,7 @@ dialog)` opens it, and `Page::answer(id, answer)` hears how it ended:
 `Answer::Yes(text)` on Enter, `Answer::No` on Esc.
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 const RENAME: u32 = 1;
 
@@ -844,7 +844,7 @@ the chips. Fn+F and Fn+X move, Enter picks, and Esc leaves search before it
 leaves the page:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 const NAMES: &[&str] = &["Camera", "Music", "Notes"];
 
@@ -922,8 +922,8 @@ it and a tag on the right, such as "Update" or "45%". Its items are
 `gfx::widgets::AppItem`s, and a `List` holds the selection:
 
 ```rust
-use gh0st_app::gfx::widgets::{AppItem, Visual};
-use gh0st_app::prelude::*;
+use thalyx_app::gfx::widgets::{AppItem, Visual};
+use thalyx_app::prelude::*;
 
 struct About {
     scroll: Scroll,
@@ -1021,8 +1021,8 @@ and a finger's scrolls it. There is no fling: the list stops where the
 pointer lets go.
 
 ```rust
-use gh0st_app::gfx::Rect;
-use gh0st_app::prelude::*;
+use thalyx_app::gfx::Rect;
+use thalyx_app::prelude::*;
 
 const SWATCH: u32 = 1;
 
@@ -1062,7 +1062,7 @@ Tests, below).
 ### Where it comes from
 
 An app opens no mouse or touchscreen and draws no cursor. The mouse is the
-Gh0st shell's, as on a desktop: it draws the one cursor, and tells the app
+Thalyx shell's, as on a desktop: it draws the one cursor, and tells the app
 in front what lands on its page over the link (`pointer`, version 5,
 `apps.md`). The SDK routes those as above. On stock M5 OS, and with no
 shell, there is no pointer. Under `--sim` the script's pointer lines stand
@@ -1104,11 +1104,11 @@ Calls stack down the page. To place things otherwise:
 | `ui.pills(x, y, "z c")` | Key pills where a control prints the keys that move it; a pointer press on one presses its key |
 | `ui.slider(rect, &slider, ink, id)` | A `Slider` across `rect`: a track, a tick at its default and a knob. Its keys step it (`Slider::step`, `Slider::key`); a pointer press comes to `Page::pointer` as `Target::Raw(id)`, and `Slider::point` puts the knob there |
 
-Text wraps with `gh0st_app::gfx::text::wrap`, the same wrap `ui.text` uses.
+Text wraps with `thalyx_app::gfx::text::wrap`, the same wrap `ui.text` uses.
 
 For anything else, draw pixels yourself. `ui.area()` is the page's rect in
 screen coordinates, `ui.column()` where text starts and how wide it wraps, `ui.canvas()` is clipped to it, and `ui.theme()` has the
-palette and fonts. `gh0st_app::gfx` has what a page draws with:
+palette and fonts. `thalyx_app::gfx` has what a page draws with:
 
 | Module | Has |
 |---|---|
@@ -1123,12 +1123,12 @@ palette and fonts. `gh0st_app::gfx` has what a page draws with:
 | `cells` | `CellGrid`, below |
 | `widgets` | `AppItem` and `Visual` for `ui.apps`, `Look` for a chip, `caret` and `scrollbar` |
 
-That is all of it. The OS's own programs draw with more of `gh0st-ui`, the
+That is all of it. The OS's own programs draw with more of `thalyx-ui`, the
 crate underneath, which makes no promise to apps.
 
 ```rust
-use gh0st_app::gfx::Rect;
-use gh0st_app::prelude::*;
+use thalyx_app::gfx::Rect;
+use thalyx_app::prelude::*;
 
 struct Bar;
 
@@ -1165,12 +1165,12 @@ draws in the theme's roles and marks its spots with `ui.hit`; `key` and
 keys and pointer events to it, and gives each copy its own ids. Because
 it draws with the same canvas, theme and hit map as the SDK's parts, it
 scales with the screen, follows the palette and takes a mouse.
-`crates/gh0st-app/tests/own_widget.rs` is a full one, tested at three
+`crates/thalyx-app/tests/own_widget.rs` is a full one, tested at three
 sizes with the lint on.
 
 ```rust
-use gh0st_app::gfx::Rect;
-use gh0st_app::prelude::*;
+use thalyx_app::gfx::Rect;
+use thalyx_app::prelude::*;
 
 /// A number Left and Right step, or a press on its sign.
 struct Stepper {
@@ -1237,7 +1237,7 @@ impl Page for Copies {
 Test it as any page: `Driver::sized` at the sizes it must fit, `d.lint()`
 for text off its box or under the bars, `click` on the spots `d.hits()`
 lists. A widget every app wants belongs in the SDK: it moves into
-`gh0st-app` with its drawing in `gh0st_ui::widgets`, and the apps that
+`thalyx-app` with its drawing in `thalyx_ui::widgets`, and the apps that
 drew their own copy use it.
 
 ### Text in cells
@@ -1264,7 +1264,7 @@ a time, then its exit code. It runs in the app's own event loop, so nothing
 blocks and no thread starts:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Volume {
     level: String,
@@ -1332,7 +1332,7 @@ than the panel shows returns its least gap from `Page::frame_ms`; the SDK
 then draws the latest state at most that often.
 
 ```rust,no_run
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 use std::os::fd::RawFd;
 
 struct Tail {
@@ -1373,7 +1373,7 @@ impl Page for Tail {
 
 Some work needs a library an app can't link: libcamera, ffmpeg. That work
 runs in a helper program the app starts, a sidecar. The camera's
-`gh0st-camd` and the media app's `gh0st-mediad` are two.
+`thalyx-camd` and the media app's `thalyx-mediad` are two.
 
 - `sidecar::Sidecar::spawn(argv, env, ring)` starts it in its own process
   group with its ends of a socket pair and of a `frames::Ring`, as fd
@@ -1392,7 +1392,7 @@ runs in a helper program the app starts, a sidecar. The camera's
 
 ### Running behind
 
-When the user allows it (Settings > Apps, or `X-Gh0st-Background=true` in the
+When the user allows it (Settings > Apps, or `X-Thalyx-Background=true` in the
 `.desktop` file), an app keeps running while another is in front. The shell
 tells the SDK over the shell link, and the SDK stops drawing and reading keys
 until the app is back. Timers, jobs and watched fds go on. `cx.in_front()`
@@ -1407,7 +1407,7 @@ camera, and finishes a file it was writing.
 ### The clipboard
 
 `cx.copy(bytes)` puts text on the clipboard every app shares, through
-`gh0st session`, about 1 MB at most; `cx.paste()` gives back what was
+`thalyx session`, about 1 MB at most; `cx.paste()` gives back what was
 copied last, by this app or another. Bytes stay as they are, so text that
 isn't UTF-8 survives. Only the app in front may copy or paste: an app
 behind gets None, so it can't watch what the user copies. `cx.copy` is
@@ -1437,7 +1437,7 @@ what can be built again, such as caches and decoded pictures. A page behind
 others hears it too. `Driver::low_memory(level)` sends it in a test.
 
 ```rust
-use gh0st_app::{Cx, Page, Ui};
+use thalyx_app::{Cx, Page, Ui};
 
 struct Viewer {
     thumbs: Vec<Vec<u16>>,
@@ -1465,7 +1465,7 @@ body)` posts one; posting the same `tag` again replaces it, and
 in front, never while the device is locked.
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Recorder;
 
@@ -1525,7 +1525,7 @@ shell and the stock apps share this file. Each write re-reads it first, so
 changes others made meanwhile stay. Start your keys with your app's name and a
 dot (`prefs.sounds`).
 
-Some keys belong to the OS. Writing `gh0st.palette` re-themes the app at
+Some keys belong to the OS. Writing `thalyx.palette` re-themes the app at
 once, and the shell when the app exits. `brightness` and `dark_time` hold the
 screen's brightness and timeout.
 
@@ -1533,12 +1533,12 @@ screen's brightness and timeout.
 `~/.local/share/<app id>`.
 
 Passwords and tokens go in the keyring, never in a file. From Rust, use
-`gh0st_app::secret`; other languages use the standard Secret Service API
+`thalyx_app::secret`; other languages use the standard Secret Service API
 (libsecret, python `keyring`). The keyring encrypts them, and only your app
 reads its own without asking the user (`docs/keyring.md`).
 
 ```rust,no_run
-use gh0st_app::secret::{Keyring, Lookup};
+use thalyx_app::secret::{Keyring, Lookup};
 
 let mut kr = Keyring::connect();
 let who = [("server", "nas.local"), ("user", "me")];
@@ -1572,7 +1572,7 @@ So does each file another app opens here while it runs: the shell brings
 it to the front and hands the file over. The page on top hears it.
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 use std::path::PathBuf;
 
 struct Viewer {
@@ -1607,8 +1607,8 @@ To ask the user for a file, `cx.pick(spec)` goes through the file portal
 comes to `Page::picked`, the paths or None.
 
 ```rust
-use gh0st_app::prelude::*;
-use gh0st_app::{Pick, PickSpec};
+use thalyx_app::prelude::*;
+use thalyx_app::{Pick, PickSpec};
 use std::path::PathBuf;
 
 struct Editor;
@@ -1649,7 +1649,7 @@ Enter runs, and a file Enter opens. A picked chip comes to
 `Page::notice_action(tag, id)`, even while the app runs behind: a
 player's Pause and Next work without it coming to the front.
 
-`gh0st_app::watch::DirWatch` watches a folder with inotify: hand its `fd()`
+`thalyx_app::watch::DirWatch` watches a folder with inotify: hand its `fd()`
 to `cx.watch` and read `changes()` in `ready`. A file's own changes show up
 as its name in its folder, so watch the folder to see an editor save by
 rename.
@@ -1663,7 +1663,7 @@ user turned that off. `cx.recent_files(n)` reads it back, newest first,
 only files still there. `Driver::recent()` reads it in a test.
 ## The device
 
-`gh0st_app::system` reads the hardware from sysfs and procfs. None of it needs
+`thalyx_app::system` reads the hardware from sysfs and procfs. None of it needs
 root:
 
 | Call | Returns |
@@ -1671,10 +1671,10 @@ root:
 | `brightness()`, `set_brightness(percent)` | The screen, 0 to 100 |
 | `battery()` | Charge, charging, mAh, and `health()` against the design charge |
 | `memory()`, `storage(path)` | Used and total, in MB; `storage` for the filesystem holding `path` |
-| `kernel()`, `version()`, `build()` | The kernel release, the gh0st version, and the image build's time and commit |
+| `kernel()`, `version()`, `build()` | The kernel release, the thalyx version, and the image build's time and commit |
 
 Wi-Fi, Bluetooth, time and the other root jobs go through the root helper,
-`gh0st-helper`. Its sensitive verbs ask for the user's password on stdin, so an
+`thalyx-helper`. Its sensitive verbs ask for the user's password on stdin, so an
 app can't flip them unseen. `helper::Helper` runs a verb that ends;
 `helper::Held` runs one that stays up, Files' root worker: it starts pkexec
 with one end of a socket as stdin, sends the password line, and hands the
@@ -1698,7 +1698,7 @@ bar. A maker that returns `None` is skipped, in whichever direction the user
 is going:
 
 ```rust
-use gh0st_app::prelude::*;
+use thalyx_app::prelude::*;
 
 struct Welcome(String);
 
@@ -1747,7 +1747,7 @@ closing the step stops its jobs.
 First-boot setup must be finished. `run_with` takes `Options`:
 
 ```rust,no_run
-use gh0st_app::{Options, Steps, run_with};
+use thalyx_app::{Options, Steps, run_with};
 
 run_with(
     Steps::new("Setup"),
@@ -1764,12 +1764,12 @@ last step quits once its work is done.
 
 ## Tests
 
-`gh0st_app::testing::Driver` runs a page without a panel. Feed it keys and
+`thalyx_app::testing::Driver` runs a page without a panel. Feed it keys and
 check the frame:
 
 ```rust
-use gh0st_app::prelude::*;
-use gh0st_app::testing::Driver;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 struct Count(u32);
 
@@ -1857,8 +1857,8 @@ device. `d.pump(ms)` does the same for watched fds and adopted children.
 step catches text that a longer word or another size pushes out:
 
 ```rust
-use gh0st_app::prelude::*;
-use gh0st_app::testing::Driver;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 struct Hi;
 
@@ -1884,14 +1884,14 @@ A mockup that draws its own bars hands a page's body a `Ui` with
 
 ## Licences
 
-The SDK is MIT, as the rest of Gh0st's Rust code (`LICENSE`). An app on it
+The SDK is MIT, as the rest of Thalyx's Rust code (`LICENSE`). An app on it
 may have any licence, closed source included. What it must do is ship the
 notices of what the SDK builds into it:
 
 - The SDK's own code, MIT.
 - Inter, JetBrains Mono and Terminus, the faces every page draws with,
   under the SIL Open Font License 1.1.
-- The Lucide icons (ISC, with Feather's icons under MIT), and the Gh0st
+- The Lucide icons (ISC, with Feather's icons under MIT), and the Thalyx
   mark, Tabler's "components" icon (MIT).
 - The Symbols Nerd Font subset that text cells draw (`gfx::cells`): MIT,
   with its icon sets under their own licences, CC BY 4.0 and Apache-2.0
@@ -1900,9 +1900,9 @@ notices of what the SDK builds into it:
   Apache-2.0 for `ab_glyph`, `ab_glyph_rasterizer` and
   `owned_ttf_parser`.
 
-`crates/gh0st-app/NOTICES.txt` has all of them in full. Ship it whole with
+`crates/thalyx-app/NOTICES.txt` has all of them in full. Ship it whole with
 every app, whichever parts it uses: in a `.deb`, as
-`/usr/share/doc/<package>/gh0st-app-NOTICES.txt`. Every starter's
+`/usr/share/doc/<package>/thalyx-app-NOTICES.txt`. Every starter's
 `build-deb.sh` installs it, and the kit for C, C++ and Python carries it
 as `NOTICES.txt` (`sdk-c.md`, The kit).
 
@@ -1912,17 +1912,17 @@ dependencies need notices of their own.
 
 ## Versions
 
-The SDK has its own version, apart from Gh0st OS's. This is SDK v1, and
-`gh0st_app::SDK` is 1. Versions are majors only. An app depends on the
+The SDK has its own version, apart from Thalyx OS's. This is SDK v1, and
+`thalyx_app::SDK` is 1. Versions are majors only. An app depends on the
 `sdk-v1` branch, and additions land there: `cargo update` picks them up.
-There are no point releases. `crates/gh0st-app/CHANGELOG.md` lists each
+There are no point releases. `crates/thalyx-app/CHANGELOG.md` lists each
 addition under `## SDK v1`, by date. Work that breaks an app goes to a
 later branch, `sdk-v2`.
 
 Nothing that lands on `sdk-v1` breaks an app built on v1: it only adds.
 The promise covers every public item: the crate root, `prelude`, every
 module, and in `gfx`, `rt` and `dbus` each item they name (`gfx` is
-not all of `gh0st-ui`, the crate underneath). It covers what a page
+not all of `thalyx-ui`, the crate underneath). It covers what a page
 sees too: the bars, chips, dialogs, lists and key meanings `design.md`
 sets. `tests/surface.rs` names each item of `gfx`, `rt` and `dbus`, and
 the foreign types the SDK's signatures hand back, so taking one away
@@ -1955,7 +1955,7 @@ keys with `get_str`, `get_int` and `get_bool`. `embed` is what the C
 library (`sdk-c.md`) needs, built from the same commit. The Desktop's
 calls to the shell (`Cx::in_use`, `takes_mouse`, `lock_device`,
 `unlock_device`, `Page::unlock_refused` and the `Driver` calls that
-test them) are Gh0st's own: the shell honours them only for its own
+test them) are Thalyx's own: the shell honours them only for its own
 apps. Any of these may change at any time.
 
 A deprecated item stays until SDK v2. `Page::resume`, now `uncovered`,
@@ -1969,9 +1969,9 @@ labels the issue `sdk`.
 SDK v1 speaks shell link 5 (`apps.md`, Shell link) and names its major in
 its `hello`, as `sdk=1`. A newer shell keeps speaking to it as SDK v1
 expects: one table in the OS maps each major to the link it gets. Say it
-in the `.desktop` file too, `X-Gh0st-SDK=1`: the shell then knows before
-the app starts, and a Gh0st OS that knows the key but not the major
-says it needs a newer one instead of opening the app. A Gh0st OS from
+in the `.desktop` file too, `X-Thalyx-SDK=1`: the shell then knows before
+the app starts, and a Thalyx OS that knows the key but not the major
+says it needs a newer one instead of opening the app. A Thalyx OS from
 before the key ignores it. On stock firmware, with no shell, the SDK draws
 its own bars.
 

@@ -1,0 +1,26 @@
+[package]
+name = "thalyx-app-c"
+# The SDK's version, as thalyx-app's: SDK v1 is 1.x (docs/sdk.md, Versions).
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "SDK v1 for C, C++ and Python: libthalyx_app over thalyx-app"
+build = "build.rs"
+
+[lib]
+# Our own name, so it never collides with thalyx-app's outputs; packaging
+# installs it as libthalyx_app (docs/sdk-c.md).
+name = "thalyx_app_c"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+thalyx-app.workspace = true
+libc.workspace = true
+
+# The hellos in C, C++ and Python against the built library, frame for
+# frame with the Rust one: a main of its own, which also runs that Rust
+# hello when the test starts itself with --sim.
+[[test]]
+name = "languages"
+harness = false

@@ -1,0 +1,25 @@
+[package]
+name = "thalyx-keyring"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Keyring app: what the keyring holds, who may read it"
+
+[[bin]]
+name = "thalyx-keyring"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-core.workspace = true
+thalyx-dbus.workspace = true
+
+[dev-dependencies]
+# The real Secret Service behind the app in tests and mockups.
+thalyx-keyringd.workspace = true
+
+# The mockups double as fixtures: every scene under the design lint.
+[[example]]
+name = "mockups"
+test = true

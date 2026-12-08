@@ -7,13 +7,9 @@
 # edge built.
 name: apt
 
+# Manual only for now: no push/schedule burns. Inputs unchanged.
+
 on:
-  push:
-    branches: [dev]
-    tags: ['v*']
-    paths: [crates/**, assets/**, packaging/**, os/**, Cargo.toml, Cargo.lock, .github/workflows/apt.yml]
-  schedule:
-    - cron: '17 4 * * *'
   workflow_dispatch:
     inputs:
       what:
@@ -37,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE: https://therezor.github.io/CardPuterZeroOS/apt
+  SITE: https://mohamedation.github.io/thalyx-os/apt
 
 jobs:
   publish:
@@ -113,7 +109,7 @@ jobs:
           tag="${{ github.ref_name }}"
           # os.yml may have made the release first.
           gh release view "$tag" >/dev/null 2>&1 ||
-            gh release create "$tag" --title "Gh0st OS $tag" \
+            gh release create "$tag" --title "Thalyx OS $tag" \
               --notes "Flash the .img.xz (scripts/flash.sh, or bmaptool with the .bmap). Updates come from the stable apt suite: docs/updates.md." ||
             true
           cd os/out/pages/apt

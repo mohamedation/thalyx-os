@@ -1,0 +1,11 @@
+# A check for updates the user asked for: thalyx-helper update-check, or a
+# channel change. The engine and its files: docs/updates.md.
+[Unit]
+Description=Check for updates
+After=network.target NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/thalyx update check
+Nice=10
+IOSchedulingClass=idle

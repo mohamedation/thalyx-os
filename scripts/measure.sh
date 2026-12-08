@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Measures a launcher on the device: memory (PSS), wakeups and CPU while idle.
-# Run the same way for stock and for gh0st, so the numbers compare. Usage:
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh M5CardputerZero-APPLaunch
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh gh0st
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh system     # the whole OS
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh "gh0st keyring"
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh "gh0st session"
-#   GH0ST_HOST=pi@cardputer.local scripts/measure.sh boot       # the last boot
+# Run the same way for stock and for thalyx, so the numbers compare. Usage:
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh M5CardputerZero-APPLaunch
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh thalyx
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh system     # the whole OS
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh "thalyx keyring"
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh "thalyx session"
+#   THALYX_HOST=pi@cardputer.local scripts/measure.sh boot       # the last boot
 # The keyring can't be traced or dumped, so its /proc files are root's: the
 # script reads them through sudo -n when it must.
 set -euo pipefail
 
-host=${GH0ST_HOST:?set GH0ST_HOST}
-name=${1:?process name, for example gh0st or M5CardputerZero-APPLaunch, or system}
+host=${THALYX_HOST:?set THALYX_HOST}
+name=${1:?process name, for example thalyx or M5CardputerZero-APPLaunch, or system}
 secs=${2:-60}
 
 if [ "$name" = boot ]; then
@@ -38,9 +38,9 @@ row "network.target"               "$(at network.target ActiveEnterTimestampMono
 row "systemd-user-sessions"        "$(at systemd-user-sessions.service ActiveEnterTimestampMonotonic)"
 row "user@1000 start"              "$(at user@1000.service InactiveExitTimestampMonotonic)"
 row "user@1000 ready"              "$(at user@1000.service ActiveEnterTimestampMonotonic)"
-row "setup start"                  "$(at gh0st-setup.service ExecMainStartTimestampMonotonic)"
-row "shell start"                  "$(at gh0st.service ExecMainStartTimestampMonotonic --user)"
-row "shell first frame"            "$(at gh0st.service ActiveEnterTimestampMonotonic --user)"
+row "setup start"                  "$(at thalyx-setup.service ExecMainStartTimestampMonotonic)"
+row "shell start"                  "$(at thalyx.service ExecMainStartTimestampMonotonic --user)"
+row "shell first frame"            "$(at thalyx.service ActiveEnterTimestampMonotonic --user)"
 echo "== critical chain to the shell's session"
 systemd-analyze critical-chain --no-pager user@1000.service 2>/dev/null | tail -n +3
 echo "== slowest system units"

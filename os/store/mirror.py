@@ -46,7 +46,7 @@ DEB_HOSTS = ("https://github.com/CardputerZero/packages/releases/download/",)
 CN_HOSTS = ("https://cardputer-zero-repo.oss-cn-shenzhen.aliyuncs.com/packages/",)
 ART_HOSTS = ("https://raw.githubusercontent.com/CardputerZero/",)
 
-MAGIC = "gh0st-store 1"
+MAGIC = "thalyx-store 1"
 DAY = 86400
 VALID_DAYS = 30
 # A catalog with this much life left is served again as it is, so an
@@ -103,7 +103,7 @@ def fetch(url, cap, etag=None):
             return 200, f.read(cap + 1)[:cap], None
     if not url.startswith("https://"):
         raise ValueError(f"not https: {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "gh0st-store-mirror"})
+    req = urllib.request.Request(url, headers={"User-Agent": "thalyx-store-mirror"})
     if etag:
         req.add_header("If-None-Match", etag)
     for attempt in range(3):
@@ -157,7 +157,7 @@ def download_once(url, sha256, size, path):
         raise ValueError(f"not https: {url}")
     h = hashlib.sha256()
     n = 0
-    req = urllib.request.Request(url, headers={"User-Agent": "gh0st-store-mirror"})
+    req = urllib.request.Request(url, headers={"User-Agent": "thalyx-store-mirror"})
     with OPENER.open(req, timeout=120) as r, open(path, "wb") as f:
         while True:
             chunk = r.read(1 << 20)
@@ -318,7 +318,7 @@ def read_pack(data):
         return {}
     end = data.find(b"\n\n")
     head = data[:end].decode("utf-8", "replace").splitlines() if end > 0 else []
-    if not head or head[0] != "gh0st-icons 1":
+    if not head or head[0] != "thalyx-icons 1":
         return {}
     base = end + 2
     out = {}
@@ -342,7 +342,7 @@ def about_line(app, sources):
 
 
 def build_pack(icons):
-    head = "gh0st-icons 1\n"
+    head = "thalyx-icons 1\n"
     body = b""
     for pkg in sorted(icons):
         head += f"{pkg} {len(body)} {len(icons[pkg])}\n"

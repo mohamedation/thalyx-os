@@ -1,11 +1,11 @@
-// The frame ring the app made: the writer's side of gh0st_app::frames.
+// The frame ring the app made: the writer's side of thalyx_app::frames.
 #pragma once
 
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 
-namespace gh0st {
+namespace thalyx {
 
 class Ring {
 public:
@@ -27,4 +27,4 @@ private:
     uint32_t seq_ = 0;
 };
 
-} // namespace gh0st
+} // namespace thalyx

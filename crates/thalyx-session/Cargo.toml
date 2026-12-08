@@ -1,0 +1,13 @@
+[package]
+name = "thalyx-session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Session services: Notifications and ScreenSaver on thalyx's own"
+
+[dependencies]
+thalyx-core.workspace = true
+thalyx-dbus.workspace = true
+thalyx-ui.workspace = true
+libc.workspace = true

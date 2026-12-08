@@ -1,4 +1,4 @@
-# The Gh0st OS build container: Debian trixie arm64 with the image tools.
+# The Thalyx OS build container: Debian trixie arm64 with the image tools.
 # Same image on the Mac (Docker Desktop, native arm64) and on GitHub's
 # ubuntu-24.04-arm runners. The base is pinned by digest in lock.json.
 ARG BASE
@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-pil sqv \
     && rm -rf /var/lib/apt/lists/*
 
-# Rust for gh0st, static musl, linked by rust-lld as on the Mac.
+# Rust for thalyx, static musl, linked by rust-lld as on the Mac.
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal \
         --default-toolchain "${RUST_VERSION}" \

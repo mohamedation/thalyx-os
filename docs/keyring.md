@@ -1,11 +1,11 @@
 # The keyring
 
-`gh0st keyring` is the system keyring. It serves the freedesktop Secret
+`thalyx keyring` is the system keyring. It serves the freedesktop Secret
 Service (`org.freedesktop.secrets`) on the session bus, so libsecret,
 `secret-tool`, python `keyring`, git's libsecret helper, Chromium and every
 other Linux app that keeps secrets use it unchanged.
 
-`gh0st session` runs beside it with four more session services:
+`thalyx session` runs beside it with four more session services:
 
 - `org.freedesktop.Notifications`: a notification becomes a notice file the
   shell toasts (`docs/apps.md`, Notifications). An app keeps eight at most.
@@ -14,23 +14,23 @@ other Linux app that keeps secrets use it unchanged.
   connection. A program outside apps is named by its pid, and keeps awake
   the app whose process group it is in.
 - The XDG portal (`docs/portal.md`).
-- `org.gh0st.Clipboard`: one clipboard for every app (`docs/apps.md`,
+- `org.thalyx.Clipboard`: one clipboard for every app (`docs/apps.md`,
   Session services).
 
 The shell starts both on socket pairs before any app, and starts one again
 the moment it dies, so no app gets time to take its bus names. A dead shell
 takes them with it. A daemon that died takes its questions with it, and the
-other's stay. A new `gh0st session` numbers its requests afresh: the shell
+other's stay. A new `thalyx session` numbers its requests afresh: the shell
 drops the old one's questions, closes its choosers and lets go of its
 inhibitors.
 
 ## The vault
 
-One file, `/var/lib/gh0st/keyring/1000/login.vault`, outside the home
+One file, `/var/lib/thalyx/keyring/1000/login.vault`, outside the home
 folder (`packaging/systemd/keyring`).
 
 ```text
-magic "GH0STKR1" | version 1 | argon2id m t p | salt[16]
+magic "THALYXKR1" | version 1 | argon2id m t p | salt[16]
 | wrap nonce[24] | wrapped data key[48] | body nonce[24] | sealed body
 ```
 
@@ -72,11 +72,11 @@ magic "GH0STKR1" | version 1 | argon2id m t p | salt[16]
 
 ## Who is asking
 
-- A process in a cgroup `app-<desktop stem>` right under `gh0st.service` is
+- A process in a cgroup `app-<desktop stem>` right under `thalyx.service` is
   that app. The shell starts every app in one (`isolation.md`). Anything
   else is named by its executable's path.
 - One of our programs keeps what it stored or was allowed under its old
-  name, `exe:/usr/bin/gh0st-<app>`.
+  name, `exe:/usr/bin/thalyx-<app>`.
 - The pid comes from the bus, with a pidfd where dbus-daemon gives one, so a
   reused pid can't pass for another program.
 - An item belongs to the app that stored it. To any other app it looks
@@ -103,7 +103,7 @@ magic "GH0STKR1" | version 1 | argon2id m t p | salt[16]
 
 ## The Keyring app
 
-`gh0st-keyring` is a plain client of the same API, plus `org.gh0st.Keyring`
+`thalyx-keyring` is a plain client of the same API, plus `org.thalyx.Keyring`
 for what the standard lacks. Nothing there returns a secret.
 
 - **Home:** Passwords, Wi-Fi and App access with their counts. Lock on 5
@@ -115,16 +115,16 @@ for what the standard lacks. Nothing there returns a secret.
 - **App access:** which app may read which other app's secret. Revoke on 6
   makes the app ask again.
 - **Add:** a name and a password, stored as the app's own
-  (`org.gh0st.Password`).
+  (`org.thalyx.Password`).
 
 The app makes quick calls that answer at once and waits on no prompt: a
 prompt's end comes on the bus fd, which the page watches.
 
 ## Password changes
 
-- **Settings** runs `gh0st keyring prepare` before `passwd`: the daemon
+- **Settings** runs `thalyx keyring prepare` before `passwd`: the daemon
   checks the old password and writes `login.next`, wrapped for the new one.
-  After `passwd`, `gh0st keyring commit 1` swaps it in, or `0` drops it.
+  After `passwd`, `thalyx keyring commit 1` swaps it in, or `0` drops it.
 - **If the device dies in between**, the next unlock with the new password
   finds `login.next` and promotes it. A clean open of the vault deletes a
   leftover one.
@@ -132,14 +132,14 @@ prompt's end comes on the bus fd, which the page watches.
   system accepts the new one and the vault refuses it, so the shell asks
   for the old one, once, and the daemon rewraps.
 - The private socket for prepare and commit is
-  `$XDG_RUNTIME_DIR/gh0st/keyring.sock`, mode 0600. It checks the peer's
+  `$XDG_RUNTIME_DIR/thalyx/keyring.sock`, mode 0600. It checks the peer's
   UID, and after a wrong old password it takes no new try for 2 s.
 
 ## Hardening
 
 - The daemon and the shell are not dumpable, so only root can trace them or
   read their memory. The kernel has no Yama; where one does,
-  `kernel.yama.ptrace_scope=1` (gh0st-base) narrows tracing further.
+  `kernel.yama.ptrace_scope=1` (thalyx-base) narrows tracing further.
 - Secrets sit on `mlock`ed pages left out of dumps, zeroed before they go
   back. Message buffers are zeroed as they are read and written.
 - A message past 1 MiB is skipped. A call among those is answered
@@ -166,13 +166,13 @@ prompt's end comes on the bus fd, which the page watches.
   anywhere, a cut file, hostile costs, rewrap), the body codec under
   mutation, and the service's flows: approval, lock and unlock, a stale
   password, and password changes.
-- **`crates/gh0st/tests/keyring_sim.sh`** runs the real shell under
+- **`crates/thalyx/tests/keyring_sim.sh`** runs the real shell under
   `--sim` with both daemons: unlock from the lock screen, approve once, a
   key too soon, deny, an app in front parked and brought back, a
-  question after the dark over an app, and `gh0st open` from the app in
+  question after the dark over an app, and `thalyx open` from the app in
   front opening with no key pressed.
-- **`crates/gh0st-keyringd/tests/compat.sh`** and
-  **`crates/gh0st-session/tests/compat.sh`** run real clients under
+- **`crates/thalyx-keyringd/tests/compat.sh`** and
+  **`crates/thalyx-session/tests/compat.sh`** run real clients under
   `dbus-run-session` in CI: `secret-tool`, `gdbus`, python `keyring` and
   `secretstorage`, `git-credential-libsecret`, `notify-send`.
 - The prompt screens are mockup scenes under the design lint.

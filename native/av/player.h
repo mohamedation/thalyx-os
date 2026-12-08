@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace gh0st {
+namespace thalyx {
 
 class Player {
 public:
@@ -86,4 +86,4 @@ private:
     int wake_;
 };
 
-} // namespace gh0st
+} // namespace thalyx

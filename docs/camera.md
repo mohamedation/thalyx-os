@@ -1,8 +1,8 @@
 # Camera
 
-`gh0st-camera` takes photos and video with sound with the CardputerZero's
+`thalyx-camera` takes photos and video with sound with the CardputerZero's
 IMX219, and its gallery plays the videos back. It is an SDK app: the screen,
-the keys, the settings and the files. A helper it starts, `gh0st-camd`,
+the keys, the settings and the files. A helper it starts, `thalyx-camd`,
 owns libcamera, the encoders and the player.
 
 The helper (`camd/`) takes the preview, 8 MP photos with EXIF and a
@@ -43,7 +43,7 @@ What that means for the best result:
   decoder. With libcamera's four raw buffers an 8 MP still does not fit.
   The helper loads a pipeline file of its own through
   `LIBCAMERA_RPI_CONFIG_FILE`, beside the binary or in
-  `/usr/share/gh0st-camera`: `vc4-photo.yaml` keeps two raw buffers,
+  `/usr/share/thalyx-camera`: `vc4-photo.yaml` keeps two raw buffers,
   `vc4.yaml` three for video, which drops frames with two. libcamera reads
   the file only when its camera manager starts, so changing between photo
   and video starts it again (about 80 ms). A still then holds 45 MB
@@ -57,7 +57,7 @@ What that means for the best result:
 ## Two processes
 
 ```
-gh0st-camera (Rust, static)              gh0st-camd (C++, glibc)
+thalyx-camera (Rust, static)              thalyx-camd (C++, glibc)
   page, keys, files, settings   <-link->   libcamera, ISP, H.264, JPEG, AAC,
                                             mux, player
            \                                  /
@@ -69,7 +69,7 @@ gh0st-camera (Rust, static)              gh0st-camd (C++, glibc)
   processes whose pipes join the loop.
 - The app makes a socket pair (`Link::pair`, as the shell link) and the
   frame ring, then runs the helper with both fds open:
-  `GH0ST_CAMD_FD` and `GH0ST_CAMD_RING` hold their numbers.
+  `THALYX_CAMD_FD` and `THALYX_CAMD_RING` hold their numbers.
 - The helper runs in a process group of its own. The shell stops the app's
   group as soon as the app answers `pause`, and the helper must still act
   on the `rec stop` and `stop` the app sent first.
@@ -78,8 +78,8 @@ gh0st-camera (Rust, static)              gh0st-camd (C++, glibc)
   hang-up on the link the same way. Each finishes a recording first.
 - Frames drive redraws; the app runs no timers. The preview runs at 25 fps,
   every second panel refresh (`frame_ms` 40).
-- `GH0ST_CAMD` overrides the helper's path. `GH0ST_CAMD=fake` runs this
-  binary's fake helper (`gh0st-camera --fake-helper`), for `--sim` runs.
+- `THALYX_CAMD` overrides the helper's path. `THALYX_CAMD=fake` runs this
+  binary's fake helper (`thalyx-camera --fake-helper`), for `--sim` runs.
 
 ### Messages
 
@@ -136,8 +136,8 @@ camera memory is uncached and is read a row at a time.
 
 ## The screen
 
-`cargo run -p gh0st-camera --example mockups` draws every screen below into
-`mockups/camera`; `GH0ST_PALETTE=Paper` draws them in another palette.
+`cargo run -p thalyx-camera --example mockups` draws every screen below into
+`mockups/camera`; `THALYX_PALETTE=Paper` draws them in another palette.
 
 Every control is named on the screen, as the design system asks. The
 action bar lies over the foot of the picture (`Bars::over`), so the
@@ -189,7 +189,7 @@ picture keeps the whole height.
   a drag, and the release seeks there.
 - **Only the panel.** The helper makes previews for the panel's 170 rows:
   226x170 and 302x170. On a screen of another size the rails and marks
-  would not fit them, so the app is not marked `X-Gh0st-Screen=any`.
+  would not fit them, so the app is not marked `X-Thalyx-Screen=any`.
 
 | Key | Viewfinder | Review |
 |---|---|---|
@@ -281,21 +281,21 @@ every 1080p frame would cost more than the CPU has.
 
 | Key | Values |
 |---|---|
-| `gh0st.camera.mode` | `photo`, `video` |
-| `gh0st.camera.video` | `1080`, `720` |
-| `gh0st.camera.timer` | `0`, `3`, `10` |
-| `gh0st.camera.grid`, `.raw`, `.mic` | true or false |
-| `gh0st.camera.mic_source` | a sound server source, or empty for Auto |
-| `gh0st.camera.quality` | `fine` (95), `normal` (85) |
-| `gh0st.camera.look` | `standard`, `slide`, `neg`, `vivid`, `soft`, `cine`, `amber`, `mono`, `faded` |
-| `gh0st.camera.flicker` | `50`, `60` |
-| `gh0st.camera.sounds` | true or false: Shutter sound |
+| `thalyx.camera.mode` | `photo`, `video` |
+| `thalyx.camera.video` | `1080`, `720` |
+| `thalyx.camera.timer` | `0`, `3`, `10` |
+| `thalyx.camera.grid`, `.raw`, `.mic` | true or false |
+| `thalyx.camera.mic_source` | a sound server source, or empty for Auto |
+| `thalyx.camera.quality` | `fine` (95), `normal` (85) |
+| `thalyx.camera.look` | `standard`, `slide`, `neg`, `vivid`, `soft`, `cine`, `amber`, `mono`, `faded` |
+| `thalyx.camera.flicker` | `50`, `60` |
+| `thalyx.camera.sounds` | true or false: Shutter sound |
 
 Zoom and exposure start at 1x and ±0 on every launch.
 
 ## The helper
 
-`crates/gh0st-camera/camd` is C++17 with a plain Makefile. It shares the
+`crates/thalyx-camera/camd` is C++17 with a plain Makefile. It shares the
 picture, player, link and ring code with the media helper: those sources
 are in `native/av` (`docs/media.md`), and the Makefile builds them through
 `VPATH`. Its parts:
@@ -359,7 +359,7 @@ How it gets the most from the sensor:
   12 Mb/s (1080p) or 8 Mb/s (720p), a keyframe each second. A frame the
   encoder has no room for is dropped and counted on stderr.
 - A video's picture in Review is its first preview frame, saved as a JPEG
-  in `~/.cache/gh0st-camera`, out of the photos folder.
+  in `~/.cache/thalyx-camera`, out of the photos folder.
 - The sensor's clock runs 1.2x slow against libcamera's model, so every
   frame time, exposure and flicker period is scaled (`hardware-facts.md`).
 
@@ -368,47 +368,47 @@ Builds:
 - `os/build.sh camd` builds it in the image container against the pinned
   `libcamera-dev` (`use: camera-build` in `os/lock.json`, unpacked, never
   installed) into `os/out/camd`. `os/build.sh debs` builds it into the
-  `gh0st-camera` deb.
-- `make -C crates/gh0st-camera/camd stub O=$PWD/target/camd` builds the
+  `thalyx-camera` deb.
+- `make -C crates/thalyx-camera/camd stub O=$PWD/target/camd` builds the
   stub on any host with libjpeg-turbo and ffmpeg's libraries.
-- `GH0ST_HOST=<user>@<device> scripts/deploy.sh camera` installs the app
+- `THALYX_HOST=<user>@<device> scripts/deploy.sh camera` installs the app
   and the helper. The shell must send every linked app `pause`: an older
   shell stops the app without it, and the helper keeps the sensor
   streaming in the background.
-- `/usr/libexec/gh0st-camd --probe DIR` on a device prints the modes, the
+- `/usr/libexec/thalyx-camd --probe DIR` on a device prints the modes, the
   preview configs and their fps, CMA free and the dma-bufs held in each,
-  a recording at each size (`GH0ST_PROBE_SECS`, 5 s by default), the time
+  a recording at each size (`THALYX_PROBE_SECS`, 5 s by default), the time
   of a full photo, each look on it, and its JPEG at q95 and q85.
 
 ## Tests
 
-- `cargo test -p gh0st-camera`: the protocol both ways, the ring, file
+- `cargo test -p thalyx-camera`: the protocol both ways, the ring, file
   names, and the app over the fake helper (`tests/flow.rs`), on a thread
   and as a process. A press saves a file; the timer waits; a pause ends a
   recording and leaves no wakeups; a held 6 deletes.
-- `cargo run -p gh0st-camera --example mockups` writes every screen to
+- `cargo run -p thalyx-camera --example mockups` writes every screen to
   `mockups/camera`. As a test it lints each one in every palette.
-- `make -C crates/gh0st-camera/camd playcheck O=$PWD/target/camd`, then
+- `make -C crates/thalyx-camera/camd playcheck O=$PWD/target/camd`, then
   `target/camd/playcheck VIDEO.mp4 [BROKEN.mp4]`, plays a file against the
   silent stub server: its pace, a pause, a paused seek, the end and a
   replay; a file whose picture won't decode must end in an error. With
-  `GH0ST_CAMD_TEST` and ffmpeg on the host, `tests/flow.rs` plays a video
+  `THALYX_CAMD_TEST` and ffmpeg on the host, `tests/flow.rs` plays a video
   through the app and the stub helper.
   `mp4cat` with an AAC file, then ffprobe, checks the two tracks' lengths
   and that a cut file still plays.
-- `make -C crates/gh0st-camera/camd check O=$PWD/target/camd` runs host
+- `make -C crates/thalyx-camera/camd check O=$PWD/target/camd` runs host
   checks of what reads photos from elsewhere (a crafted EXIF thumbnail
   offset and a picture past 32 MP) and of the looks: Off and a neutral
   recipe leave a photo as it was, the preview's table matches the photo's
   path, twists keep greys grey, odd sizes stay inside the picture, and
   grain adds no light.
-- With `GH0ST_CAMD_TEST` naming a helper build, `tests/flow.rs` drives the
+- With `THALYX_CAMD_TEST` naming a helper build, `tests/flow.rs` drives the
   app over it: a photo with EXIF, no `.part` left, a pause that wakes for
   nothing, and a shot after the return. Without it that test is skipped.
 
   ```sh
-  make -C crates/gh0st-camera/camd stub O=$PWD/target/camd
-  GH0ST_CAMD_TEST=$PWD/target/camd/gh0st-camd-stub cargo test -p gh0st-camera
+  make -C crates/thalyx-camera/camd stub O=$PWD/target/camd
+  THALYX_CAMD_TEST=$PWD/target/camd/thalyx-camd-stub cargo test -p thalyx-camera
   ```
 
 ## Store camera apps

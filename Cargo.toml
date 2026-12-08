@@ -1,27 +1,27 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/gh0st",
-    "crates/gh0st-core",
-    "crates/gh0st-dbus",
-    "crates/gh0st-keyringd",
-    "crates/gh0st-keyring",
-    "crates/gh0st-session",
-    "crates/gh0st-ui",
-    "crates/gh0st-shell",
-    "crates/gh0st-app",
-    "crates/gh0st-app-c",
-    "crates/gh0st-settings",
-    "crates/gh0st-term",
-    "crates/gh0st-update",
-    "crates/gh0st-store",
-    "crates/gh0st-camera",
-    "crates/gh0st-files",
-    "crates/gh0st-text",
-    "crates/gh0st-media",
-    "crates/gh0st-keyboard",
-    "crates/gh0st-desktop",
-    "crates/gh0st-wayland",
+    "crates/thalyx",
+    "crates/thalyx-core",
+    "crates/thalyx-dbus",
+    "crates/thalyx-keyringd",
+    "crates/thalyx-keyring",
+    "crates/thalyx-session",
+    "crates/thalyx-ui",
+    "crates/thalyx-shell",
+    "crates/thalyx-app",
+    "crates/thalyx-app-c",
+    "crates/thalyx-settings",
+    "crates/thalyx-term",
+    "crates/thalyx-update",
+    "crates/thalyx-store",
+    "crates/thalyx-camera",
+    "crates/thalyx-files",
+    "crates/thalyx-text",
+    "crates/thalyx-media",
+    "crates/thalyx-keyboard",
+    "crates/thalyx-desktop",
+    "crates/thalyx-wayland",
 ]
 
 [workspace.package]
@@ -29,19 +29,19 @@ version = "0.6.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT"
-repository = "https://github.com/therezor/CardPuterZeroOS"
-description = "The Gh0st OS shell for the M5Stack CardputerZero"
+repository = "https://github.com/mohamedation/thalyx-os"
+description = "The Thalyx OS shell for the M5Stack CardputerZero"
 
 [workspace.dependencies]
-gh0st-core = { path = "crates/gh0st-core" }
-gh0st-ui = { path = "crates/gh0st-ui" }
-gh0st-shell = { path = "crates/gh0st-shell" }
-gh0st-app = { path = "crates/gh0st-app" }
-gh0st-dbus = { path = "crates/gh0st-dbus" }
+thalyx-core = { path = "crates/thalyx-core" }
+thalyx-ui = { path = "crates/thalyx-ui" }
+thalyx-shell = { path = "crates/thalyx-shell" }
+thalyx-app = { path = "crates/thalyx-app" }
+thalyx-dbus = { path = "crates/thalyx-dbus" }
 libc = "0.2"
-gh0st-keyringd = { path = "crates/gh0st-keyringd" }
-gh0st-session = { path = "crates/gh0st-session" }
-gh0st-wayland = { path = "crates/gh0st-wayland" }
+thalyx-keyringd = { path = "crates/thalyx-keyringd" }
+thalyx-session = { path = "crates/thalyx-session" }
+thalyx-wayland = { path = "crates/thalyx-wayland" }
 # The keyring's crypto: audited RustCrypto crates, never our own.
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
 chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }

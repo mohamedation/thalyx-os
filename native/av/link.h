@@ -1,5 +1,5 @@
 // The app's link: one message per packet, fields split by tabs, at most
-// 8 KB. The same wire as gh0st_core::link, version 2: a message too long is
+// 8 KB. The same wire as thalyx_core::link, version 2: a message too long is
 // refused, never cut. A path field is escaped (pathField, pathOf) where
 // a protocol says so: the media helper's does.
 #pragma once
@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace gh0st {
+namespace thalyx {
 
 class Link {
 public:
@@ -27,9 +27,9 @@ private:
 };
 
 // A path as one field: %XX for %, control bytes and bytes that are not
-// UTF-8, as gh0st_core::link::path_field writes it.
+// UTF-8, as thalyx_core::link::path_field writes it.
 std::string pathField(const std::string &path);
 // The path a field names. A broken escape stays as it is.
 std::string pathOf(const std::string &field);
 
-} // namespace gh0st
+} // namespace thalyx

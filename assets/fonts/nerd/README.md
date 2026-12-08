@@ -4,7 +4,7 @@
 Nerd Fonts v3.5.1 (`NerdFontsSymbolsOnly.tar.xz`). It keeps the code points
 in `icons.txt`: the icons in yazi 26.9.1's dark and light themes, without the
 Powerline range (U+E0A0 to U+E0D7), which the terminal draws itself.
-`gh0st-ui/build.rs` bakes every glyph in it at each Terminus size.
+`thalyx-ui/build.rs` bakes every glyph in it at each Terminus size.
 
 To add icons, add their code points to `icons.txt` and subset again:
 

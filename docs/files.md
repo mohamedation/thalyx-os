@@ -4,7 +4,7 @@ Files browses the card and USB drives, opens archives as folders, and
 reaches SFTP, FTP, FTPS and WebDAV servers. It copies, moves, renames and deletes between any
 two of them. It replaces M5's stock Files app.
 
-`cargo run -p gh0st-files --example mockups` draws every screen into
+`cargo run -p thalyx-files --example mockups` draws every screen into
 `mockups/files`.
 
 ## Copy, Cut, Paste
@@ -97,7 +97,7 @@ Sort and hidden files are kept in `files.sort` and `files.hidden`.
 
 ## Root mode
 
-The page starts a second worker through `gh0st-helper files-worker`, the
+The page starts a second worker through `thalyx-helper files-worker`, the
 helper verb that hands over a root worker after the password (5 minutes of
 grace, as for every verb that asks). The worker greets the page before it
 takes a request, which is how the page knows the password was right. Every
@@ -128,7 +128,7 @@ plugged in then stays unmounted, and what is mounted stays until Eject.
 Turned back on, it mounts what is plugged in once Settings is left. A notice says it is ready; Enter on it opens the drive
 here. Its row in Places shows its name and the space left, or "read only".
 
-- The shell asks `gh0st-helper drive mount` for each new part. The helper
+- The shell asks `thalyx-helper drive mount` for each new part. The helper
   takes the kernel name alone, checks the device is on USB and holds no
   system mount, and probes it with `blkid`. It mounts FAT, exFAT, NTFS,
   ext2 to ext4, ISO 9660 and UDF under `/run/media/<user>/<label>`,
@@ -167,13 +167,13 @@ it and opens it on the current side. An SFTP server opens at the user's home
 | WebDAV | 443 | curl, https |
 | WebDAV http | 80 | curl, plain |
 
-The list is `~/.local/share/gh0st-files/servers`, one tab-separated line
+The list is `~/.local/share/thalyx-files/servers`, one tab-separated line
 each: name, type, host, port, user, folder, remember. It holds no secret.
 
 ### Passwords and keys
 
 Passwords live in the keyring (`docs/keyring.md`), never in a file. Each is
-an item of schema `org.gh0st.Files.Server` with the attributes `protocol`,
+an item of schema `org.thalyx.Files.Server` with the attributes `protocol`,
 `host`, `port` and `user`, labelled `<name> (<type>)`, so the Keyring app
 lists it under Files.
 
@@ -188,7 +188,7 @@ lists it under Files.
 - Only the page talks to the keyring, over one connection. The worker
   asks the page for a secret, and gets it once.
 
-SSH has its own files in `~/.local/share/gh0st-files/ssh`, outside `~/.ssh`:
+SSH has its own files in `~/.local/share/thalyx-files/ssh`, outside `~/.ssh`:
 `known_hosts`, and a key. The menu's SSH key makes one, ed25519, sealed with
 a random passphrase kept in the keyring, so the file alone opens nothing. It
 then shows the public half as text and a QR code, for the server's
@@ -214,7 +214,7 @@ zip writes a new zip of the marked items.
 ## How it is built
 
 ```text
-page (gh0st-files) ──socket pair──> worker (gh0st-files --worker)
+page (thalyx-files) ──socket pair──> worker (thalyx-files --worker)
   local listings, keyring             servers, archives, copies
                                        ├─ ssh -s sftp     (pipes)
                                        ├─ curl            (one per call)
@@ -244,7 +244,7 @@ page (gh0st-files) ──socket pair──> worker (gh0st-files --worker)
   servers a file waits on the card. A move on one filesystem is a rename;
   otherwise a copy, then the delete. One transfer runs at a time. The top
   bar shows its percent, and `t` shows the file, the bytes and a Stop chip.
-- The app may run behind (`X-Gh0st-Background`), so a transfer goes on when
+- The app may run behind (`X-Thalyx-Background`), so a transfer goes on when
   it leaves the front. It keeps the device awake while one runs. Behind, a
   question it waits on, a failure and its end each post a notice.
 - Idle, it sets no timer and wakes for nothing.
@@ -280,7 +280,7 @@ page (gh0st-files) ──socket pair──> worker (gh0st-files --worker)
 - **`tests/worker.rs`** drives the real worker binary: copies, moves and
   conflicts, the Trash, a queued Stop, archives (one with an entry that
   climbs out), SFTP against the system's `sftp-server` with no network, and
-  making the SSH key. With `GH0ST_FILES_SSH=user:password@host` it also runs
+  making the SSH key. With `THALYX_FILES_SSH=user:password@host` it also runs
   real ssh: the host-key question, a wrong password asked again, and the
   key known the second time, as a trixie container with sshd runs it.
 - **The mockups** are fixtures: every scene in every palette under the
@@ -313,7 +313,7 @@ you may have open. The top bar says what it does and for whom: `Open ·
 ## Opening a file elsewhere
 
 Enter on a file on a server or in an archive, when an app opens its type,
-copies it to `~/.cache/gh0st-files/open/<hash>/` with the usual progress
+copies it to `~/.cache/thalyx-files/open/<hash>/` with the usual progress
 card (Esc stops it), then opens it in its app. Enter again while it comes
 does nothing more. The copy and its folder are read only: the app can't
 save over it as if it were the original, nor rename a new file over it,

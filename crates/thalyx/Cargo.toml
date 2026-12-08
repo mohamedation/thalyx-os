@@ -1,0 +1,16 @@
+[package]
+name = "thalyx"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+
+[dependencies]
+thalyx-core.workspace = true
+thalyx-dbus.workspace = true
+thalyx-keyringd.workspace = true
+thalyx-session.workspace = true
+thalyx-shell.workspace = true
+thalyx-ui.workspace = true
+libc.workspace = true

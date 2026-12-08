@@ -25,7 +25,7 @@ extern "C" {
 // Speed and subtitles need libavfilter and libass, which the media helper
 // loads when asked (lazy.h) and the camera helper, playing its own clips,
 // does without.
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
 extern "C" {
 #include <libavfilter/avfilter.h>
 #include <libavfilter/buffersink.h>
@@ -33,24 +33,24 @@ extern "C" {
 }
 #include <ass/ass.h>
 #include "lazy.h"
-GH0ST_LAZY(gh0st::lazy::ASS, ass_free_track)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_library_done)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_library_init)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_new_track)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_process_chunk)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_process_codec_private)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_render_frame)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_renderer_done)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_renderer_init)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_set_font_scale)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_set_fonts)
-GH0ST_LAZY(gh0st::lazy::ASS, ass_set_frame_size)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, av_buffersink_get_frame)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, av_buffersrc_add_frame_flags)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, avfilter_graph_alloc)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, avfilter_graph_config)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, avfilter_graph_free)
-GH0ST_LAZY(gh0st::lazy::AVFILTER, avfilter_graph_parse_ptr)
+THALYX_LAZY(thalyx::lazy::ASS, ass_free_track)
+THALYX_LAZY(thalyx::lazy::ASS, ass_library_done)
+THALYX_LAZY(thalyx::lazy::ASS, ass_library_init)
+THALYX_LAZY(thalyx::lazy::ASS, ass_new_track)
+THALYX_LAZY(thalyx::lazy::ASS, ass_process_chunk)
+THALYX_LAZY(thalyx::lazy::ASS, ass_process_codec_private)
+THALYX_LAZY(thalyx::lazy::ASS, ass_render_frame)
+THALYX_LAZY(thalyx::lazy::ASS, ass_renderer_done)
+THALYX_LAZY(thalyx::lazy::ASS, ass_renderer_init)
+THALYX_LAZY(thalyx::lazy::ASS, ass_set_font_scale)
+THALYX_LAZY(thalyx::lazy::ASS, ass_set_fonts)
+THALYX_LAZY(thalyx::lazy::ASS, ass_set_frame_size)
+THALYX_LAZY(thalyx::lazy::AVFILTER, av_buffersink_get_frame)
+THALYX_LAZY(thalyx::lazy::AVFILTER, av_buffersrc_add_frame_flags)
+THALYX_LAZY(thalyx::lazy::AVFILTER, avfilter_graph_alloc)
+THALYX_LAZY(thalyx::lazy::AVFILTER, avfilter_graph_config)
+THALYX_LAZY(thalyx::lazy::AVFILTER, avfilter_graph_free)
+THALYX_LAZY(thalyx::lazy::AVFILTER, avfilter_graph_parse_ptr)
 
 #else
 struct AVFilterGraph;
@@ -60,7 +60,7 @@ struct ASS_Renderer;
 struct ASS_Track;
 #endif
 
-namespace gh0st {
+namespace thalyx {
 
 namespace {
 
@@ -105,7 +105,7 @@ inline uint16_t mix565(uint16_t d, int r, int g, int b, int a)
     return pack565(dr + (r - dr) * a / 255, dg + (g - dg) * a / 255, db + (b - db) * a / 255);
 }
 
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
 // Lines read from a .srt beside the file. A long film has a few thousand.
 const int SRT_EVENTS = 20000;
 
@@ -219,7 +219,7 @@ struct Player::State {
     // Subtitle packets decode as they are read: they are few and small.
     void subtitle(AVCodecContext *dec, AVRational tb, AVPacket *p)
     {
-#ifndef GH0ST_PLAYER_EXTRAS
+#ifndef THALYX_PLAYER_EXTRAS
         (void)dec, (void)tb, (void)p;
 #else
         AVSubtitle sub;
@@ -376,7 +376,7 @@ struct Player::State {
     void drawSubs(std::vector<uint16_t> &px, int64_t ms)
     {
         std::lock_guard<std::mutex> l(assMu);
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
         if (assR && assT) {
             for (ASS_Image *im = lz_ass_render_frame(assR, assT, ms, nullptr); im; im = im->next) {
                 int r = im->color >> 24, g = (im->color >> 16) & 255, b = (im->color >> 8) & 255;
@@ -674,7 +674,7 @@ struct Player::State {
     // sound like `f`'s.
     bool tempo(int sp, const AVFrame *f)
     {
-#ifndef GH0ST_PLAYER_EXTRAS
+#ifndef THALYX_PLAYER_EXTRAS
         (void)f;
         graphSpeed = sp;
         return sp == 100;
@@ -685,7 +685,7 @@ struct Player::State {
         graphSpeed = sp;
         if (sp == 100)
             return true;
-        if (!gh0st::lazy::open(gh0st::lazy::AVFILTER))
+        if (!thalyx::lazy::open(thalyx::lazy::AVFILTER))
             return false;
         char layout[64] = "mono";
         av_channel_layout_describe(&f->ch_layout, layout, sizeof layout);
@@ -777,7 +777,7 @@ struct Player::State {
                     drop = true;
                 if (!drop && sp != graphSpeed && !tempo(sp, f))
                     drop = true;
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
                 if (!drop && graph) {
                     if (lz_av_buffersrc_add_frame_flags(asrc, f, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0)
                         while (lz_av_buffersink_get_frame(asink, g) >= 0) {
@@ -810,7 +810,7 @@ struct Player::State {
                 av_frame_unref(f);
             }
         }
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
         if (graph)
             lz_avfilter_graph_free(&graph);
 #endif
@@ -921,13 +921,13 @@ struct Player::State {
 
     void openSubs(int w, int h)
     {
-#ifndef GH0ST_PLAYER_EXTRAS
+#ifndef THALYX_PLAYER_EXTRAS
         (void)w, (void)h;
 #else
         int embedded = 0;
         for (unsigned i = 0; i < fmt->nb_streams; i++)
             embedded += fmt->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_SUBTITLE;
-        if (opt.subs < 0 || !gh0st::lazy::open(gh0st::lazy::ASS))
+        if (opt.subs < 0 || !thalyx::lazy::open(thalyx::lazy::ASS))
             return;
         assLib = lz_ass_library_init();
         if (!assLib)
@@ -1017,7 +1017,7 @@ struct Player::State {
         swr_free(&swr);
         av_channel_layout_uninit(&swrLayout);
         avformat_close_input(&fmt);
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
         if (graph)
             lz_avfilter_graph_free(&graph);
         if (assT)
@@ -1217,7 +1217,7 @@ void Player::seek(int64_t ms)
 
 void Player::speed(int percent)
 {
-#ifndef GH0ST_PLAYER_EXTRAS
+#ifndef THALYX_PLAYER_EXTRAS
     percent = 100;
 #endif
     if (!s_)
@@ -1298,4 +1298,4 @@ int64_t Player::position() const
     return s_->status.posMs;
 }
 
-} // namespace gh0st
+} // namespace thalyx

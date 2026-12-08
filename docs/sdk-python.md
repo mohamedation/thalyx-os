@@ -1,18 +1,18 @@
 # SDK v1 in Python
 
-`gh0st_app` is the SDK (`sdk.md`) for Python: pure Python over
-`libgh0st_app`, the C library under every SDK app (`sdk-c.md`). A Python
+`thalyx_app` is the SDK (`sdk.md`) for Python: pure Python over
+`libthalyx_app`, the C library under every SDK app (`sdk-c.md`). A Python
 app gets the same pages, OS bars, chips, menu, Help, lists, dialogs and
-look as a Rust one, on Gh0st OS and on stock firmware. It needs no
+look as a Rust one, on Thalyx OS and on stock firmware. It needs no
 compiler, no Pillow and nothing from pip.
 
 `sdk.md` is the guide to what each part does; this page says how Python
 reaches it. `lifecycle.md` has the order the hooks come in. The package
-is `crates/gh0st-app-c/python/gh0st_app`, and it is typed.
+is `crates/thalyx-app-c/python/thalyx_app`, and it is typed.
 
 ## The same calls as C++
 
-Each call takes the parameters `gh0st_app.hpp` gives it, in the same
+Each call takes the parameters `thalyx_app.hpp` gives it, in the same
 order, with the same defaults: `ui.notice(icon, tone, text, note)`,
 `ui.field(field, placeholder, focused)`, `Field(masked=False)`. Where C++
 has two forms of one name, Python takes both: `cx.toast(text)` and
@@ -33,7 +33,7 @@ Python differs only where the language does:
 ## Hello
 
 ```python
-import gh0st_app as g
+import thalyx_app as g
 
 
 class Hello(g.Page):
@@ -57,18 +57,18 @@ Run it on a PC with the SDK kit for that PC (`sdk-c.md`, The kit). Keys
 come from stdin, one per line, and each new frame lands in `frames`:
 
 ```sh
-export PYTHONPATH=$KIT/python GH0ST_APP_LIB=$KIT/lib/libgh0st_app.dylib
+export PYTHONPATH=$KIT/python THALYX_APP_LIB=$KIT/lib/libthalyx_app.dylib
 printf 'down esc\nwait 800\nup esc\n' | python3 hello.py --sim frames
 ```
 
 ## Where the library comes from
 
-`gh0st_app` loads `libgh0st_app` from `$GH0ST_APP_LIB`, then beside the
+`thalyx_app` loads `libthalyx_app` from `$THALYX_APP_LIB`, then beside the
 package, then the system's library folders. A `.deb` ships the package
-with `libgh0st_app.so.1` from the arm64 kit inside it, in the app's own
+with `libthalyx_app.so.1` from the arm64 kit inside it, in the app's own
 folder, so it runs on stock firmware, where no package of ours is. The
-`.deb` is then `Architecture: arm64`. `skills/gh0st-app/starter/python`
-does this: `GH0ST_SDK=path/to/kit ./build-deb.sh`.
+`.deb` is then `Architecture: arm64`. `skills/thalyx-app/starter/python`
+does this: `THALYX_SDK=path/to/kit ./build-deb.sh`.
 
 ## A page
 
@@ -220,13 +220,13 @@ in a file.
 ## Errors
 
 An exception that leaves a hook ends the app as SIGTERM would: every
-page hears `stop`, top first, then `run` raises it again. `gh0st_app.quit()`
+page hears `stop`, top first, then `run` raises it again. `thalyx_app.quit()`
 ends the app from any hook. `run` raises `RuntimeError` when the library
 refuses to start: another SDK major, or an app already running.
 
 ## Packaging
 
-`skills/gh0st-app/starter/python` is a starter. Its `.desktop` file:
+`skills/thalyx-app/starter/python` is a starter. Its `.desktop` file:
 
 ```ini
 [Desktop Entry]
@@ -234,19 +234,19 @@ Type=Application
 Name=Hello Zero
 Exec=/usr/share/APPLaunch/bin/hello-zero
 Icon=share/images/hello-zero.png
-X-Gh0st-SDK=1
-X-Gh0st-Screen=any
-X-Gh0st-Permissions=
+X-Thalyx-SDK=1
+X-Thalyx-Screen=any
+X-Thalyx-Permissions=
 ```
 
-`X-Gh0st-Screen=any` and `X-Gh0st-Permissions` are as in `sdk.md`,
-Install it. `X-Gh0st-SDK=1` says the app is built on SDK v1. Stock firmware hides an
+`X-Thalyx-Screen=any` and `X-Thalyx-Permissions` are as in `sdk.md`,
+Install it. `X-Thalyx-SDK=1` says the app is built on SDK v1. Stock firmware hides an
 entry without `Icon`. The control file says `Architecture: arm64` and
 `Depends: python3 (>= 3.11), libc6, libgcc-s1`.
 
 The library carries the SDK's fonts, icons and code, so the `.deb` ships
 their licences: the kit's `NOTICES.txt`, as
-`/usr/share/doc/<package>/gh0st-app-NOTICES.txt`. The starter's
+`/usr/share/doc/<package>/thalyx-app-NOTICES.txt`. The starter's
 `build-deb.sh` installs it, with every file of the app's folder. Any
 licence suits the app itself, closed source included (`sdk.md`,
 Licences).
@@ -255,5 +255,5 @@ Licences).
 
 What the C ABI covers (`sdk-c.md`, What the C ABI covers), in Python's
 shape. It grows on the `sdk-v1` branch with the C ABI, by additions
-only. `gh0st_app.SDK` is 1; the package refuses a library of another
+only. `thalyx_app.SDK` is 1; the package refuses a library of another
 major.

@@ -180,12 +180,12 @@
     },
     {
       "name": "rpicam-apps-encoder",
-      "version": "1.13.0-1+gh0st1",
+      "version": "1.13.0-1+thalyx1",
       "url": "https://archive.raspberrypi.com/debian/pool/main/r/rpicam-apps/rpicam-apps-encoder_1.13.0-1_arm64.deb",
       "sha256": "d93da92e5e87054d1f47dce03508dcd840c1c29867f37f70f6f85de3f79677ff",
       "use": "repo",
       "control": {
-        "Version": "1.13.0-1+gh0st1",
+        "Version": "1.13.0-1+thalyx1",
         "Depends": "libavcodec61 (>= 7:7.1.5), libavdevice61 (>= 7:7.1.5), libavformat61 (>= 7:7.1.5), libavutil59 (>= 7:7.1.5), libc6 (>= 2.34), libcamera0.7 (>= 0.7.2+rpt20260807), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1), libswresample5 (>= 7:7.1.5)"
       }
     },

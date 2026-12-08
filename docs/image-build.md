@@ -1,7 +1,6 @@
 # Building the Thalyx OS image
 
 The image is Debian 13 trixie arm64, built from pinned inputs in a container.
-(Package filenames may still say `gh0st` until the rename pass. i am working on it slowly)
 Debian, because every CardputerZero app is an arm64 deb built for trixie.
 The Raspberry Pi `rpt` kernel is pinned, because M5's drivers are made for
 it. Everything here runs the same on the Mac and on CI.
@@ -13,7 +12,7 @@ Needs Docker Desktop running and `jq` on the Mac.
 ```sh
 os/build.sh fetch           # download and verify every pinned input
 os/build.sh debs            # build our packages and the drivers
-os/build.sh image release   # os/out/gh0st-release-YYYYMMDD.img.xz
+os/build.sh image release   # os/out/thalyx-release-YYYYMMDD.img.xz
 os/build.sh check release   # tier 1 checks
 os/build.sh smoke           # first boot of the image in QEMU, about 10 min
 os/build.sh sdk             # the SDK kit for C, C++ and Python apps, os/out/sdk
@@ -21,16 +20,16 @@ os/build.sh sdk             # the SDK kit for C, C++ and Python apps, os/out/sdk
 
 A clean build takes about ten minutes. `.github/workflows/os.yml` runs the
 same steps on an arm64 runner. Work happens on the Docker volume
-`gh0st-work`, never on the repo: macOS filesystems lose ownership and
+`thalyx-work`, never on the repo: macOS filesystems lose ownership and
 sparse files. Only finished files land in `os/out/`.
 
 ## First-boot setup
 
-A release ships with no user. `/var/lib/gh0st/setup` is the marker:
-while it exists, `gh0st-setup.service` (in `gh0st`) runs `gh0st-settings
---setup` as root, and the shell's `gh0st.service` stays off. Setup makes UID
+A release ships with no user. `/var/lib/thalyx/setup` is the marker:
+while it exists, `thalyx-setup.service` (in `thalyx`) runs `thalyx-settings
+--setup` as root, and the shell's `thalyx.service` stays off. Setup makes UID
 1000, removes the marker and starts the user's session (`docs/setup.md`).
-`/var/lib/gh0st/setup-home` is setup's own `HOME`. A cable connects on
+`/var/lib/thalyx/setup-home` is setup's own `HOME`. A cable connects on
 its own; Wi-Fi waits for setup's network step.
 
 There is one image, the one users get. No dev image: a device under test
@@ -41,7 +40,7 @@ Logs if needed, in Settings.
 
 ```sh
 diskutil list                                   # find the card: /dev/diskN
-scripts/flash.sh os/out/gh0st-release-YYYYMMDD.img.xz /dev/diskN
+scripts/flash.sh os/out/thalyx-release-YYYYMMDD.img.xz /dev/diskN
 ```
 
 The script refuses internal disks and asks before it writes.
@@ -61,7 +60,7 @@ os/image/checks/       tier 1 checks
 os/packages/           our packages, built by build-deb.sh
 ```
 
-`packaging/` stays where it is: `scripts/deploy.sh` and the `gh0st` package
+`packaging/` stays where it is: `scripts/deploy.sh` and the `thalyx` package
 both install from it.
 
 ## How a build runs
@@ -71,13 +70,13 @@ both install from it.
    M5 driver repo is fetched
    at its pinned commit. `cargo fetch` runs here, so later steps are offline.
 2. **debs.** The pinned debs become a local repo. Our packages build:
-   - `cargo build` for gh0st, gh0st-settings, gh0st-term, gh0st-update,
-     gh0st-store, gh0st-camera, gh0st-keyring, gh0st-files, gh0st-text,
-     gh0st-media and gh0st-keyboard.
+   - `cargo build` for thalyx, thalyx-settings, thalyx-term, thalyx-update,
+     thalyx-store, thalyx-camera, thalyx-keyring, thalyx-files, thalyx-text,
+     thalyx-media and thalyx-keyboard.
    - The camera helper (C++), against `libcamera-dev` unpacked into a
      sysroot. That deb's `use` is `camera-build`, so it is fetched but never
      installed. `os/build.sh camd` builds the helper alone into
-     `os/out/camd`. The `gh0st-camera` deb replaces M5's Camera
+     `os/out/camd`. The `thalyx-camera` deb replaces M5's Camera
      (`docs/camera.md`).
    - The media helper (C++), against the container's ffmpeg, libheif,
      LibRaw, libwebp and libass (`docs/media.md`).
@@ -118,9 +117,9 @@ the pinned libcamera. Old libcamera and kernel builds are fetched from the pool 
 the live index has moved on (libcamera-ipa 0.8, kernel 6.18.60), so a build
 from it would not resolve.
 
-**Base apps.** gh0st, Settings, Updates, the Store, the terminal, Files,
+**Base apps.** thalyx, Settings, Updates, the Store, the terminal, Files,
 Text, Media, Camera, Keyboard and Keyring, which are ours, the HDMI
-desktop (`gh0st-desktop`, `docs/desktop.md`), and the stock Recorder at
+desktop (`thalyx-desktop`, `docs/desktop.md`), and the stock Recorder at
 the version the dev device runs. M5's AppStore, Camera, Files
 and Music are not in the image: migration `0002-store` removes the AppStore
 from older devices, `0003-camera` swaps M5's Camera for ours, and
@@ -133,7 +132,7 @@ ping, traceroute, nc, killall, lsusb, jq, tree and Tab completion. For the
 pins and the Grove port: i2c-tools, gpiod, spi-tools and picocom, and
 their Python modules (`gpiod`, `smbus2`, `spidev`, `serial`). The user is in
 the `gpio`, `i2c`, `spi` and `dialout` groups, so none needs sudo, and
-`/etc/profile.d/gh0st-sbin.sh` puts the sbin folders, where `i2cdetect`
+`/etc/profile.d/thalyx-sbin.sh` puts the sbin folders, where `i2cdetect`
 lives, on the user's PATH. None runs a service. A device flashed before
 them gets them once, from the migration `0001-cli-tools`
 (docs/updates.md). `man-db` stays denied: its daily index job and groff
@@ -144,7 +143,7 @@ them without asking for them: `gpg` (an app that adds an apt source writes
 its key with `gpg --dearmor`, and an empty key fails every update check),
 `amixer`, `aplay` and `arecord` (`alsa-utils`), `zstd`, `xz` and `bzip2`.
 Only `gpg` is in, not `gnupg`: no agent, no keyserver. `alsa-utils` comes
-without its mixer restore: gh0st-base masks `alsa-restore.service`,
+without its mixer restore: thalyx-base masks `alsa-restore.service`,
 `alsa-state.service` and its udev rule, so a boot never resets the codec.
 A device flashed before them gets them from the migration
 `0005-app-tools`.
@@ -160,23 +159,23 @@ installed.
 
 | Package | Holds |
 |---|---|
-| `gh0st-base` | Config only: apt sources and deny pins, dpkg excludes, unit presets, journald off, zram, sysctl, rfkill default, `/tmp` cap, the first-boot grow, udev rules in place of `raspberrypi-sys-mods`, NetworkManager privacy defaults, PipeWire realtime limits without rtkit, Bluetooth audio without a logind seat, the default volume, ALSA's mixer restore masked, the one-time migrations |
-| `gh0st-kernel` | Exact-version Depends on the kernel, drivers and firmware, so they move together |
-| `gh0st-no-initramfs` | Provides `linux-initramfs-tool`: the kernel has ext4 and the SD driver built in |
-| `gh0st-panel-modules` | The 15 M5 drivers and our panel driver, overlays, udev rules, firmware files, keymap, `fb_load` (the fallback if the splash fails) |
-| `gh0st`, `gh0st-term` | Our binaries, `.desktop` files, polkit files, the `gh0st.service` user unit, `gh0st-setup.service`, the boot splash's drop-in for `fb_load.service` |
-| `gh0st-camera` | Camera and its libcamera helper, `gh0st-camd`, built against the pinned libcamera |
-| `gh0st-media` | Media and its decoding helper, `gh0st-mediad` |
-| `gh0st-wifi` | The built-in Wi-Fi chip's boot retry (a udev rule binds it again when its firmware load fails), and firmware for USB adapters with monitor mode, from Raspberry Pi's `firmware-atheros`, `firmware-mediatek` and `firmware-realtek` |
+| `thalyx-base` | Config only: apt sources and deny pins, dpkg excludes, unit presets, journald off, zram, sysctl, rfkill default, `/tmp` cap, the first-boot grow, udev rules in place of `raspberrypi-sys-mods`, NetworkManager privacy defaults, PipeWire realtime limits without rtkit, Bluetooth audio without a logind seat, the default volume, ALSA's mixer restore masked, the one-time migrations |
+| `thalyx-kernel` | Exact-version Depends on the kernel, drivers and firmware, so they move together |
+| `thalyx-no-initramfs` | Provides `linux-initramfs-tool`: the kernel has ext4 and the SD driver built in |
+| `thalyx-panel-modules` | The 15 M5 drivers and our panel driver, overlays, udev rules, firmware files, keymap, `fb_load` (the fallback if the splash fails) |
+| `thalyx`, `thalyx-term` | Our binaries, `.desktop` files, polkit files, the `thalyx.service` user unit, `thalyx-setup.service`, the boot splash's drop-in for `fb_load.service` |
+| `thalyx-camera` | Camera and its libcamera helper, `thalyx-camd`, built against the pinned libcamera |
+| `thalyx-media` | Media and its decoding helper, `thalyx-mediad` |
+| `thalyx-wifi` | The built-in Wi-Fi chip's boot retry (a udev rule binds it again when its firmware load fails), and firmware for USB adapters with monitor mode, from Raspberry Pi's `firmware-atheros`, `firmware-mediatek` and `firmware-realtek` |
 
 **Services.** System: NetworkManager and its on-demand dispatcher,
 timesyncd, bluetoothd, `fb_load` running the boot splash (setup and the
 shell's session start once it is up), the first-boot grow and first-boot
 setup while its marker exists. sshd starts only once the user turns SSH on.
-The shell's session doesn't wait for the network: gh0st-base's copy of
+The shell's session doesn't wait for the network: thalyx-base's copy of
 `systemd-user-sessions.service` leaves out `network.target`.
-User: gh0st, and PipeWire's sockets. One timer, the daily update check
-(`gh0st-update-daily.timer`, off from Settings); the tmpfiles timer is
+User: thalyx, and PipeWire's sockets. One timer, the daily update check
+(`thalyx-update-daily.timer`, off from Settings); the tmpfiles timer is
 masked, `/tmp` is a tmpfs. `units-*.expected` in each variant is the list the checks hold it to.
 
 **Privacy.** The deny lists keep out cloud-init, Raspberry Pi Connect,
@@ -198,9 +197,9 @@ kernel pointers are root-only, and core dumps go nowhere. The hostname is
 - `raspi-firmware` and the kernel hooks fill `/boot/firmware` in the chroot.
   The boot partition then keeps only what `boot-files.list` names: the
   CM0's firmware, kernel and dtb, and all overlays. Our four overlays are
-  copied in by `gh0st-panel-modules`.
+  copied in by `thalyx-panel-modules`.
 - Stock Raspberry Pi firmware, not M5's custom `start.elf` with its LCD
-  splash. `gh0st boot` turns the panel on with ours once the kernel is up.
+  splash. `thalyx boot` turns the panel on with ours once the kernel is up.
 - `config.txt` is the stock one minus the Pi 4/5 sections, `auto_initramfs`
   and the splash. `gpu_mem=64` stays first, where Settings edits it.
 - Under KMS the GPU and the camera draw from the 64 MB CMA pool
@@ -210,7 +209,7 @@ kernel pointers are root-only, and core dumps go nowhere. The hostname is
   overlay would move `serial0` off the mini UART (GPIO14/15), which Cap
   apps and the console use.
 - `cmdline.txt` adds `fbcon=map:off`, so the console stays off the panel,
-  `psi=1`, so `gh0st session` can watch memory pressure, and `quiet
+  `psi=1`, so `thalyx session` can watch memory pressure, and `quiet
   loglevel=3`.
 
 ## Partitions and first boot
@@ -230,7 +229,7 @@ fixed (`0x67683073`, "gh0s"), so every card shares PARTUUIDs.
 files belong in `/var/tmp`. Swap is zram only, half of RAM with zstd,
 `vm.swappiness=100` and `vm.page-cluster=0`. Nothing swaps to the card.
 
-On first boot `gh0st-grow-root.service` grows p2 and then its filesystem,
+On first boot `thalyx-grow-root.service` grows p2 and then its filesystem,
 both while root is mounted: the kernel takes a mounted partition's new size
 as long as it only grows. The grow runs before `local-fs-pre.target` and
 waits for udev: the new size makes the card's device units flap for a
@@ -246,7 +245,7 @@ reflash. Don't resize those partitions on a computer: a `/home` that no
 longer mounts stops the boot in emergency mode, with nothing on the panel. machine-id and the random seed are made by systemd.
 SSH host keys are made the first time SSH starts, by an `ExecStartPre`
 drop-in: Debian's `sshd-keygen.service` only runs on systemd's first boot.
-gh0st-base's `sshd_config.d/50-gh0st.conf` makes an address that keeps
+thalyx-base's `sshd_config.d/50-thalyx.conf` makes an address that keeps
 failing to log in wait, up to an hour, and turns off root login and X11
 forwarding. The device's password may be short, and it is sudo's too.
 
@@ -270,7 +269,7 @@ forwarding. The device's password may be short, and it is sudo's too.
 - No `use: repo` package is installed.
 - Every libcamera entry in `lock.json` has one version.
 - Driver vermagic matches the kernel; depmod finds no unknown symbols.
-- Each USB Wi-Fi driver in `os/packages/gh0st-wifi/drivers` finds every
+- Each USB Wi-Fi driver in `os/packages/thalyx-wifi/drivers` finds every
   firmware name it asks for (`modinfo -F firmware`).
 - Package count and installed size stay within `budget.conf`.
 
@@ -287,7 +286,7 @@ writes, which a real card finishes in seconds. It checks: root mounted without a
 initramfs, root and its filesystem grown once (the stamp is written),
 `/home` bind-mounted, no ext4 errors and no emergency mode, zram on, setup started, no user
 session, SSH off, multi-user reached, and no failed unit but setup and
-gh0st (no keyboard). With no panel the splash gives up and exits cleanly.
+thalyx (no keyboard). With no panel the splash gives up and exits cleanly.
 SSH host keys made on first start is a device test.
 
 ## Changing things
@@ -297,10 +296,10 @@ SSH host keys made on first start is a device test.
 - **Move the Debian snapshot:** change `debian.snapshot` in `lock.json`,
   build, relock, review.
 - **Bump the kernel:** change the kernel, header and firmware entries in
-  `lock.json` together. `gh0st-panel-modules` rebuilds against the new
+  `lock.json` together. `thalyx-panel-modules` rebuilds against the new
   headers and its version follows.
 - **Update a stock app:** change its URL, version and SHA-256 in
-  `lock.json`. libcamera and `gh0st-camera` move as a pair: the camera
+  `lock.json`. libcamera and `thalyx-camera` move as a pair: the camera
   helper links the pinned libcamera.
 - **Move libcamera:** every `libcamera*` and `python3-libcamera` entry
   takes one version, and the Store's camera set (`rpicam-apps`,
@@ -314,7 +313,7 @@ SSH host keys made on first start is a device test.
 
 ## Numbers
 
-| | Stock M5 image | Gh0st OS release |
+| | Stock M5 image | Thalyx OS release |
 |---|---|---|
 | Packages | 1699 | 516 |
 | Installed | 5.1 GB `/usr` | 943 MB |

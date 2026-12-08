@@ -1,0 +1,25 @@
+[package]
+name = "thalyx-text"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Text: a code and text editor for the CardputerZero, a thalyx app"
+
+[[bin]]
+name = "thalyx-text"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-ui.workspace = true
+thalyx-core.workspace = true
+libc.workspace = true
+# wcwidth, as the terminal uses it: CJK and emoji take two cells.
+unicode-width = "0.2"
+
+# The mockups double as fixtures: `cargo test` draws every scene under the
+# design lint.
+[[example]]
+name = "mockups"
+test = true

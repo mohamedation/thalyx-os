@@ -1,0 +1,6 @@
+# The Store's files (docs/store.md). The app watches the first two with
+# inotify, so they must exist from boot. Debs on their way in are root's.
+d /run/thalyx-store 0755 root root -
+d /var/lib/thalyx/store 0755 root root -
+d /var/cache/thalyx 0755 root root -
+d /var/cache/thalyx/store 0700 root root -

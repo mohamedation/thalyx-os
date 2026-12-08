@@ -11,7 +11,7 @@
 
 #include <jpeglib.h>
 
-namespace gh0st {
+namespace thalyx {
 
 // libjpeg's errors end in a longjmp back to the caller, not an exit.
 struct JpegErr {
@@ -53,4 +53,4 @@ Pic orient(const Pic &src, int orient);
 // stored one, for orientation `orient`.
 void unorientRect(int orient, double W, double H, double &x, double &y, double &w, double &h);
 
-} // namespace gh0st
+} // namespace thalyx

@@ -4,7 +4,6 @@
 (CardPuterZeroOS), MIT. This workspace is its Rust shell (the launcher) and
 the apps that ship with it. The shell replaces the stock C++/LVGL APPLaunch
 and keeps its app contract. The image side is in `docs/image-build.md`.
-Crate and binary names are still `gh0st*` until the rename pass.
 
 ## Writing style
 
@@ -27,77 +26,77 @@ are in `docs/hardware-facts.md`.
 
 ## Layout
 
-- `crates/gh0st-ui`: RGB565 canvas, fonts and icons baked by `build.rs`, widgets,
+- `crates/thalyx-ui`: RGB565 canvas, fonts and icons baked by `build.rs`, widgets,
   theme.
-- `crates/gh0st-shell`: the home screen (grid, list or row, nav and search modes),
+- `crates/thalyx-shell`: the home screen (grid, list or row, nav and search modes),
   the switcher, the dock and the mouse (`src/mouse.rs`). `examples/mockups.rs`
   renders its screens to PNG.
-- `crates/gh0st-core`: syscalls, event loop, input, config, apps, children,
+- `crates/thalyx-core`: syscalls, event loop, input, config, apps, children,
   and the sandbox each app runs in (`src/sandbox.rs`, `docs/isolation.md`).
   `examples/sandboxed.rs` runs a command in an app's sandbox.
-- `crates/gh0st-dbus`: our D-Bus codec and connection. SASL EXTERNAL, the
+- `crates/thalyx-dbus`: our D-Bus codec and connection. SASL EXTERNAL, the
   wire format with every spec limit checked, fd passing, one poll loop and
   no threads. `tests/fuzz.rs` mutates real messages.
-- `crates/gh0st-keyringd`: the keyring, `gh0st keyring`. The vault, the
+- `crates/thalyx-keyringd`: the keyring, `thalyx keyring`. The vault, the
   Secret Service and the shell link. `docs/keyring.md` is its guide.
-- `crates/gh0st-keyring`: the Keyring app, an SDK app with its own binary.
+- `crates/thalyx-keyring`: the Keyring app, an SDK app with its own binary.
   `examples/mockups.rs` renders its screens into `mockups/keyring` from the
   real Secret Service (`tests/common/fake.rs`).
-- `crates/gh0st-session`: `gh0st session`, Notifications, ScreenSaver, the
+- `crates/thalyx-session`: `thalyx session`, Notifications, ScreenSaver, the
   XDG portal and the clipboard on the session bus. It also connects paired
   Bluetooth audio devices when the adapter powers on.
-- `crates/gh0st-app`: the app SDK, SDK v1. Pages, OS bars, soft keys,
+- `crates/thalyx-app`: the app SDK, SDK v1. Pages, OS bars, soft keys,
   lists, jobs, a sim backend and a test driver. It keeps its own version,
   apart from the OS (`CHANGELOG.md`), and promises every public item;
   `tests/surface.rs` names the `gfx`, `rt` and `dbus` ones. A
-  third-party app depends on it alone; ours also use `gh0st-ui` and
-  `gh0st-core` for what it doesn't promise. The guide
+  third-party app depends on it alone; ours also use `thalyx-ui` and
+  `thalyx-core` for what it doesn't promise. The guide
   is `docs/sdk.md`, which is also the crate's rustdoc, so its examples
   compile in `cargo test`.
-- `crates/gh0st-app-c`: SDK v1 for C, C++ and Python. `libgh0st_app`, the
-  C ABI over `gh0st-app`; `include/gh0st_app.h` written by hand and
-  `gh0st_app.hpp` over it; `python/gh0st_app` on ctypes. `tests/languages.rs`
+- `crates/thalyx-app-c`: SDK v1 for C, C++ and Python. `libthalyx_app`, the
+  C ABI over `thalyx-app`; `include/thalyx_app.h` written by hand and
+  `thalyx_app.hpp` over it; `python/thalyx_app` on ctypes. `tests/languages.rs`
   holds the hellos and a tour in each language to the Rust ones, frame for
   frame. `kit.sh` packs the arm64 kit (`os/build.sh sdk`).
-- `crates/gh0st-settings`: Settings, an SDK app with its own binary. The page
+- `crates/thalyx-settings`: Settings, an SDK app with its own binary. The page
   model is in `src/model`, the controller in `src/app.rs`.
   `examples/mockups.rs` renders every page into `mockups/settings`.
-- `crates/gh0st-term`: the terminal, an SDK app with its own binary. `src/vt`
+- `crates/thalyx-term`: the terminal, an SDK app with its own binary. `src/vt`
   is the emulator on `vte`; `docs/terminal.md` is its guide.
-- `crates/gh0st-update`: Updates, an SDK app with its own binary. It shows
-  what the update engine found and asks gh0st-helper to check or install.
+- `crates/thalyx-update`: Updates, an SDK app with its own binary. It shows
+  what the update engine found and asks thalyx-helper to check or install.
   `examples/mockups.rs` renders its pages into `mockups/update-app`.
-- `crates/gh0st-store`: the Store, an SDK app with its own binary. It lists
+- `crates/thalyx-store`: the Store, an SDK app with its own binary. It lists
   CardputerZero apps from M5's catalog, which the engine reads straight
-  from M5 (`gh0st_core::registry`), and asks gh0st-helper to install them. `examples/mockups.rs` renders its screens
+  from M5 (`thalyx_core::registry`), and asks thalyx-helper to install them. `examples/mockups.rs` renders its screens
   into `mockups/store`.
-- `crates/gh0st-camera`: Camera, an SDK app with its own binary. It drives
-  `gh0st-camd` (`camd/`, C++ against libcamera, built in the image
+- `crates/thalyx-camera`: Camera, an SDK app with its own binary. It drives
+  `thalyx-camd` (`camd/`, C++ against libcamera, built in the image
   container) over a socket pair and a frame ring. `src/fake.rs` stands in
   for the helper on a host. `examples/mockups.rs` renders its screens into
   `mockups/camera`.
-- `crates/gh0st-media`: Media, an SDK app with its own binary: pictures,
-  video and music. `gh0st-mediad` (`mediad/`, C++ on FFmpeg, libheif,
+- `crates/thalyx-media`: Media, an SDK app with its own binary: pictures,
+  video and music. `thalyx-mediad` (`mediad/`, C++ on FFmpeg, libheif,
   LibRaw, libwebpdemux and libass, built in the image container) decodes
   every file. `src/fake.rs` stands in for it on a host.
   `examples/mockups.rs` renders its screens into `mockups/media`.
 - `native/av`: the C++ both helpers share: the JPEG reader, the player,
   the link and the frame ring.
-- `crates/gh0st-text`: Text, an SDK app with its own binary. A code and text
+- `crates/thalyx-text`: Text, an SDK app with its own binary. A code and text
   editor that reads only what is on screen, so a gigabyte file opens at
   once. `examples/bench.rs` times it; `docs/text.md` is its guide.
-- `crates/gh0st-files`: Files, an SDK app with its own binary. One pane with
+- `crates/thalyx-files`: Files, an SDK app with its own binary. One pane with
   two sides, archives as folders, SFTP, FTP(S) and WebDAV servers with their
   passwords in the keyring. `src/engine.rs` is what the page asks of its
   worker, `src/fake.rs` a worker for tests. `examples/mockups.rs` renders its
   screens into `mockups/files`.
-- `crates/gh0st-keyboard`: Keyboard, an SDK app with its own binary. The
+- `crates/thalyx-keyboard`: Keyboard, an SDK app with its own binary. The
   device as a keyboard, mouse and remote for a computer or phone, over
-  Bluetooth LE (BlueZ, `src/link/ble.rs`) or USB (`gh0st-helper usb-hid
+  Bluetooth LE (BlueZ, `src/link/ble.rs`) or USB (`thalyx-helper usb-hid
   hold`, `src/link/usb.rs`). `src/engine.rs` turns keys into HID reports,
   `src/link/fake.rs` stands in for both links. `examples/mockups.rs` renders
   its screens into `mockups/keyboard`; `docs/keyboard.md` is its guide.
-- `crates/gh0st-desktop`: the HDMI desktop, its own package in the
+- `crates/thalyx-desktop`: the HDMI desktop, its own package in the
   image, and Desktop, the SDK app on the panel that runs it. sway on card0
   with the device's look: `src/sway.rs` writes sway's config from the
   palette and speaks its IPC, `src/look.rs` the GTK, editor and foot
@@ -105,21 +104,21 @@ are in `docs/hardware-facts.md`.
   apps, keys and mouse on the TV), `src/bar.rs` the TV's top bar and its
   menus and `src/topbar.rs` them live, `src/tree.rs` sway's tree through
   `src/json.rs`, a small JSON reader, `src/panel.rs` a device app on a
-  `gh0st-vfb` virtual panel, `src/real.rs` its TV and `src/fake.rs` a fake
+  `thalyx-vfb` virtual panel, `src/real.rs` its TV and `src/fake.rs` a fake
   one. `examples/mockups.rs` renders its screens into `mockups/desktop`;
   `docs/desktop.md` is its guide.
-- `crates/gh0st-wayland`: our Wayland client, as `gh0st-dbus` is for D-Bus.
+- `crates/thalyx-wayland`: our Wayland client, as `thalyx-dbus` is for D-Bus.
   The wire format with every length checked, one poll loop, and the wlroots
   protocols the desktop uses: windows (list, focus, close), a virtual
   keyboard and pointer, the display's power, the lock, idle, and surfaces
   of our own (toplevels, layer-shell, the pointer over them).
   `tests/fuzz.rs` mutates real events; `examples/windows.rs` drives a
   running compositor.
-- `crates/gh0st`: one multi-call binary. The name it runs under picks the
-  program. `gh0st update` is the update engine and `gh0st store` the
-  Store's, both run as root by systemd. `gh0st audio` parks a paused
+- `crates/thalyx`: one multi-call binary. The name it runs under picks the
+  program. `thalyx update` is the update engine and `thalyx store` the
+  Store's, both run as root by systemd. `thalyx audio` parks a paused
   app's streams on a null sink, run by the shell.
-- `skills/gh0st-app`: the guide for third-party app developers, also a
+- `skills/thalyx-app`: the guide for third-party app developers, also a
   drop-in AI skill. Rules, the contract in short, packaging, starters in
   Python, C++ and Rust on the SDK and one in Python that draws itself
   (`starter/`), and how to port an app to the rules.
@@ -129,7 +128,7 @@ are in `docs/hardware-facts.md`.
   kept as published), Lucide icons (ISC), our mark, and the terminal's Nerd
   Font icons (a subset, `assets/fonts/nerd/README.md`).
 - `docs/design.md`: the design system. Frame, colour roles, type, the top bar,
-  chips over keys 5-8, keys, dialogs, feedback. `crates/gh0st-ui/examples/design.rs`
+  chips over keys 5-8, keys, dialogs, feedback. `crates/thalyx-ui/examples/design.rs`
   renders its pictures.
 - `docs/apps.md`: what the shell gives an app, and the shell link. Everything past
   home is an app built to it, ours and stock alike.
@@ -156,7 +155,7 @@ are in `docs/hardware-facts.md`.
   password changes and the limits.
 - `docs/files.md`: Files, its two sides, keys, servers, passwords, archives,
   the worker and the file chooser.
-- `docs/portal.md`: the XDG portal `gh0st session` serves: FileChooser and
+- `docs/portal.md`: the XDG portal `thalyx session` serves: FileChooser and
   OpenURI, requests, who may ask.
 - `docs/keyboard.md`: Keyboard, its screens and modes, the keys, Bluetooth,
   the USB gadget and the helper's protocol.
@@ -170,11 +169,11 @@ are in `docs/hardware-facts.md`.
   sends against the scan, the present ioctl that paces animations, and the
   overlays it lays over an app.
 - `packaging/`: the systemd drop-in that swaps the stock launcher binary, and
-  our `.desktop` entries. The `gh0st` package installs from here too.
+  our `.desktop` entries. The `thalyx` package installs from here too.
 - `os/`: the image build. `os/build.sh` runs it in a container, `os/lock.json`
   pins every input, `os/packages/` holds our debs. How: `docs/image-build.md`.
-  `os/kernel/` holds our modules: the panel driver, `gh0st-power`, and
-  `gh0st-vfb`, the Desktop's virtual panels.
+  `os/kernel/` holds our modules: the panel driver, `thalyx-power`, and
+  `thalyx-vfb`, the Desktop's virtual panels.
 - `scripts/deploy.sh`, `scripts/measure.sh`: install on a device, measure it.
 - `scripts/frames-hash.sh`: hash every mockup, to diff before and after a
   refactor that must not change a pixel.
@@ -202,9 +201,9 @@ are in `docs/hardware-facts.md`.
   stock app outside a sandbox, or granted Direct keyboard, reads the
   device's keyboard, ungrabbed.
 - **Shared config.** `~/.config/cardputerzero/config.json` is read by stock
-  apps too. Keep unknown keys. Our keys use a `gh0st.` prefix. Stock apps
+  apps too. Keep unknown keys. Our keys use a `thalyx.` prefix. Stock apps
   write it too, so keys an app must not set (`config::is_secure`: the
-  terminal, the lock, app grants) live in `~/.config/gh0st/settings.json`,
+  terminal, the lock, app grants) live in `~/.config/thalyx/settings.json`,
   which a sandbox only reads.
 - New dependencies need a reason. Today: `libc`, `png`, `ab_glyph`,
   `qrcodegen` (the hotspot's QR code; no dependencies of its own), and in the
@@ -246,53 +245,53 @@ The image (Docker Desktop running; details in `docs/image-build.md`):
 os/build.sh fetch && os/build.sh debs && os/build.sh image release && os/build.sh check release
 ```
 
-Mockups. Both env vars are optional: without `GH0ST_STOCK` app tiles fall back
-to letter badges, and without `GH0ST_CJK_FONT` CJK text draws as empty boxes.
+Mockups. Both env vars are optional: without `THALYX_STOCK` app tiles fall back
+to letter badges, and without `THALYX_CJK_FONT` CJK text draws as empty boxes.
 
 ```sh
-GH0ST_STOCK=<launcher>/projects/APPLaunch/APPLaunch \
-GH0ST_CJK_FONT=$GH0ST_STOCK/share/font/NotoSansCJK-Regular.ttc \
-cargo run -p gh0st-shell --example mockups   # writes mockups/*.png
+THALYX_STOCK=<launcher>/projects/APPLaunch/APPLaunch \
+THALYX_CJK_FONT=$THALYX_STOCK/share/font/NotoSansCJK-Regular.ttc \
+cargo run -p thalyx-shell --example mockups   # writes mockups/*.png
 ```
 
 ## Device loop
 
 ```sh
-GH0ST_HOST=pi@<device> scripts/deploy.sh            # build, install, restart
-GH0ST_HOST=pi@<device> scripts/deploy.sh rollback   # back to stock
-GH0ST_HOST=pi@<device> scripts/measure.sh gh0st       # PSS, wakeups, CPU idle
-GH0ST_HOST=pi@<device> scripts/measure.sh boot        # the last boot, to the first frame
-GH0ST_HOST=pi@<device> scripts/tear-test.sh 10    # full-screen stripes at the panel rate
-GH0ST_HOST=pi@<device> scripts/tear-test.sh 10 4 overlay2   # the same under two overlays
+THALYX_HOST=pi@<device> scripts/deploy.sh            # build, install, restart
+THALYX_HOST=pi@<device> scripts/deploy.sh rollback   # back to stock
+THALYX_HOST=pi@<device> scripts/measure.sh thalyx       # PSS, wakeups, CPU idle
+THALYX_HOST=pi@<device> scripts/measure.sh boot        # the last boot, to the first frame
+THALYX_HOST=pi@<device> scripts/tear-test.sh 10    # full-screen stripes at the panel rate
+THALYX_HOST=pi@<device> scripts/tear-test.sh 10 4 overlay2   # the same under two overlays
 ```
 
-`GH0ST_LOG=debug` logs the first frame time and, for each frame, the rows flushed and
+`THALYX_LOG=debug` logs the first frame time and, for each frame, the rows flushed and
 the wake-to-draw, draw and flush times. SDK apps log each wake and what caused it (`signal`,
 `shell`, `keys`, `portal`, `net`, `job`, `watch`, or none for a timer). The shell doesn't pass
-`GH0ST_LOG` on: set it in a wrapper around the app's binary.
+`THALYX_LOG` on: set it in a wrapper around the app's binary.
 
 ## Host runs
 
-`gh0st shell --sim DIR`, and `--sim DIR` on any SDK app such as
-`gh0st-settings`, runs the real loop on any host: keys come from a script
-on stdin (format in `crates/gh0st-core/src/script.rs`), frames land in DIR as
+`thalyx shell --sim DIR`, and `--sim DIR` on any SDK app such as
+`thalyx-settings`, runs the real loop on any host: keys come from a script
+on stdin (format in `crates/thalyx-core/src/script.rs`), frames land in DIR as
 PNGs. Point it at test apps and a scratch home so nothing real changes:
 
 ```sh
-HOME=/tmp/gh0st-home GH0ST_APPS_OURS=... GH0ST_APPS_STOCK=... GH0ST_ICON_ROOT=... \
-GH0ST_LOG=debug cargo run -p gh0st -- shell --sim /tmp/frames < session.txt
+HOME=/tmp/thalyx-home THALYX_APPS_OURS=... THALYX_APPS_STOCK=... THALYX_ICON_ROOT=... \
+THALYX_LOG=debug cargo run -p thalyx -- shell --sim /tmp/frames < session.txt
 ```
 
 The shell starts on the lock screen. A session opens with `tab` then `enter`,
-or sets `"gh0st.lock.password": false` in the scratch config.json before
-the first run (the shell then moves it to `.config/gh0st/settings.json`).
+or sets `"thalyx.lock.password": false` in the scratch config.json before
+the first run (the shell then moves it to `.config/thalyx/settings.json`).
 Under `--sim` apps start unsandboxed.
-`GH0ST_PASSWD` and `GH0ST_CHKPWD` swap `passwd -S` and `unix_chkpwd` for test
+`THALYX_PASSWD` and `THALYX_CHKPWD` swap `passwd -S` and `unix_chkpwd` for test
 scripts.
-`GH0ST_CLOCK=9:41` fixes the top bar's clock, so frames come out the same
+`THALYX_CLOCK=9:41` fixes the top bar's clock, so frames come out the same
 on every run.
-`GH0ST_SIZE=320x240` gives `--sim`, the mockups and the test driver a
+`THALYX_SIZE=320x240` gives `--sim`, the mockups and the test driver a
 screen of that size, the shell's too.
-Under `--sim` the shell leaves USB drives alone unless `GH0ST_SYS` names a
-fake sysfs tree (with a `mountinfo` file) and `GH0ST_DRIVE_HELPER` a
-stand-in for `gh0st-helper drive`.
+Under `--sim` the shell leaves USB drives alone unless `THALYX_SYS` names a
+fake sysfs tree (with a `mountinfo` file) and `THALYX_DRIVE_HELPER` a
+stand-in for `thalyx-helper drive`.

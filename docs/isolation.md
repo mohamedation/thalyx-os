@@ -3,7 +3,7 @@
 Every app the shell starts runs in a sandbox of its own and in a cgroup of
 its own. The app is asked for nothing, so Store apps, stock apps and apps
 installed by hand get it the same way ours do. The sandbox is bubblewrap
-(`bwrap`), the launcher Flatpak uses. `crates/gh0st-core/src/sandbox.rs`
+(`bwrap`), the launcher Flatpak uses. `crates/thalyx-core/src/sandbox.rs`
 builds its command; the shell runs it from `launch`.
 
 ## What changes for an app
@@ -42,8 +42,10 @@ switch: they take keys from the shell.
 An app names what it needs in its `.desktop` file:
 
 ```ini
-X-Gh0st-Permissions=keyboard;network
+X-Thalyx-Permissions=keyboard;network
 ```
+
+(`X-Gh0st-*` keys still work for older apps.)
 
 The names are `network`, `camera`, `mic` and `keyboard`; others are
 ignored. A declaration is a request, never a grant:
@@ -56,7 +58,7 @@ ignored. A declaration is a request, never a grant:
   a no. Either kept answer shows in Settings > Apps and can change there.
 - An app with no sandbox is not asked: it has the device's keyboard
   anyway. Ours are never asked.
-- The answer lives in `~/.config/gh0st/settings.json` with the other
+- The answer lives in `~/.config/thalyx/settings.json` with the other
   grants, which a sandbox only reads: an app can't answer for the user.
 
 ## Input methods
@@ -84,13 +86,13 @@ reads those drop-ins at each launch (`sandbox::bridges`).
 ## Who runs outside a sandbox
 
 - Ours that need the whole home or pkexec: Settings, Terminal, Files, Text,
-  Store, Updates, Keyboard and Keyring (`X-Gh0st-Sandbox=false`). The key
+  Store, Updates, Keyboard and Keyring (`X-Thalyx-Sandbox=false`). The key
   counts only in our own app folder. Camera and Media run sandboxed: they
   read files from anywhere.
 - An app the user turned Isolation off for, with their password.
-- Files' root worker, while root mode is on: `gh0st-helper files-worker`
+- Files' root worker, while root mode is on: `thalyx-helper files-worker`
   starts it as root after the user's password (`files.md`, Root mode).
-- Desktop (`X-Gh0st-Sandbox=false`), and sway and swaybg under it. The
+- Desktop (`X-Thalyx-Sandbox=false`), and sway and swaybg under it. The
   apps it opens on the TV run sandboxed, each in its own cgroup, with
   only the Wayland socket from the runtime folder: not sway's IPC socket,
   which runs any command (`desktop.md`). A device app on the TV gets a
@@ -101,9 +103,9 @@ its desktop file. Settings > Apps shows "Built in" for ours.
 
 ## Isolation off
 
-The apps the user took out are listed in `/etc/gh0st/unsandboxed`, one
+The apps the user took out are listed in `/etc/thalyx/unsandboxed`, one
 desktop file stem a line. The list and its folder are root's alone, or
-the list counts for nothing. Only `gh0st-helper isolation STEM on|off`,
+the list counts for nothing. Only `thalyx-helper isolation STEM on|off`,
 behind the password, changes it, so a program of the user outside a
 sandbox can't take an app out. The Store's engine drops an app's line
 when it removes the app.
@@ -130,30 +132,30 @@ could make it first, so the shell makes these at start where missing:
 - `~/.inputrc`: `$include /etc/inputrc`.
 - `~/bin`, `~/.ssh`, `~/.gnupg`, and the locked folders under `~/.config`,
   `~/.local/share`, `~/.local/state` and `~/.local/lib`.
-- Our apps' data and cache folders, `gh0st-<app>`. A sandboxed app writes
+- Our apps' data and cache folders, `thalyx-<app>`. A sandboxed app writes
   only its own.
 
 ## Identity
 
 Each app runs in `app-<desktop stem>` right under the shell's cgroup
-(`Delegate=yes` on `gh0st.service`). `gh0st_core::ident` reads it, so the
+(`Delegate=yes` on `thalyx.service`). `thalyx_core::ident` reads it, so the
 keyring and the session name a caller by its app. Our own programs keep
 what they stored or were allowed before, under their old name
-`exe:/usr/bin/gh0st-<app>`.
+`exe:/usr/bin/thalyx-<app>`.
 
 A sandboxed app posts notices into `notify/<stem>/`, bound over the shared
 notice folder. The shell names such a notice by its folder, whatever the
 file says, and Enter opens only that app.
 
 Pulse reports a pid inside the sandbox, so the shell sets
-`PULSE_PROP=gh0st.app=<stem>` and `gh0st audio` parks a paused app's
+`PULSE_PROP=thalyx.app=<stem>` and `thalyx audio` parks a paused app's
 streams by that.
 
 ## The session bus
 
 Every app is UID 1000, and the session bus lets any of them ask systemd to
 start a process, which would run outside every sandbox.
-`/usr/share/dbus-1/session.d/gh0st.conf` refuses, for everyone:
+`/usr/share/dbus-1/session.d/thalyx.conf` refuses, for everyone:
 
 - anything sent to `org.freedesktop.systemd1`;
 - `UpdateActivationEnvironment`, which would put `LD_PRELOAD` in every
@@ -180,15 +182,15 @@ adds two small processes, about 0.4 MB PSS.
 
 The switches and the security keys (the terminal command, the lock, the
 Store's mirror, recent files, the clipboard, mounting drives) live in
-`~/.config/gh0st/settings.json`, which a sandbox can read but not write.
+`~/.config/thalyx/settings.json`, which a sandbox can read but not write.
 Stock apps write `config.json`, so a value one writes there for these keys
 is ignored. The shell moves them out of `config.json` once.
 
-gh0st-base's postinst makes its bus policy and audio rules hold at once:
+thalyx-base's postinst makes its bus policy and audio rules hold at once:
 the user's session bus reads its policy again and the audio services start
 over. An update run by an older engine restarts only the shell, and the
-session bus doesn't see a policy folder that is new until told. `gh0st`
-needs the `gh0st-base` of its own build.
+session bus doesn't see a policy folder that is new until told. `thalyx`
+needs the `thalyx-base` of its own build.
 
 ## Limits
 
@@ -203,7 +205,7 @@ needs the `gh0st-base` of its own build.
   a sandbox. Any program of the user outside one, the Terminal or an SSH
   session included, can `ptrace` another outside one: Settings while it
   asks for the password, say. Outside a sandbox is the user.
-- `gh0st-helper` verbs that need no password (power, radios, the hotspot
+- `thalyx-helper` verbs that need no password (power, radios, the hotspot
   on or off, the USB keyboard, an app's keyboard, and mounting or ejecting
   a USB drive) are open to any program of the user outside a sandbox. A
   sandbox can't reach pkexec.
@@ -242,10 +244,10 @@ needs the `gh0st-base` of its own build.
 ## Tests
 
 - `sandbox.rs` unit tests: the bwrap command for each switch and lock.
-- `gh0st_core::unsandboxed`: a list anyone but root can write counts for
+- `thalyx_core::unsandboxed`: a list anyone but root can write counts for
   nothing. `apps.rs`: sudo in `Exec` and the old `settings.json` key take
   no app out.
-- `crates/gh0st-core/tests/sandbox_run.rs`: a real bwrap, where it and user
+- `crates/thalyx-core/tests/sandbox_run.rs`: a real bwrap, where it and user
   namespaces work (Linux CI, the device). An app keeps Documents, new
   folders and its notices, and reaches no secret, start file, other app's
   data, process or network.
@@ -253,5 +255,5 @@ needs the `gh0st-base` of its own build.
   Camera photo and video with sound, Media, a `Terminal=true` app, the
   Settings switches, pins, I2C, SPI, GPIO and serial ports. 19 stock and
   Store apps ran plain and sandboxed under `strace -f -Z`, first screen and
-  no keys, with no new failures. `crates/gh0st-core/examples/sandboxed.rs`
+  no keys, with no new failures. `crates/thalyx-core/examples/sandboxed.rs`
   runs one by hand.

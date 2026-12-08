@@ -1,0 +1,23 @@
+[package]
+name = "thalyx-update"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Updates for the CardputerZero: Thalyx OS and every package, a thalyx app"
+
+[[bin]]
+name = "thalyx-update"
+path = "src/main.rs"
+
+[dependencies]
+thalyx-app.workspace = true
+thalyx-ui.workspace = true
+thalyx-core.workspace = true
+libc.workspace = true
+
+# The mockups double as fixtures: `cargo test` draws every scene under the
+# design lint.
+[[example]]
+name = "mockups"
+test = true

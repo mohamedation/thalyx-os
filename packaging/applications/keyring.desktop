@@ -2,8 +2,8 @@
 Type=Application
 Name=Keyring
 Comment=Passwords apps keep, and who may read them
-Exec=/usr/bin/gh0st-keyring
-Icon=gh0st:key-round
+Exec=/usr/bin/thalyx-keyring
+Icon=thalyx:key-round
 Terminal=false
-X-Gh0st-Sandbox=false
-X-Gh0st-Screen=any
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

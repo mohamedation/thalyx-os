@@ -59,7 +59,7 @@ std::string hugeJpeg()
             break;
         }
     std::string path = std::string(std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "/tmp") +
-                       "/gh0st-decode-huge.jpg";
+                       "/thalyx-decode-huge.jpg";
     FILE *f = std::fopen(path.c_str(), "wb");
     std::fwrite(mem, 1, n, f);
     std::fclose(f);
@@ -73,10 +73,10 @@ void oddWidth()
 {
     const uint8_t y[10] = {128, 128, 128, 128, 128, 128, 128, 128, 128, 128};
     const uint8_t uv[3] = {128, 128, 128};
-    gh0st::View v{gh0st::View::YUV420, 5, 2, {y, uv, uv}, {5, 3, 3}, false};
+    thalyx::View v{thalyx::View::YUV420, 5, 2, {y, uv, uv}, {5, 3, 3}, false};
     uint16_t out[10];
-    gh0st::viewTo565(v, 5, 2, out);
-    expect(out[4] == gh0st::yuv565(128, 128, 128) && out[9] == out[0],
+    thalyx::viewTo565(v, 5, 2, out);
+    expect(out[4] == thalyx::yuv565(128, 128, 128) && out[9] == out[0],
            "an odd width's last column keeps its colour");
 }
 
@@ -90,12 +90,12 @@ int main()
     std::fwrite(b.data(), 1, b.size(), f);
     std::rewind(f);
     std::vector<uint8_t> jpg;
-    expect(!gh0st::exifThumb(f, jpg), "a thumbnail offset that wraps is refused");
+    expect(!thalyx::exifThumb(f, jpg), "a thumbnail offset that wraps is refused");
     std::fclose(f);
 
     std::string path = hugeJpeg();
     std::vector<uint16_t> out;
-    expect(!gh0st::jpegTo565(path, 320, 170, 1, 0.5f, 0.5f, out), "a 3.6 GP picture is skipped");
+    expect(!thalyx::jpegTo565(path, 320, 170, 1, 0.5f, 0.5f, out), "a 3.6 GP picture is skipped");
     std::remove(path.c_str());
     return failed ? 1 : 0;
 }

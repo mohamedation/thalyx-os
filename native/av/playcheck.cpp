@@ -2,7 +2,7 @@
 // server, then pauses, seeks while paused, plays on and runs to the end.
 // A second file, whose picture won't decode, must end in an error.
 //   make playcheck O=out && out/playcheck in.mp4 [broken.mp4]
-// With --more and the media corpus (crates/gh0st-media/mediad/corpus.sh),
+// With --more and the media corpus (crates/thalyx-media/mediad/corpus.sh),
 // it also plays sound alone, sound whose channels change, a turned video,
 // a loop, A to B and a step, refuses a 4K video, and in the media helper's
 // build checks speed and subtitles:
@@ -18,7 +18,7 @@
 #include <thread>
 #include <unistd.h>
 
-using namespace gh0st;
+using namespace thalyx;
 
 namespace {
 
@@ -81,7 +81,7 @@ void watch(Player &p, int ms)
     }
 }
 
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
 // Near-white pixels in the lower third: where subtitles sit.
 int bright()
 {
@@ -149,7 +149,7 @@ int more(const std::string &dir, int wakeW)
         check(pictures == before + 1 && last.posMs > at && last.posMs < at + 100,
               "a step shows the next picture");
     }
-#ifdef GH0ST_PLAYER_EXTRAS
+#ifdef THALYX_PLAYER_EXTRAS
     if (open("long.mp4", plain)) {
         watch(p, 300);
         p.speed(200);

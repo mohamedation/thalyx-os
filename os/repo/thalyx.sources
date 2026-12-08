@@ -1,0 +1,8 @@
+# Thalyx OS: thalyx, the kernel set, and the Raspberry Pi and app debs the
+# image ships, signed by the Thalyx OS archive key (docs/updates.md).
+# Settings > System > Updates > Channel adds the edge suite beside this one.
+Types: deb
+URIs: https://mohamedation.github.io/thalyx-os/apt
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/thalyx-archive-keyring.pgp

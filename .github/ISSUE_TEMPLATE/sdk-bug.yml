@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a bug in an app built on the SDK. A bug in Gh0st OS itself goes in a plain issue (docs/beta.md, Report a bug).
+        For a bug in an app built on the SDK. A bug in Thalyx OS itself goes in a plain issue (docs/beta.md, Report a bug).
   - type: dropdown
     id: language
     attributes:
@@ -28,7 +28,7 @@ body:
       label: Where it happens
       multiple: true
       options:
-        - Gh0st OS on a device
+        - Thalyx OS on a device
         - Stock M5 firmware on a device
         - "--sim on a PC"
         - The test driver
@@ -37,8 +37,8 @@ body:
   - type: input
     id: build
     attributes:
-      label: Gh0st OS build
-      description: From Settings > About, when it happens on a device running Gh0st OS.
+      label: Thalyx OS build
+      description: From Settings > About, when it happens on a device running Thalyx OS.
   - type: textarea
     id: what
     attributes:

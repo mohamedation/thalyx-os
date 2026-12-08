@@ -1,5 +1,5 @@
-# Commands our static binaries run (crates/gh0st*), and what checks use.
-# Each must resolve in the image; the gh0st deb's Depends bring them.
+# Commands our static binaries run (crates/thalyx*), and what checks use.
+# Each must resolve in the image; the thalyx deb's Depends bring them.
 nmcli
 # The hotspot's clients, and Wi-Fi power saving.
 iw
@@ -32,7 +32,7 @@ ffprobe
 bsdtar
 ssh
 ssh-keygen
-# USB drives: gh0st-helper probes a part before it mounts it.
+# USB drives: thalyx-helper probes a part before it mounts it.
 blkid
 # The Store's engine: downloads, the app list's signature, deb checks.
 curl

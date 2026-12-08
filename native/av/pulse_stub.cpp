@@ -5,7 +5,7 @@
 #include <chrono>
 #include <thread>
 
-namespace gh0st {
+namespace thalyx {
 
 std::vector<Source> sources()
 {
@@ -58,4 +58,4 @@ void PaOut::close()
     s_ = nullptr;
 }
 
-} // namespace gh0st
+} // namespace thalyx

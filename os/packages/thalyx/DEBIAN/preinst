@@ -1,0 +1,16 @@
+#!/bin/sh
+# thalyx ships /usr/bin/xdg-open (thalyx open). xdg-utils, if a Store app
+# brings it, puts its own aside as xdg-open.xdg-utils instead of clashing.
+set -e
+# Older versions let some apps past sudo's password; dpkg keeps a
+# conffile a new version drops unless told.
+dpkg-maintscript-helper rm_conffile /etc/sudoers.d/thalyx-root-apps @THALYX_VERSION@ thalyx -- "$@"
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package thalyx --add --rename \
+        --divert /usr/bin/xdg-open.xdg-utils /usr/bin/xdg-open >/dev/null
+fi
+# Older versions let apps the user allowed past sudo's password. The PAM
+# profile leaves sudo's stack while its file is still here to name it.
+if [ "$1" = upgrade ] && [ -e /usr/share/pam-configs/thalyx-root-apps ]; then
+    pam-auth-update --package --remove thalyx-root-apps || true
+fi
