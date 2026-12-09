@@ -1,5 +1,26 @@
-/target
-/mockups
-.DS_Store
-/os/out
+# Rust
+/target/
+
+# Mockup PNGs and WAVs from examples (scripts/frames-hash.sh)
+/mockups/
+
+# Image build: .img.xz, .bmap, sdk, camd, mediad, apt site, …
+/os/out/
+
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local packages and disk images (starters and accidental copies)
+*.deb
+*.img
+*.img.xz
+*.bmap
+
+# Editors / OS
+.DS_Store
+*~
+*.swp
+.idea/

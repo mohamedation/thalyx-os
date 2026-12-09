@@ -1,6 +1,7 @@
 # The Thalyx OS build container: Debian trixie arm64 with the image tools.
-# Same image on the Mac (Docker Desktop, native arm64) and on GitHub's
-# ubuntu-24.04-arm runners. The base is pinned by digest in lock.json.
+# Always linux/arm64: native on Apple Silicon and GitHub's ubuntu-24.04-arm
+# runners, QEMU user emulation on Linux amd64 (os/build.sh registers
+# binfmt when needed). The base is pinned by digest in lock.json.
 ARG BASE
 FROM ${BASE}
 

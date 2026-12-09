@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Thalyx OS in the build container. Same on the Mac and on CI.
+# Builds Thalyx OS in the build container. Same on Linux, the Mac, and CI.
 #   os/build.sh fetch             download and verify the pinned inputs
 #   os/build.sh debs              build our packages
 #   os/build.sh camd              the camera helper alone, into os/out/camd
@@ -15,22 +15,66 @@
 #   os/build.sh shell             a shell in the container
 # Work happens on the Docker volume thalyx-work, never on the bind-mounted
 # repo: macOS filesystems lose ownership and sparseness.
+# The container is always linux/arm64 (the image target). On amd64 Linux,
+# Docker needs arm64 user emulation; see ensure_arm64 below.
 set -eu
 
 os=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$os")
 lock=$os/lock.json
+platform=linux/arm64
 
 docker info >/dev/null 2>&1 || {
-    echo "Docker is not running. On the Mac, start Docker Desktop." >&2
+    echo "Docker is not running. Start the daemon (Linux) or Docker Desktop (Mac)." >&2
+    exit 1
+}
+
+# Short digest of the Dockerfile + pins, for the image tag.
+digest12() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum | cut -c1-12
+    else
+        shasum -a 256 | cut -c1-12
+    fi
+}
+
+# arm64 can run: native host, Docker Desktop, or QEMU binfmt on Linux amd64.
+arm64_works() {
+    docker run --rm --platform "$platform" --entrypoint /bin/true "$1" >/dev/null 2>&1
+}
+
+ensure_arm64() {
+    probe=$1
+    arm64_works "$probe" && return 0
+    case $(uname -m) in
+        aarch64|arm64)
+            echo "arm64 containers failed to start on this arm64 host." >&2
+            exit 1
+            ;;
+    esac
+    # One-shot register (needs privileged). Survives until reboot; package
+    # installs (qemu-user-static-binfmt) are permanent.
+    echo "Registering arm64 user emulation (qemu binfmt)..." >&2
+    if ! docker run --privileged --rm tonistiigi/binfmt --install arm64 >/dev/null; then
+        echo "Could not register arm64 emulation." >&2
+        echo "On Linux: install qemu-user-static and qemu-user-static-binfmt," >&2
+        echo "or run: docker run --privileged --rm tonistiigi/binfmt --install arm64" >&2
+        echo "On the Mac: use Docker Desktop (it includes arm64 emulation)." >&2
+        exit 1
+    fi
+    arm64_works "$probe" && return 0
+    echo "arm64 containers still cannot run after registering binfmt." >&2
     exit 1
 }
 
 base=$(jq -r .base_image "$lock")
 rust=$(jq -r .rust "$lock")
-tag=thalyx-build:$(cat "$os/Dockerfile" | { cat; echo "$base $rust"; } | shasum | cut -c1-12)
+# Probe with the pinned base before building: Dockerfile RUN steps are arm64.
+ensure_arm64 "$base"
+tag=thalyx-build:$(cat "$os/Dockerfile" | { cat; echo "$base $rust"; } | digest12)
 if ! docker image inspect "$tag" >/dev/null 2>&1; then
-    docker build -q -t "$tag" --build-arg BASE="$base" --build-arg RUST_VERSION="$rust" "$os" >/dev/null
+    docker build -q -t "$tag" --platform "$platform" \
+        --build-arg BASE="$base" --build-arg RUST_VERSION="$rust" "$os" >/dev/null
 fi
 
 # The container can't read a worktree's .git, so the commit comes as env.
@@ -85,7 +129,7 @@ tty=
 # mmdebstrap mounts /proc, /sys and /dev in its chroot, which needs
 # CAP_SYS_ADMIN and no seccomp or AppArmor mount filter. No loop devices.
 # shellcheck disable=SC2086
-docker run --rm $tty $envs \
+docker run --rm $tty $envs --platform "$platform" \
     --cap-add SYS_ADMIN --security-opt apparmor=unconfined --security-opt seccomp=unconfined \
     -v thalyx-work:/work -v "$root:/src:ro" -v "$os/out:/out" \
     "$tag" /src/os/image/build-image.sh "$@"

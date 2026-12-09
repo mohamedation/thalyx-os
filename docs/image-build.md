@@ -3,11 +3,13 @@
 The image is Debian 13 trixie arm64, built from pinned inputs in a container.
 Debian, because every CardputerZero app is an arm64 deb built for trixie.
 The Raspberry Pi `rpt` kernel is pinned, because M5's drivers are made for
-it. Everything here runs the same on the Mac and on CI.
+it. The same `os/build.sh` runs on Linux, the Mac, and CI. The build
+container is always `linux/arm64`.
 
 ## Quick start
 
-Needs Docker Desktop running and `jq` on the Mac.
+Needs Docker running and `jq`. On Linux amd64, arm64 user emulation too
+(see below). On the Mac, Docker Desktop.
 
 ```sh
 os/build.sh fetch           # download and verify every pinned input
@@ -18,10 +20,25 @@ os/build.sh smoke           # first boot of the image in QEMU, about 10 min
 os/build.sh sdk             # the SDK kit for C, C++ and Python apps, os/out/sdk
 ```
 
-A clean build takes about ten minutes. `.github/workflows/os.yml` runs the
-same steps on an arm64 runner. Work happens on the Docker volume
+A clean build takes about ten minutes on arm64 (Apple Silicon or an arm64
+runner). On amd64 Linux it uses QEMU and is much slower. `.github/workflows/os.yml`
+runs the same steps on an arm64 runner. Work happens on the Docker volume
 `thalyx-work`, never on the repo: macOS filesystems lose ownership and
 sparse files. Only finished files land in `os/out/`.
+
+### Hosts
+
+| Host | Notes |
+|---|---|
+| macOS (Apple Silicon) | Docker Desktop; arm64 is native |
+| macOS (Intel) | Docker Desktop; it supplies arm64 emulation |
+| Linux arm64 | Docker; arm64 is native |
+| Linux amd64 | Docker plus arm64 binfmt. `os/build.sh` registers it once with `tonistiigi/binfmt` if needed. Permanent: install `qemu-user-static` and `qemu-user-static-binfmt` (Arch) or your distro's equivalent |
+
+The build needs `CAP_SYS_ADMIN` and unconfined seccomp/AppArmor in the
+container (mmdebstrap mounts `/proc`, `/sys`, `/dev`). Rootless Docker often
+cannot do that; use the system daemon, and put your user in the `docker`
+group.
 
 ## First-boot setup
 
@@ -38,12 +55,22 @@ Logs if needed, in Settings.
 
 ## Flash
 
+macOS:
+
 ```sh
 diskutil list                                   # find the card: /dev/diskN
 scripts/flash.sh os/out/thalyx-release-YYYYMMDD.img.xz /dev/diskN
 ```
 
-The script refuses internal disks and asks before it writes.
+Linux (whole disk, not a partition):
+
+```sh
+lsblk                                           # find the card: /dev/sdX
+scripts/flash.sh os/out/thalyx-release-YYYYMMDD.img.xz /dev/sdX
+```
+
+The script refuses the system disk and partition paths, and asks before it
+writes.
 
 ## Layout
 
