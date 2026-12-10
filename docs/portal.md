@@ -67,6 +67,8 @@ from `thalyx session` with `org.thalyx.Portal.Take` and answers with
 `Done`; the session checks it is the process the shell started. Paths never
 travel the shell link.
 
+Cancel on 5, or Esc where the chooser opened, answers `1`.
+
 ## OpenURI
 
 - `OpenFile(s parent, h fd, a{sv})` opens the file the fd names in its app

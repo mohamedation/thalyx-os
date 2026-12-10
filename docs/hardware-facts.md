@@ -669,16 +669,56 @@ Read on the stock Raspberry Pi OS card (pi-gen 2026-09-29), kernel
 - `iw phy` on the built-in chip lists IBSS, managed, AP and the P2P modes: no
   monitor (firmware 7.95.75).
 
+## Wi-Fi country
+
+Read on one card flashed with Gh0st OS's test build of `a5eb8b3`, which
+Thalyx's patch is taken from, booted with M5's overlay as shipped and with
+the patched one in turn: kernel 6.18.60+rpt-rpi-v8, brcmfmac firmware
+BCM43439/5 7.95.75, the country BE from setup, and a saved network whose
+access points are on channel 13. The driver's and the kernel's rules are
+from the Raspberry Pi kernel (`rpi-6.18.y`, at 6.18.60). The region table is
+from the pinned firmware package.
+
+- `brcmfmac` sends the country to the firmware only when the Wi-Fi node has
+  a country map (`brcm,ccode-map` or `brcm,ccode-map-trivial`). It makes an
+  exception for the chips it lists itself: 43430, 4345, 4356 and 43602. The
+  CYW43439 is not listed, and the CM0's device tree has no map. So the
+  country in `cmdline.txt` reaches the kernel, `iw reg get` says BE, and
+  the firmware keeps its own.
+- `ccode=` in the NVRAM file does not reach the firmware either: the
+  Raspberry Pi kernel comments it out.
+- The driver fills `iw phy`'s channel list from the firmware: at start, and
+  again once the firmware took a country.
+- With the overlay as shipped `iw phy` has channels 12 and 13 disabled.
+  Three scans find networks on channels 1 to 11 and none above, and the
+  device does not join its saved network. Another machine lists six
+  networks on channel 13 at the same time. M5's issue 18 has the same on
+  the stock image with the country GB.
+- With `brcm,ccode-map-trivial` on the node `iw phy` has channels 12 and 13
+  enabled. A scan lists five networks on channel 13, and the device joins
+  one. The kernel log has no `Firmware rejected country setting`.
+- The trivial map sends the ISO code at revision 0. The chip's region table
+  (`cyfmac43439-sdio.clm_blob`, dated 2023-11-22) names 240 regions, every
+  one at revision 0.
+- Once joined, the kernel takes the country the access point announces, and
+  the driver sends that one too. The access point's beacon said DE, and
+  `iw reg get` then said DE with BE in `cmdline.txt`. On disconnect the
+  kernel goes back to the country in `cmdline.txt`.
+- Our patch to M5's v5 overlay adds the property (`os/kernel/m5-patches`,
+  applied by the panel-modules stage). `os/build.sh check` reads the built
+  overlay for it. With the world country the driver still sends nothing. A
+  new country applies from the next boot.
+
 ## Camera (`thalyx-camd --probe`)
 
-- IMX219 at `/base/soc/i2c0mux/i2c@1/imx219@10`, libcamera v0.7.2+rpt20260817.
-  Pixel array 3280x2464. Modes: 640x480, 1640x1232, 1920x1080, 3280x2464.
+- IMX219 at `/base/soc/i2c0mux/i2c@1/imx219@10`, libcamera v0.8.0+rpt20261104.
+  Pixel array 3296x2480, of which 3280x2464 at (8, 8) reads out. Modes: 640x480, 1640x1232, 1920x1080, 3280x2464.
 - `Rotation` is 180: the sensor sits upside down, and libcamera flips it.
 - The ISP gives the preview at its own size: 226x170 (stride 480) for
   photos, 302x170 for video. In photo mode it is RGB565, and nothing is
   scaled or converted on the CPU. In video mode it is YUV420 (below).
-- `ScalerCrop` max is 3280x2464 at (0, 0) in the binned mode and
-  1920x1080 at (680, 692) in the 1080p crop.
+- `ScalerCrop` max is 3280x2464 at (8, 8) in the binned mode and
+  1920x1080 at (688, 700) in the 1080p crop.
 - CMA: with libcamera's defaults (four raw buffers) an 8 MP still fails to
   allocate. Two raw buffers drop 1 to 5 frames in 5 s at 1080p30; three
   (`camd/vc4.yaml`) don't. Photos take two (`camd/vc4-photo.yaml`): the

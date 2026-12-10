@@ -2,17 +2,26 @@
 
 ## Unreleased
 
-Wave 1 from Gh0st v0.7, under Thalyx names:
+From Gh0st v0.7, under Thalyx names (waves 1 and 2):
 
 - ⚠️ **Fn+Tab switches apps now.** Fn+K is Home, as its keycap says, in
   every app. On the TV, Desktop's keys toggle on Fn+Enter.
+- 📸 **libcamera 0.8**, as on M5's firmware, so Store camera apps made
+  for it install. A Store app that still needs libcamera 0.7 keeps the
+  old Camera until you remove it.
 - ✏️ **A caret in every text field.** Fn+Z and Fn+C move it. A long name
   on the selected row slides once to show its end.
+- 📶 Wi-Fi finds channels 12 and 13 where your country allows them.
+- 📂 **The file chooser is a dialog.** Cancel on 5 leaves it, and so does
+  one Esc where it opened or at Places. Save puts "Save here" at the top
+  of every folder.
 - 🧑‍💻 For developers: Fn+Tab is the OS's, and Home reaches your app.
   Caret keys return `Edit::Moved` (`THALYX_EDIT_OTHER` in C, C++ and
   Python). The [SDK changelog](crates/thalyx-app/CHANGELOG.md) has it all.
-- 🐛 A quick tap of Fn or Shift is no longer lost while another key
-  repeats.
+- 🐛 Fixes: a quick tap of Fn or Shift is no longer lost while another
+  key repeats. Fn alone wakes a dark screen. Bluetooth stays off after a
+  power off. Updates no longer swap a Store app, such as 2048, for a
+  Debian package of the same name.
 
 ## v0.6.0 beta
 

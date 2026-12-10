@@ -91,7 +91,10 @@ HID over GATT through BlueZ, on the system bus as the user. No root.
   never disconnects them.
 - Bluetooth turns on when the app needs it and off on exit if the app turned
   it on. A radio that was blocked is blocked again, so it stays off after a
-  reboot.
+  reboot. Until then a mark in `~/.local/state/thalyx/bluetooth-borrowed`
+  holds the boot's id. A power off can refuse the helper, so the session
+  blocks the radio at the next start if the mark is from an earlier boot.
+  Turning Bluetooth on in Settings clears the mark.
 - Hosts see the battery level, sent on connect and when the app returns.
 
 ## USB

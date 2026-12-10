@@ -398,6 +398,44 @@ fn a_mouse_wakes_a_dark_screen() {
     assert!(shell.contains("cursor at 100 100"), "{shell}");
 }
 
+/// A sim that goes dark a second in. `dark_time` is a top-level key.
+fn dark_sim(name: &str) -> Sim {
+    let s = Sim::new(name);
+    std::fs::write(
+        s.dir.join("home/.config/cardputerzero/config.json"),
+        "{\"dark_time\": 1, \"thalyx\": {\"lock\": {\"password\": false}}}",
+    )
+    .unwrap();
+    s
+}
+
+/// Fn waits in the dark for a chord key; let go alone, it wakes.
+#[test]
+fn in_the_dark_fn_alone_wakes_on_its_release() {
+    let s = dark_sim("fn");
+    s.app("a", "A", "", "", &["exit".into()]);
+    let (_, shell) = s.run("wait 2500\ndown fn\nwait 300\n");
+    let dark = shell.find("thalyx shell: dark").expect(&shell);
+    assert!(!shell[dark..].contains("thalyx shell: lit"), "{shell}");
+    let (_, shell) = s.run("wait 2500\ndown fn\nwait 100\nup fn\nwait 600\n");
+    let dark = shell.find("thalyx shell: dark").expect(&shell);
+    assert!(shell[dark..].contains("thalyx shell: lit"), "{shell}");
+}
+
+/// A key pressed while Fn is held is the wake, so Fn's release adds none.
+#[test]
+fn in_the_dark_fn_with_a_key_wakes_once() {
+    let s = dark_sim("fnkey");
+    s.app("a", "A", "", "", &["exit".into()]);
+    let (_, shell) = s.run("wait 2500\ndown fn\nright\nup fn\nwait 600\n");
+    let dark = shell.find("thalyx shell: dark").expect(&shell);
+    assert_eq!(
+        shell[dark..].matches("thalyx shell: lit").count(),
+        1,
+        "{shell}"
+    );
+}
+
 #[test]
 fn while_sway_has_the_mouse_the_shell_reads_none() {
     let s = Sim::new("sway");

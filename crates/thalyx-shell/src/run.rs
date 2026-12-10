@@ -484,6 +484,8 @@ struct Shell {
     /// release, and is never typed to the app.
     tab_os: bool,
     swallow_release: Option<u16>,
+    /// Fn went down in the dark with no key since: its release wakes.
+    dark_fn: Option<u16>,
     /// Esc held on home: the fill toward the power dialog.
     esc_hold: HeldKey,
     /// The power dialog over home.
@@ -752,6 +754,7 @@ impl Shell {
             switch_armed: false,
             tab_os: false,
             swallow_release: None,
+            dark_fn: None,
             esc_hold: HeldKey::default(),
             power: None,
             rescan_at: None,
@@ -3067,6 +3070,9 @@ impl Shell {
     }
 
     fn go_dark(&mut self) {
+        if self.debug {
+            eprintln!("thalyx shell: dark");
+        }
         // Gone before the panel goes black, and hidden at the wake.
         self.cursor.hide();
         self.sync_cursor(rt::now_ms());
@@ -3163,6 +3169,9 @@ impl Shell {
     /// A key in the dark: the lock screen at rest once Lock after has
     /// passed, else straight back to where it was. True if it locked.
     fn wake(&mut self, now: u64) -> bool {
+        if self.debug {
+            eprintln!("thalyx shell: lit");
+        }
         let locked = lock_due(
             self.lock_secure || self.apps_locked,
             self.lock_from(),
@@ -4271,6 +4280,24 @@ impl Shell {
             self.dirty = true;
             if s.app.is_some() {
                 self.swallow_release = Some(k.code);
+                return;
+            }
+        }
+        // Fn is a chord's prefix, so in the dark it waits for the key it
+        // holds and wakes on its release if none came.
+        if self.screen == Screen::Off {
+            let is_fn = k.is(code::FN) || k.is(code::FN_M5);
+            if k.state == State::Press {
+                self.dark_fn = is_fn.then_some(k.code);
+            }
+            if is_fn {
+                if k.state == State::Release && self.dark_fn.take() == Some(k.code) {
+                    self.last_input = now;
+                    self.undim();
+                    if !self.app_front() {
+                        self.wake(now);
+                    }
+                }
                 return;
             }
         }
