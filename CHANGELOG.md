@@ -2,15 +2,25 @@
 
 ## Unreleased
 
-From Gh0st v0.7, under Thalyx names (waves 1 and 2):
+From Gh0st v0.7, under Thalyx names (waves 1 to 3):
 
 - ⚠️ **Fn+Tab switches apps now.** Fn+K is Home, as its keycap says, in
   every app. On the TV, Desktop's keys toggle on Fn+Enter.
+- 🎵 **Media keys.** A headset's buttons and Fn+Q, W and E play, pause and
+  skip, with the screen dark too. The lock screen shows what plays;
+  Settings > Privacy hides it.
+- 📷 **USB webcams** in Camera.
 - 📸 **libcamera 0.8**, as on M5's firmware, so Store camera apps made
   for it install. A Store app that still needs libcamera 0.7 keeps the
   old Camera until you remove it.
 - ✏️ **A caret in every text field.** Fn+Z and Fn+C move it. A long name
   on the selected row slides once to show its end.
+- 🎮 A Bluetooth gamepad with no name shows as a gamepad.
+- 🖼️ **The mark shows from power on.** M5's firmware draws it before the
+  kernel; the moving bar joins it once Linux is up.
+- 📦 The update count moves while packages unpack. Logs turned on in
+  Settings read without sudo at once. Media plays a damaged or stitched
+  song to its end, and passes over a next song that won't open.
 - 📶 Wi-Fi finds channels 12 and 13 where your country allows them.
 - 📂 **The file chooser is a dialog.** Cancel on 5 leaves it, and so does
   one Esc where it opened or at Places. Save puts "Save here" at the top

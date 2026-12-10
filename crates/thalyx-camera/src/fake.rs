@@ -42,14 +42,16 @@ struct Fake {
     rec: Option<(String, u64)>,
     next_tick: u64,
     camera: bool,
+    /// One stream, as a webcam: recording answers `norec`.
+    single: bool,
     play: Option<Play>,
     /// Photos taken and not yet answered, oldest first: path, result, when.
     saves: std::collections::VecDeque<(String, Result<u32, String>, u64)>,
 }
 
 /// Runs until `quit` or the app hangs up. Without a `camera`, `start`
-/// fails as on a Lite.
-pub fn serve(link: Link, ring: Ring, camera: bool) {
+/// fails as on a Lite. A `single`-stream camera can't record.
+pub fn serve(link: Link, ring: Ring, camera: bool, single: bool) {
     let mut f = Fake {
         link,
         ring,
@@ -63,6 +65,7 @@ pub fn serve(link: Link, ring: Ring, camera: bool) {
         rec: None,
         next_tick: 0,
         camera,
+        single,
         play: None,
         saves: Default::default(),
     };
@@ -187,6 +190,9 @@ impl Fake {
                     .map_err(|e| e.to_string());
                 self.saves.push_back((path, result, rt::now_ms() + SAVE_MS));
                 self.say(Event::State(State::Preview));
+            }
+            Cmd::RecStart { .. } if self.single => {
+                self.say(Event::Error(crate::proto::Fault::NoRecord));
             }
             Cmd::RecStart { path, .. } => {
                 if std::fs::write(&path, b"fake mp4").is_ok() {
@@ -428,7 +434,7 @@ pub fn paint(px: &mut [u16], w: u16, h: u16, zoom: f32, centre: (f32, f32), ev: 
 pub fn main() -> std::process::ExitCode {
     match crate::helper::inherited() {
         Ok((link, ring)) => {
-            serve(link, ring, true);
+            serve(link, ring, true, false);
             std::process::ExitCode::SUCCESS
         }
         Err(e) => {

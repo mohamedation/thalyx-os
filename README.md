@@ -102,6 +102,7 @@ THALYX_HOST=<user>@<device> scripts/deploy.sh
 | Fn+H | Help for the screen in front |
 | Fn+Tab | Switch apps |
 | Fn+K | Home (in apps) |
+| Fn+Q, W, E | Play or pause, previous, next |
 | Hold Esc | Close the app in front |
 | Hold Tab | Lock |
 | Tab, then Enter | Unlock |

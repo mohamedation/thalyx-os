@@ -4,6 +4,7 @@
 
 use thalyx_core::keys::{Key, State, code};
 use thalyx_core::password::wipe;
+use thalyx_core::player::Playing;
 
 /// Enter must follow Tab within this.
 pub const TAB_ENTER_MS: u64 = 2000;
@@ -171,6 +172,22 @@ impl Drop for Lock {
     }
 }
 
+/// What plays, as the lock shows it: an icon, and the title and artist, or
+/// the state alone when the player names neither.
+pub fn playing_line(p: &Playing) -> (&'static str, String) {
+    let icon = if p.on { "music" } else { "pause" };
+    let parts: Vec<&str> = [p.title.as_str(), p.artist.as_str()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect();
+    let text = match parts.is_empty() {
+        true if p.on => "Playing".to_string(),
+        true => "Paused".to_string(),
+        false => parts.join(" \u{b7} "),
+    };
+    (icon, text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,5 +340,24 @@ mod tests {
         assert!(l.tick(200 + FIELD_IDLE_MS));
         assert!(!l.field_open());
         assert_eq!(l.typed(), 0);
+    }
+
+    #[test]
+    fn the_line_names_the_track_or_the_state() {
+        let p = |on, title: &str, artist: &str| Playing {
+            on,
+            title: title.into(),
+            artist: artist.into(),
+        };
+        assert_eq!(
+            playing_line(&p(true, "Song", "Band")),
+            ("music", "Song \u{b7} Band".into())
+        );
+        assert_eq!(
+            playing_line(&p(false, "Song", "")),
+            ("pause", "Song".into())
+        );
+        assert_eq!(playing_line(&p(true, "", "")).1, "Playing");
+        assert_eq!(playing_line(&p(false, "", "")).1, "Paused");
     }
 }

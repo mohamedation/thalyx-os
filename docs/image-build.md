@@ -189,7 +189,7 @@ installed.
 | `thalyx-base` | Config only: apt sources and deny pins, dpkg excludes, unit presets, journald off, zram, sysctl, rfkill default, `/tmp` cap, the first-boot grow, udev rules in place of `raspberrypi-sys-mods`, NetworkManager privacy defaults, PipeWire realtime limits without rtkit, Bluetooth audio without a logind seat, the default volume, ALSA's mixer restore masked, the one-time migrations |
 | `thalyx-kernel` | Exact-version Depends on the kernel, drivers and firmware, so they move together |
 | `thalyx-no-initramfs` | Provides `linux-initramfs-tool`: the kernel has ext4 and the SD driver built in |
-| `thalyx-panel-modules` | The 15 M5 drivers and our panel driver, overlays, udev rules, firmware files, keymap, `fb_load` (the fallback if the splash fails) |
+| `thalyx-panel-modules` | The 15 M5 drivers and our panel driver, overlays, udev rules, firmware files, keymap, `fb_load` (the fallback if the splash fails), M5's `start.elf` and `fixup.dat`, the firmware's splash |
 | `thalyx`, `thalyx-term` | Our binaries, `.desktop` files, polkit files, the `thalyx.service` user unit, `thalyx-setup.service`, the boot splash's drop-in for `fb_load.service` |
 | `thalyx-camera` | Camera and its libcamera helper, `thalyx-camd`, built against the pinned libcamera |
 | `thalyx-media` | Media and its decoding helper, `thalyx-mediad` |
@@ -225,10 +225,34 @@ kernel pointers are root-only, and core dumps go nowhere. The hostname is
   The boot partition then keeps only what `boot-files.list` names: the
   CM0's firmware, kernel and dtb, and all overlays. Our four overlays are
   copied in by `thalyx-panel-modules`.
-- Stock Raspberry Pi firmware, not M5's custom `start.elf` with its LCD
-  splash. `thalyx boot` turns the panel on with ours once the kernel is up.
-- `config.txt` is the stock one minus the Pi 4/5 sections, `auto_initramfs`
-  and the splash. `gpu_mem=64` stays first, where Settings edits it.
+- M5's `start.elf` and its `fixup.dat`, as M5's image ships them (pinned
+  in `lock.json`). `thalyx-panel-modules` diverts raspi-firmware's pair to
+  `.stock`, so a firmware upgrade copies M5's to the boot partition again.
+- The firmware lights the panel before the kernel, from
+  `splash_screen=thalyx-splash.bin`. That file is a Raspberry Pi
+  SPLASH ASM program (raspberrypi/utils, `splashasm`): the panel's init
+  and the mark where `thalyx boot` draws it, without the bar. The firmware
+  waits out a program's delays before it loads the kernel, so it animates
+  nothing. `crates/thalyx/src/boot/firmware.rs` writes the program and
+  checks it on a simulated panel. `thalyx boot` adds the moving bar.
+- `config.txt` is the stock one minus the Pi 4/5 sections and
+  `auto_initramfs`. `gpu_mem=64` stays first, where Settings edits it. The
+  package adds `splash_screen=` to a device's config.txt if it has none.
+- **The splash has two layers, one logo.** Both draw `widgets::splash`'s
+  mark, so changing the logo means changing the asset, then rebuilding the
+  program:
+  1. After the kernel (`thalyx boot`, animated bar): the mark is the
+     Lucide-style SVG `assets/icons/thalyx-components.svg`. `build.rs` in
+     `crates/thalyx-ui` bakes it at 60 px as `SPLASH_ICON` (the file stem),
+     and `widgets::LOGO` names the same stem. To swap the mark, replace that
+     SVG, or point both constants at another SVG in `assets/icons`. The
+     colours come from `theme.rs` (`c.fg` on `c.bg`).
+  2. Before the kernel (firmware): `os/packages/thalyx-panel-modules/root/usr/lib/thalyx/boot/thalyx-splash.bin`.
+     No hand-written ASM exists: `firmware.rs` renders layer 1's first frame
+     and encodes it. After any change to the mark or the theme run
+     `THALYX_SPLASH_WRITE=1 cargo test -p thalyx --bin thalyx firmware`,
+     which rewrites the `.bin`. Without that variable the same test fails
+     when the file is out of date. `splashasm` is not needed to build it.
 - Under KMS the GPU and the camera draw from the 64 MB CMA pool
   (`vc4-kms-v3d,cma-64`), not from `gpu_mem`. Page cache borrows idle CMA
   until the camera needs it.

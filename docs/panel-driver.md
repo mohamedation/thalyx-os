@@ -103,14 +103,18 @@ path without changes.
 
 ### Boot
 
+Before the kernel, the firmware draws the same mark, without the bar (`thalyx-splash.bin`;
+docs/image-build.md, Kernel and boot, which also says where to change the logo for both layers:
+`assets/icons/thalyx-components.svg` and the `.bin` that `crates/thalyx/src/boot/firmware.rs`
+writes). The panel keeps it until the splash's first send.
+
 `thalyx boot` runs as `fb_load.service`, through thalyx's drop-in. It shows the mark with a moving
 bar until setup or the shell takes the panel.
 
 - It finds the panel's fbdev and DRM nodes through sysfs, with inotify on `/dev`. udev's
   names for them (`/dev/fb_lcd`) come seconds later on a busy boot.
 - It writes the first frame into fbdev, then opens and closes the DRM node once. The close makes
-  the kernel restore fbdev's mode, which turns the pipe on, so the first send is the splash. No
-  other logo shows.
+  the kernel restore fbdev's mode, which turns the pipe on, so the first send is the splash.
 - systemd hears ready once that frame is on the glass, or at 20 s with no panel. Setup and the
   shell's session (`user@1000.service`) start after it.
 - After that it redraws only the bar, 25 frames a second. Each frame waits for the present ioctl

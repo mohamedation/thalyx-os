@@ -238,6 +238,9 @@ pub struct Camera {
     queued: bool,
     flash: bool,
     rec: Option<Rec>,
+    /// The helper answered `norec`: this camera has one stream, so video is
+    /// off until the helper restarts.
+    no_rec: bool,
     /// Recording starts when this fires, after its sound.
     rec_wait: Option<Timer>,
     play: Option<Playback>,
@@ -294,6 +297,7 @@ impl Camera {
             queued: false,
             flash: false,
             rec: None,
+            no_rec: false,
             rec_wait: None,
             play: None,
             count: None,
@@ -310,6 +314,14 @@ impl Camera {
         } else {
             Mode::Photo
         }
+    }
+
+    /// Switches between photo and video, and restarts the stream for it.
+    fn set_video(&mut self, video: bool) {
+        self.video = video && !self.no_rec;
+        self.frame = Picture::default();
+        self.send(Cmd::Stop);
+        self.restart();
     }
 
     fn send(&self, cmd: Cmd) {
@@ -350,6 +362,7 @@ impl Camera {
             cx.adopt(pid);
         }
         self.helper = Some(h);
+        self.no_rec = false;
         self.send(Cmd::Hello);
         self.send(Cmd::Set(
             "quality".into(),
@@ -665,6 +678,16 @@ impl Camera {
                     Fault::NoCamera => "No camera on this device",
                     Fault::NoMemory => "Not enough memory for the camera",
                     Fault::Busy => "Another app is using the camera",
+                    Fault::NoRecord => {
+                        self.rec = None;
+                        self.no_rec = true;
+                        // Leave video: a mode that can't shoot is a dead end.
+                        if self.video {
+                            self.set_video(false);
+                        }
+                        cx.toast_tone(Tone::Warning, "This camera can't record");
+                        return;
+                    }
                     Fault::Io(e) => {
                         eprintln!("thalyx-camera: {e}");
                         self.rec = None;
@@ -1376,7 +1399,12 @@ impl Page for Camera {
                     Bars::actions()
                         .over()
                         .chip(4, gallery)
-                        .chip(5, Chip::new(mode, "").runs(MODE).disabled(rec))
+                        .chip(
+                            5,
+                            Chip::new(mode, "")
+                                .runs(MODE)
+                                .disabled(rec || (self.no_rec && !self.video)),
+                        )
                         .chip(6, shutter)
                         .chip(7, Chip::new("sun", "").runs(LIGHT).on(self.ev != EV_ZERO))
                 }
@@ -1668,7 +1696,7 @@ impl Page for Camera {
         c.add(
             Command::choice(MODE, "Mode", mode)
                 .keys("Tab")
-                .enabled(!rec),
+                .enabled(!rec && !(self.no_rec && !self.video)),
         );
         c.add(Command::choice(ZOOM, "Zoom", ZOOMS[self.zoom].1).keys("z c"));
         c.add(Command::choice(EV, "Light", EVS[self.ev].1).keys("x f"));
@@ -1710,10 +1738,11 @@ impl Page for Camera {
             VideoSize::Sharp1080 => "1080p sharp",
             VideoSize::Wide720 => "720p wide",
         };
-        c.add(Command::choice(VIDEO, "Size", size).enabled(!rec));
-        c.add(Command::toggle(MIC, "Sound", self.mic).enabled(!rec));
+        let video_ok = !rec && !self.no_rec;
+        c.add(Command::choice(VIDEO, "Size", size).enabled(video_ok));
+        c.add(Command::toggle(MIC, "Sound", self.mic).enabled(video_ok));
         c.add(
-            Command::choice(MIC_SOURCE, "Microphone", self.mic_label()).enabled(self.mic && !rec),
+            Command::choice(MIC_SOURCE, "Microphone", self.mic_label()).enabled(self.mic && video_ok),
         );
         c.group("Camera");
         let hz = if self.flicker60 { "60 Hz" } else { "50 Hz" };
@@ -1735,10 +1764,7 @@ impl Page for Camera {
             MODE => {
                 self.cancel_count(cx);
                 self.cancel_wait(cx);
-                self.video = !self.video;
-                self.frame = Picture::default();
-                self.send(Cmd::Stop);
-                self.restart();
+                self.set_video(!self.video);
             }
             ZOOM => {
                 self.zoom = stepped(self.zoom, ZOOMS.len());

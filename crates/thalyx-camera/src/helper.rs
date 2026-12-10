@@ -34,6 +34,9 @@ pub enum Source {
     /// The fake helper on a thread, for tests and mockups that have no
     /// binary to run. Without a camera it answers as a Lite does.
     Fake { camera: bool },
+    /// The fake helper as a USB webcam has it: one stream, so it can't
+    /// record.
+    FakeWebcam,
 }
 
 impl Source {
@@ -65,7 +68,10 @@ impl Helper {
         let side = match source {
             Source::Exec(argv) => Sidecar::spawn(argv, ENV, ring)?,
             &Source::Fake { camera } => Sidecar::thread(ring, move |link, ring| {
-                crate::fake::serve(link, ring, camera)
+                crate::fake::serve(link, ring, camera, false)
+            })?,
+            Source::FakeWebcam => Sidecar::thread(ring, move |link, ring| {
+                crate::fake::serve(link, ring, true, true)
             })?,
         };
         Ok(Helper { side })

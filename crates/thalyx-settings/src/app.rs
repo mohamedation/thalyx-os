@@ -419,6 +419,7 @@ impl Settings {
         };
         s.animations = config.animations();
         s.clipboard_keep = config.get_bool(key::CLIPBOARD_KEEP).unwrap_or(false);
+        s.lock_media = config.lock_media();
         s.recent_remember = config.get_bool(key::RECENT_REMEMBER).unwrap_or(true);
         s.drive_automount = config.drive_automount();
         s.recent_count = std::env::var_os("HOME")
@@ -686,6 +687,10 @@ impl Settings {
             Setting::ClipboardKeep => {
                 cx.settings()
                     .set_bool(key::CLIPBOARD_KEEP, !self.state.clipboard_keep);
+            }
+            Setting::LockMedia => {
+                cx.settings()
+                    .set_bool(key::LOCK_MEDIA, !self.state.lock_media);
             }
             Setting::DriveAutomount => {
                 cx.settings()
@@ -1988,6 +1993,7 @@ impl Settings {
                 path: d.path.clone(),
                 mac: d.address.clone(),
                 name: d.name.clone(),
+                icon: d.icon.clone(),
                 paired: d.paired,
                 connected: d.connected,
             })

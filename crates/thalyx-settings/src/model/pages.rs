@@ -109,19 +109,40 @@ pub struct Device {
     pub path: String,
     pub mac: String,
     pub name: String,
+    /// BlueZ's kind: `input-gaming`, `audio-card`...
+    pub icon: String,
     pub paired: bool,
     pub connected: bool,
 }
 
 impl Device {
-    /// Its name, or its MAC when it has none.
-    pub fn label(&self) -> &str {
-        if self.name.is_empty() {
-            &self.mac
+    /// Its name, or what kind of device it is and the end of its address.
+    /// A gamepad often has no name until it is connected.
+    pub fn label(&self) -> String {
+        let name = self.name.trim();
+        if !name.is_empty() && !self.nameless() {
+            return name.to_string();
+        }
+        let kind = super::bt::kind(&self.icon);
+        if self.mac.is_empty() {
+            kind.to_string()
         } else {
-            &self.name
+            format!("{kind} {}", short_mac(&self.mac))
         }
     }
+
+    /// The name is empty, or BlueZ only had the address.
+    fn nameless(&self) -> bool {
+        let name = self.name.trim();
+        name.is_empty()
+            || (!self.mac.is_empty() && name.replace('-', ":").eq_ignore_ascii_case(&self.mac))
+    }
+}
+
+/// The last two octets, enough to tell two pads apart on a small row.
+fn short_mac(mac: &str) -> &str {
+    let n = mac.len();
+    if n > 5 { &mac[n - 5..] } else { mac }
 }
 
 /// One kind of file on the Default apps page.
@@ -316,6 +337,7 @@ pub struct State {
     pub clock_24h: bool,
     /// The clipboard stays through the lock.
     pub clipboard_keep: bool,
+    pub lock_media: bool,
     /// Apps add what they open to the recent list.
     pub recent_remember: bool,
     /// Files in the recent list now.
@@ -1329,8 +1351,8 @@ fn bluetooth(s: &State) -> Vec<Item> {
             ""
         };
         out.push(Item {
-            icon: Some(if d.connected { "check" } else { "" }),
-            label: d.label().to_string(),
+            icon: Some(super::bt::icon(&d.icon, d.connected)),
+            label: d.label(),
             value: Value::Text(state.into()),
             act: Act::Run(Command::Device(d.path.clone())),
             danger: false,
@@ -1377,6 +1399,12 @@ pub fn privacy(s: &State) -> Vec<Item> {
             Setting::ClipboardKeep,
         ),
         set(
+            "music",
+            "Music on lock screen",
+            s.lock_media,
+            Setting::LockMedia,
+        ),
+        set(
             "clock",
             "Remember recent files",
             s.recent_remember,
@@ -1401,7 +1429,7 @@ pub fn privacy(s: &State) -> Vec<Item> {
                 Act::Run(Command::ClearRecent),
             )
         };
-        v.insert(4, clear);
+        v.insert(5, clear);
     }
     v
 }
@@ -2445,6 +2473,7 @@ mod tests {
                 "Send device name",
                 "IPv6 privacy address",
                 "Keep copied text on lock",
+                "Music on lock screen",
                 "Remember recent files",
                 "Keep logs"
             ]

@@ -193,6 +193,21 @@ fn recording_starts_after_its_sound_and_ends_with_one() {
 }
 
 #[test]
+fn a_webcam_that_cant_record_goes_back_to_photo_and_keeps_video_off() {
+    let _one = serial();
+    let (mut drv, d) = start(Source::FakeWebcam, "webcam");
+    drv.keys("tab\nenter").wait(600).pump(150);
+    assert_eq!(drv.toast(), Some("This camera can't record"));
+    assert_eq!(drv.status(), None);
+    assert_eq!(count(&d, Kind::Video), 0);
+    // Tab no longer enters video, so Enter takes a photo.
+    drv.keys("tab").pump(150).keys("enter").pump(150);
+    assert_eq!(count(&d, Kind::Photo), 1);
+    assert_eq!(count(&d, Kind::Video), 0);
+    assert!(drv.lint().is_empty());
+}
+
+#[test]
 fn a_second_press_before_the_film_starts_calls_it_off() {
     let _one = serial();
     let (mut drv, d) = start(Source::Fake { camera: true }, "recoff");
