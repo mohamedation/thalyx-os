@@ -116,6 +116,7 @@ scp -q "$root/packaging/polkit/50-thalyx.rules" "$root/packaging/polkit/org.thal
 scp -q -r "$root/packaging/systemd/update" "$host:/tmp/thalyx-update-units"
 scp -q -r "$root/packaging/systemd/store" "$host:/tmp/thalyx-store-units"
 scp -q "$root/packaging/systemd/keyring/thalyx-keyring.tmpfiles" "$host:/tmp/"
+scp -q "$root/packaging/systemd/nettools/thalyx-nettools.tmpfiles" "$host:/tmp/"
 scp -q -r "$root/packaging/palettes" "$host:/tmp/thalyx-palettes"
 # A paused app's null sink must never take a new stream (thalyx audio).
 scp -q "$root/os/packages/thalyx-base/root/usr/share/wireplumber/wireplumber.conf.d/50-thalyx-streams.conf" \
@@ -147,6 +148,9 @@ remote 'set -e
     # The keyring vault folder, outside the home folder.
     sudo install -m 644 /tmp/thalyx-keyring.tmpfiles /usr/lib/tmpfiles.d/thalyx-keyring.conf
     sudo systemd-tmpfiles --create /usr/lib/tmpfiles.d/thalyx-keyring.conf
+    # Running Network tools, for the top bar: there before the shell starts.
+    sudo install -m 644 /tmp/thalyx-nettools.tmpfiles /usr/lib/tmpfiles.d/thalyx-nettools.conf
+    sudo systemd-tmpfiles --create /usr/lib/tmpfiles.d/thalyx-nettools.conf
     # pkexec runs the helper by this path; a hard link, so it is the same
     # root-owned binary and not a symlink pkexec would refuse.
     sudo install -d /usr/libexec

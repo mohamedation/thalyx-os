@@ -2,10 +2,14 @@
 
 ## Unreleased
 
-From Gh0st v0.7, under Thalyx names (waves 1 to 3):
+From Gh0st v0.7, under Thalyx names (waves 1 to 4):
 
 - ⚠️ **Fn+Tab switches apps now.** Fn+K is Home, as its keycap says, in
   every app. On the TV, Desktop's keys toggle on Fn+Enter.
+- 🐉 **Kali Linux beside Thalyx.** In the Terminal, `thalyx kali install`
+  fetches it, and its tile opens a root shell. It costs disk only. An app
+  can ask for Network tools such as nmap and tcpdump; you allow it in
+  Settings > Apps, with your password.
 - 🎵 **Media keys.** A headset's buttons and Fn+Q, W and E play, pause and
   skip, with the screen dark too. The lock screen shows what plays;
   Settings > Privacy hides it.
@@ -27,7 +31,8 @@ From Gh0st v0.7, under Thalyx names (waves 1 to 3):
   of every folder.
 - 🧑‍💻 For developers: Fn+Tab is the OS's, and Home reaches your app.
   Caret keys return `Edit::Moved` (`THALYX_EDIT_OTHER` in C, C++ and
-  Python). The [SDK changelog](crates/thalyx-app/CHANGELOG.md) has it all.
+  Python). Apps can run Kali's network tools (`Cx::net_tool`). The
+  [SDK changelog](crates/thalyx-app/CHANGELOG.md) has it all.
 - 🐛 Fixes: a quick tap of Fn or Shift is no longer lost while another
   key repeats. Fn alone wakes a dark screen. Bluetooth stays off after a
   power off. Updates no longer swap a Store app, such as 2048, for a

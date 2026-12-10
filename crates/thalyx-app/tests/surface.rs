@@ -149,6 +149,24 @@ fn signatures(cx: &mut thalyx_app::Cx, ui: &mut thalyx_app::Ui, k: &thalyx_app::
     let _: u32 = thalyx_app::SDK;
 }
 
+fn net_tools(cx: &mut thalyx_app::Cx, d: &mut thalyx_app::testing::Driver) {
+    let _: thalyx_app::Job = cx.net_tool(&["nmap"]);
+    let _: thalyx_app::Job = cx.net_tool_on("wlan1", true, &["airodump-ng"]);
+    let _: std::path::PathBuf = cx.net_tool_folder();
+    let f: std::io::Result<thalyx_app::testing::FakeNetTools> =
+        thalyx_app::testing::FakeNetTools::new("pw")
+            .tool("nmap", "", 0)
+            .without_grant()
+            .grace()
+            .start();
+    if let Ok(f) = f {
+        d.net_tools(&f);
+        let _: &std::path::Path = f.path();
+        let c: Vec<thalyx_app::testing::NetToolCall> = f.calls();
+        let _ = (&c[0].argv, &c[0].iface, c[0].monitor, c[0].password);
+    }
+}
+
 struct Blank;
 
 impl thalyx_app::Page for Blank {

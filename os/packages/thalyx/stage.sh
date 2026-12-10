@@ -49,6 +49,9 @@ install -D -m 644 "$pk/systemd/fb_load.service.d/thalyx.conf" \
     "$dest/usr/lib/systemd/system/fb_load.service.d/thalyx.conf"
 install -D -m 644 "$pk/systemd/user@1000.service.d/thalyx.conf" \
     "$dest/usr/lib/systemd/system/user@1000.service.d/thalyx.conf"
+# Running Network tools, for the top bar's mark (docs/kali.md).
+install -D -m 644 "$pk/systemd/nettools/thalyx-nettools.tmpfiles" \
+    "$dest/usr/lib/tmpfiles.d/thalyx-nettools.conf"
 # The keyring's vault folder (docs/keyring.md).
 install -D -m 644 "$pk/systemd/keyring/thalyx-keyring.tmpfiles" \
     "$dest/usr/lib/tmpfiles.d/thalyx-keyring.conf"

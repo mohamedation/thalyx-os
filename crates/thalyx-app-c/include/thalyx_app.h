@@ -549,6 +549,19 @@ uint64_t thalyx_cx_spawn(thalyx_cx *cx, const thalyx_str *argv, size_t argc);
 uint64_t thalyx_cx_spawn_with_input(thalyx_cx *cx, const thalyx_str *argv, size_t argc,
                                    const uint8_t *input, size_t len);
 
+/* Runs a Network tool (docs/kali.md) in Kali with CAP_NET_RAW and
+ * CAP_NET_ADMIN only, for an app with X-Thalyx-Permissions=nettools that
+ * the user granted it. Its lines and end come to `job`; the SDK asks for
+ * the password. A refusal is a line, then exit 210 (password), 211 (no
+ * grant), 212 (not listed), 213 (no Kali), 214 (interface in use) or 215.
+ * `_on` readies Wi-Fi interface `iface` first, in monitor mode if asked.
+ * Returns 0 for an empty argv. */
+uint64_t thalyx_cx_net_tool(thalyx_cx *cx, const thalyx_str *argv, size_t argc);
+uint64_t thalyx_cx_net_tool_on(thalyx_cx *cx, thalyx_str iface, bool monitor,
+                              const thalyx_str *argv, size_t argc);
+/* ~/.local/share/net-tools/<app>: where a Network tool runs and writes. */
+thalyx_str thalyx_cx_net_tool_folder(thalyx_cx *cx);
+
 /* An fd of the app's own in the loop: `ready` when it is readable. */
 uint64_t thalyx_cx_watch(thalyx_cx *cx, int fd);
 void thalyx_cx_unwatch(thalyx_cx *cx, uint64_t watch);

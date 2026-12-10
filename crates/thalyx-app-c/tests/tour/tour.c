@@ -1,4 +1,4 @@
-/* The tour: a list, chips, commands, a dialog, a job and a timer. The
+/* The tour: a list, chips, commands, a dialog, jobs and a timer. The
  * same page in Rust (../languages.rs), C++ and Python; the test runs each
  * with one script and wants the same last frame from all four. */
 #include "thalyx_app.h"
@@ -15,6 +15,8 @@ typedef struct {
     int count;
     char name[256];
     char line[256];
+    char tool[256];
+    uint64_t tool_job;
 } tour;
 
 static thalyx_str s(const char *z) { return (thalyx_str){z, strlen(z)}; }
@@ -50,9 +52,11 @@ static void commands(void *u, thalyx_commands *c) {
 }
 
 static void start(void *u, thalyx_cx *cx) {
-    (void)u;
+    tour *t = u;
     thalyx_str argv[] = {THALYX_LIT("echo"), THALYX_LIT("from a job")};
     thalyx_cx_spawn(cx, argv, 2);
+    thalyx_str scan[] = {THALYX_LIT("nmap"), THALYX_LIT("-sn"), THALYX_LIT("10.0.0.0/24")};
+    t->tool_job = thalyx_cx_net_tool(cx, scan, 3);
     thalyx_cx_after(cx, 100);
 }
 
@@ -101,8 +105,7 @@ static void timer(void *u, thalyx_cx *cx, uint64_t id) {
 static void job(void *u, thalyx_cx *cx, uint64_t id, const thalyx_job_event *e) {
     tour *t = u;
     (void)cx;
-    (void)id;
-    if (e->kind == THALYX_JOB_LINE) copy(t->line, e->line);
+    if (e->kind == THALYX_JOB_LINE) copy(id == t->tool_job ? t->tool : t->line, e->line);
 }
 
 static thalyx_row row(uint32_t kind, const char *label) {
@@ -122,7 +125,8 @@ static void draw(void *u, thalyx_ui *ui) {
     rows[1].value = s(t->name);
     rows[2] = row(THALYX_ROW_INFO, "Count");
     rows[2].value = s(count);
-    rows[3] = row(THALYX_ROW_TEXT, t->line);
+    rows[3] = row(THALYX_ROW_INFO, t->line);
+    rows[3].value = s(t->tool);
     rows[4] = row(THALYX_ROW_TEXT, t->ticked ? "Ticked" : "Waiting");
     thalyx_ui_list(ui, t->list, rows, 5);
 }

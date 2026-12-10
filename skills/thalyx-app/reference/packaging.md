@@ -256,7 +256,8 @@ Two lists, read by different programs:
 - **M5's seven words** (`store.permissions`) are the listing's. Thalyx's
   Store shows them on the app's page, and acts on none of them.
 - **`X-Thalyx-Permissions`** in the `.desktop` file is what Thalyx's sandbox
-  acts on: `network`, `camera`, `mic`, `keyboard`, `;` between them.
+  acts on: `network`, `camera`, `mic`, `keyboard`, `nettools`, `;`
+  between them.
 
 | M5's word | On Thalyx OS |
 |---|---|
@@ -267,6 +268,7 @@ Two lists, read by different programs:
 | `background_service` | A system service runs outside the sandbox (above, A service that runs all the time). For the app itself to run behind others: `X-Thalyx-Background=true` |
 | `external_display` | `X-Thalyx-Screen=any` lays the app out on a TV's window |
 | (none) | `keyboard`: every input device, mice and gamepads too. Thalyx asks the user first |
+| (none) | `nettools`: Kali's network tools with the two network caps, through the SDK's `net_tool`. Off until the user grants it, with the password |
 
 Say the same thing in both: tick `network` for M5 and write `network` for
 Thalyx.

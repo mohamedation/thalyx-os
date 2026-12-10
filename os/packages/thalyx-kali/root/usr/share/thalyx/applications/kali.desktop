@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kali
+Comment=Kali Linux, as root, in the Terminal
+Exec=/usr/bin/thalyx kali
+Icon=thalyx:skull
+Terminal=true
+X-Thalyx-Sandbox=false
+X-Thalyx-Screen=any

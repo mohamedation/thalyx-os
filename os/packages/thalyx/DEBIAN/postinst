@@ -7,7 +7,7 @@ set -e
 dpkg-maintscript-helper rm_conffile /etc/sudoers.d/thalyx-root-apps @THALYX_VERSION@ thalyx -- "$@"
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload || true
-    systemd-tmpfiles --create thalyx-update.conf thalyx-store.conf || true
+    systemd-tmpfiles --create thalyx-update.conf thalyx-store.conf thalyx-nettools.conf || true
 fi
 # Apps no longer get root (docs/isolation.md): older versions' grant list
 # goes. dpkg already took their PAM profile, sudoers file and sudo shim.

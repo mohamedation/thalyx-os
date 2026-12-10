@@ -85,6 +85,7 @@ os/image/variants/     release: extra roots, deny list, the lock,
 os/image/hooks/        the mmdebstrap customize hook
 os/image/checks/       tier 1 checks
 os/packages/           our packages, built by build-deb.sh
+os/kali/               the Kali rootfs build and its manifest (docs/kali.md)
 ```
 
 `packaging/` stays where it is: `scripts/deploy.sh` and the `thalyx` package
@@ -193,6 +194,7 @@ installed.
 | `thalyx`, `thalyx-term` | Our binaries, `.desktop` files, polkit files, the `thalyx.service` user unit, `thalyx-setup.service`, the boot splash's drop-in for `fb_load.service` |
 | `thalyx-camera` | Camera and its libcamera helper, `thalyx-camd`, built against the pinned libcamera |
 | `thalyx-media` | Media and its decoding helper, `thalyx-mediad` |
+| `thalyx-kali` | Not in the image. The manifest of the Kali rootfs `thalyx kali install` downloads, and Kali's tile (`docs/kali.md`) |
 | `thalyx-wifi` | The built-in Wi-Fi chip's boot retry (a udev rule binds it again when its firmware load fails), and firmware for USB adapters with monitor mode, from Raspberry Pi's `firmware-atheros`, `firmware-mediatek` and `firmware-realtek` |
 
 **Services.** System: NetworkManager and its on-demand dispatcher,

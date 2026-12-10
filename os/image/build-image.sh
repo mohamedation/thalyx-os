@@ -9,6 +9,7 @@
 #   build-image.sh check VARIANT  tier 1 checks on the last image
 #   build-image.sh smoke          first boot of the release image in QEMU
 #   build-image.sh relock VARIANT write the last build's lock and units to /out
+#   build-image.sh kali           the Kali rootfs and its manifest into /out/kali
 #   build-image.sh store          the Store's catalog into /out/pages/store
 set -euo pipefail
 
@@ -35,11 +36,12 @@ THALYX_STAMP=${THALYX_STAMP:-$SOURCE_DATE_EPOCH.$THALYX_GIT_REV}
 THALYX_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$SRC/Cargo.toml" | head -1)+$(stamp_time "${THALYX_STAMP%%.*}").${THALYX_STAMP#*.}"
 BASE_VERSION="0.1+$(stamp_time "${THALYX_BASE_STAMP:-$SOURCE_DATE_EPOCH}")"
 WIFI_VERSION="1+$(stamp_time "${THALYX_WIFI_STAMP:-$SOURCE_DATE_EPOCH}")"
+KALI_VERSION="1+$(stamp_time "${THALYX_KALI_STAMP:-$SOURCE_DATE_EPOCH}")"
 # Our driver package moves with the kernel, the M5 commit it was built from,
 # and our own driver's last change. The stamp comes before the M5 hash: a
 # new M5 pin then sorts by when it was pinned, not by its hash.
 PANEL_VERSION="${KVERSION#*:}+thalyx$(stamp_time "${THALYX_PANEL_STAMP:-$SOURCE_DATE_EPOCH}").m5.${M5COMMIT:0:7}"
-export KVER KVERSION M5COMMIT PANEL_VERSION THALYX_VERSION BASE_VERSION WIFI_VERSION SOURCE_DATE_EPOCH SRC OS WORK CACHE LOCK
+export KVER KVERSION M5COMMIT PANEL_VERSION THALYX_VERSION BASE_VERSION WIFI_VERSION KALI_VERSION SOURCE_DATE_EPOCH SRC OS WORK CACHE LOCK
 
 log() { printf '\033[1m== %s\033[0m\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -173,6 +175,8 @@ step_debs() {
     mkdir -p "$WORK/repo-ours"
     for p in "$OS"/packages/*/; do
         [ -d "$p/DEBIAN" ] || continue
+        # No rootfs is published until os/kali/rootfs is committed.
+        [ "$(basename "$p")" != thalyx-kali ] || [ -f "$OS/kali/rootfs" ] || continue
         "$OS/packages/build-deb.sh" "$p" "$WORK/repo-ours"
     done
     index_repo "$WORK/repo-ours" thalyx
@@ -322,6 +326,8 @@ case ${1:-} in
             python3 "$OS/store/mirror.py" /out/pages/store \
             --keyring "${STORE_KEYRING:-$OS/repo/thalyx-archive-keyring.pgp}" \
             ${STORE_ONLY:+--only "$STORE_ONLY"} ;;
+    # The rootfs `thalyx kali install` unpacks (docs/kali.md).
+    kali) "$OS/kali/build-rootfs.sh" /out/kali ;;
     shell) exec bash ;;
-    *) die "usage: build-image.sh fetch|debs|camd|mediad|modules|image VARIANT|check VARIANT|smoke|relock VARIANT|publish SUITE|resign|store|shell" ;;
+    *) die "usage: build-image.sh fetch|debs|camd|mediad|modules|image VARIANT|check VARIANT|smoke|relock VARIANT|publish SUITE|resign|store|kali|shell" ;;
 esac

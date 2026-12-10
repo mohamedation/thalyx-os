@@ -12,6 +12,7 @@
 #   os/build.sh publish edge      add the built debs to the apt site in os/out/pages/apt
 #   os/build.sh resign            sign the apt site again, nothing added
 #   os/build.sh store             the Store's catalog from M5's registry
+#   os/build.sh kali              the Kali rootfs for thalyx kali, into os/out/kali
 #   os/build.sh shell             a shell in the container
 # Work happens on the Docker volume thalyx-work, never on the bind-mounted
 # repo: macOS filesystems lose ownership and sparseness.
@@ -117,10 +118,14 @@ wifi=$(changed '%ct' os/packages/thalyx-wifi)
 wifi_fw=$(git -C "$root" log -1 --format=%ct \
     -G'firmware-(atheros|mediatek|realtek)' -- os/lock.json)
 THALYX_WIFI_STAMP=$(max "$wifi" "$wifi_fw")
-export SOURCE_DATE_EPOCH THALYX_GIT_REV THALYX_STAMP THALYX_BASE_STAMP THALYX_PANEL_STAMP THALYX_WIFI_STAMP
+# thalyx-kali: its files and the rootfs manifest it carries.
+THALYX_KALI_STAMP=$(changed '%ct' os/packages/thalyx-kali os/kali/rootfs)
+export SOURCE_DATE_EPOCH THALYX_GIT_REV THALYX_STAMP THALYX_BASE_STAMP THALYX_PANEL_STAMP THALYX_WIFI_STAMP \
+    THALYX_KALI_STAMP
 
 envs=
 for v in SOURCE_DATE_EPOCH THALYX_GIT_REV THALYX_STAMP THALYX_BASE_STAMP THALYX_PANEL_STAMP THALYX_WIFI_STAMP \
+    THALYX_KALI_STAMP \
     THALYX_LOG TRACE REPO_PREV REPO_KEY REPO_KEEP REPO_DAYS REPO_MAX_MB \
     STORE_PREV STORE_KEYRING STORE_ONLY SMOKE_CARD SMOKE_SECS; do
     envs="$envs -e $v"

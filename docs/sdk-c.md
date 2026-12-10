@@ -304,6 +304,22 @@ The library reaps every child. Start programs with `spawn`, never
 `fork` and `waitpid`. Start no threads: the loop sleeps until a key, a
 job, a timer or a watched fd (`thalyx_cx_watch`).
 
+### Network tools
+
+An app with `X-Thalyx-Permissions=nettools`, once the user grants it,
+runs Kali's network tools as jobs with the two network caps
+(`sdk.md`, Network tools). `thalyx_cx_net_tool(cx, argv, argc)` runs one;
+`thalyx_cx_net_tool_on(cx, iface, monitor, argv, argc)` readies a Wi-Fi
+interface first. The library asks for the password. A refusal is a
+line, then exit 210 to 215. `thalyx_cx_net_tool_folder` is where the tool
+writes. In C++:
+
+```cpp
+cx.net_tool({"nmap", "-sn", "192.168.1.0/24"}, [this](thalyx::Cx &, const thalyx::JobEvent &e) {
+    if (e.kind == thalyx::JobEvent::Line) last = std::string(e.line);
+});
+```
+
 ## Drawing your own
 
 `thalyx_ui_area` is the page's rect, `thalyx_ui_take` the next rows of the

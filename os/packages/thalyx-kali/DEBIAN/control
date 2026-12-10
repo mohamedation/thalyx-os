@@ -1,0 +1,15 @@
+Package: thalyx-kali
+Version: @KALI_VERSION@
+Architecture: all
+Maintainer: Thalyx OS <mohamedation@users.noreply.github.com>
+Section: admin
+Priority: optional
+Depends: thalyx, systemd
+Description: Kali Linux for Thalyx OS, installed on demand
+ Names the Kali root filesystem `thalyx kali install` downloads: its URL,
+ SHA-256 and sizes. apt checks this package against the Thalyx OS repo key,
+ so the hash it holds is the trust for the download. Also the home tile
+ that opens Kali in the Terminal, and the Network tools socket, through
+ which a granted app runs a listed tool with the network caps alone.
+ The rootfs itself lives in /var/lib/thalyx/kali and is never part of
+ this package (docs/kali.md).

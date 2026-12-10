@@ -31,6 +31,9 @@
 //!     thalyx-helper update-install                password
 //!     thalyx-helper update-autoremove             password
 //!     thalyx-helper isolation STEM on|off         password
+//!     thalyx-helper nettools STEM on|off          password
+//!     thalyx-helper net-tool                      a socket's, password in it
+//!     thalyx-helper net-tidy
 //!     thalyx-helper update-stop
 //!     thalyx-helper update-auto on|off            password
 //!     thalyx-helper update-channel stable|edge    password
@@ -78,17 +81,18 @@
 //! pkexec's.
 
 use crate::auth::{self, Auth};
-use thalyx_core::drives;
-use thalyx_core::hotspot::{self, Profile, Security};
-use thalyx_core::rfkill::{self, Radio};
-use thalyx_core::store::{self, Job, Mirror, Request};
-use thalyx_core::sysconf::{self, CpuMode};
-use thalyx_core::unsandboxed;
 use std::ffi::CString;
 use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, FileExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use thalyx_core::drives;
+use thalyx_core::hotspot::{self, Profile, Security};
+use thalyx_core::nettools;
+use thalyx_core::rfkill::{self, Radio};
+use thalyx_core::store::{self, Job, Mirror, Request};
+use thalyx_core::sysconf::{self, CpuMode};
+use thalyx_core::unsandboxed;
 
 /// Sorts after stock's `persist.conf`, so its Storage= wins.
 const LOGGING_CONF: &str = "/etc/systemd/journald.conf.d/zz-thalyx-logging.conf";
@@ -177,6 +181,13 @@ pub enum Verb {
     StoreUpgrade(Mirror),
     /// An app in its sandbox (on), or taken out of it.
     Isolation(String, bool),
+    /// An app granted Network tools (docs/kali.md), or not.
+    NetTools(String, bool),
+    /// One Network tool, for the app on the socket on stdin. Its password
+    /// comes in its request, so it is checked there, not here.
+    NetTool,
+    /// Undoes the radio steps of Network tools whose helper died.
+    NetTidy,
     /// USB drives (`drive.rs`): a part by kernel name, a disk, or none.
     DriveMount(String),
     DriveEject(String),
@@ -208,6 +219,7 @@ impl Verb {
             | Verb::UpdateInstall
             | Verb::UpdateAutoremove
             | Verb::Isolation(..)
+            | Verb::NetTools(..)
             // They set the key that reaches the device's SSH.
             | Verb::HotspotName(_)
             | Verb::HotspotPassword
@@ -239,6 +251,10 @@ impl Verb {
             | Verb::DriveMount(_)
             | Verb::DriveEject(_)
             | Verb::DriveTidy
+            // Gated in its own request (`kali::tool`).
+            | Verb::NetTool
+            // Puts back only what a dead helper changed.
+            | Verb::NetTidy
             | Verb::Power(_)
             | Verb::UserCreate(_)
             | Verb::SetupFinish
@@ -253,6 +269,24 @@ impl Verb {
     pub fn setup_only(&self) -> bool {
         matches!(self, Verb::UserCreate(_) | Verb::SetupFinish)
     }
+}
+
+/// Adds (`on`) or drops `stem` in root's list of apps granted Network
+/// tools.
+pub(crate) fn set_nettools(path: &Path, stem: &str, on: bool) -> Result<(), String> {
+    let dir = path.parent().ok_or("no folder")?;
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o755)
+        .create(dir)
+        .map_err(|e| format!("{}: {e}", dir.display()))?;
+    let mut list = unsandboxed::load(path);
+    list.retain(|s| s != stem);
+    if on {
+        list.push(stem.to_string());
+    }
+    thalyx_core::config::write_atomic(path, nettools::granted_text(&list).as_bytes())
+        .map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// Adds (`out`) or drops `stem` in root's list at `path` of apps out of
@@ -324,6 +358,9 @@ pub fn parse(args: &[String]) -> Option<Verb> {
         ["update-install"] => Verb::UpdateInstall,
         ["update-autoremove"] => Verb::UpdateAutoremove,
         ["isolation", s, o] if unsandboxed::is_stem(s) => Verb::Isolation(s.to_string(), on(o)?),
+        ["nettools", s, o] if unsandboxed::is_stem(s) => Verb::NetTools(s.to_string(), on(o)?),
+        ["net-tool"] => Verb::NetTool,
+        ["net-tidy"] => Verb::NetTidy,
         ["update-stop"] => Verb::UpdateStop,
         ["update-auto", s] => Verb::UpdateAuto(on(s)?),
         ["update-channel", "stable"] => Verb::UpdateChannel(false),
@@ -1259,6 +1296,12 @@ fn act(v: Verb) -> Result<(), String> {
             "thalyx-update-install.service",
         ]),
         Verb::Isolation(stem, on) => set_unsandboxed(Path::new(unsandboxed::LIST), &stem, !on),
+        Verb::NetTools(stem, on) => set_nettools(Path::new(nettools::GRANTED), &stem, on),
+        Verb::NetTool => Ok(()),
+        Verb::NetTidy => {
+            crate::kali::tool::tidy();
+            Ok(())
+        }
         Verb::UpdateAutoremove => run(&[
             "systemctl",
             "start",
@@ -1395,7 +1438,7 @@ pub fn main(args: &[String]) -> i32 {
              dhcp-hostname on|off | \
              ip6-privacy on|off | dns auto|SERVERS | rfkill bluetooth|wlan on|off | usb-power on|off | usb-hid hold | app-keyboard | bt-classic on|off | \
              wifi-powersave on|off | hotspot on|off | hotspot name NAME | hotspot password | \
-             hotspot security wpa3|mixed | power off|reboot | update-check | update-install | update-autoremove | isolation STEM on|off | \
+             hotspot security wpa3|mixed | power off|reboot | update-check | update-install | update-autoremove | isolation STEM on|off | nettools STEM on|off | net-tool | net-tidy | \
              update-stop | update-auto on|off | update-channel stable|edge | apt-clean | \
              store-refresh | store-install [--mirror auto|github|china] PKG... | \
              store-remove PKG | store-upgrade [--mirror auto|github|china] | \
@@ -1409,6 +1452,7 @@ pub fn main(args: &[String]) -> i32 {
         Verb::DriveMount(n) => return crate::drive::mount(n),
         Verb::DriveEject(n) => return crate::drive::eject(n),
         Verb::DriveTidy => return crate::drive::tidy(),
+        Verb::NetTool => return crate::kali::tool::serve(),
         _ => {}
     }
     if v.setup_only() && !in_setup() {
@@ -1459,6 +1503,39 @@ mod tests {
 
     fn args(s: &str) -> Vec<String> {
         s.split_whitespace().map(String::from).collect()
+    }
+
+    #[test]
+    fn network_tools_grant_takes_the_password() {
+        assert_eq!(
+            parse(&args("nettools scanner on")),
+            Some(Verb::NetTools("scanner".into(), true))
+        );
+        assert!(Verb::NetTools("scanner".into(), false).gated());
+        assert_eq!(parse(&args("nettools ../x on")), None);
+        assert_eq!(parse(&args("nettools scanner yes")), None);
+        // The tool's own request carries its password.
+        assert_eq!(parse(&args("net-tool")), Some(Verb::NetTool));
+        assert!(!Verb::NetTool.gated());
+        assert_eq!(parse(&args("net-tool nmap")), None);
+        assert!(!Verb::NetTidy.gated());
+    }
+
+    #[test]
+    fn network_tools_list_adds_and_drops() {
+        let d = std::env::temp_dir().join(format!("thalyx-nettools-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let list = d.join("thalyx/nettools");
+        // Off root the list never counts (it must be root's), so each
+        // write starts from empty.
+        set_nettools(&list, "scanner", true).unwrap();
+        let text = std::fs::read_to_string(&list).unwrap();
+        assert!(text.starts_with('#'));
+        assert_eq!(unsandboxed::parse(&text), ["scanner"]);
+        set_nettools(&list, "scanner", false).unwrap();
+        let text = std::fs::read_to_string(&list).unwrap();
+        assert!(unsandboxed::parse(&text).is_empty());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

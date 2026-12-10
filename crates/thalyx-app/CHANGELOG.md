@@ -46,6 +46,12 @@ The first versioned SDK. What lands on `sdk-v1` only adds to it.
   free for an app's own commands. Fn+K is Home, and reaches pages as
   `Key::Other(codes::HOME)`. On Home a field moves its caret to the start
   and a list goes to its first row.
+- 2026-12-10: Network tools (`docs/kali.md`). `Cx::net_tool` and
+  `Cx::net_tool_on` run a listed Kali tool as a job, with `CAP_NET_RAW`
+  and `CAP_NET_ADMIN` only. The SDK asks for the password.
+  `Cx::net_tool_folder` is where the tool writes. An app asks with
+  `X-Thalyx-Permissions=nettools`. `testing::FakeNetTools` stands in for
+  the helper in tests.
 
 Other languages, through `libthalyx_app` (`crates/thalyx-app-c`):
 
@@ -58,6 +64,10 @@ Other languages, through `libthalyx_app` (`crates/thalyx-app-c`):
 - 2026-12-01: Python over it: the `thalyx_app` package, pure Python on
   ctypes (`docs/sdk-python.md`).
 - 2026-12-01: the SDK kit for arm64 glibc, `os/build.sh sdk`.
+- 2026-12-10: Network tools: `thalyx_cx_net_tool`, `thalyx_cx_net_tool_on`
+  and `thalyx_cx_net_tool_folder`; `net_tool`, `net_tool_on` and
+  `net_tool_folder` in C++; `Cx.net_tool` and `Cx.net_tool_folder` in
+  Python.
 
 What changed on the way to v1:
 

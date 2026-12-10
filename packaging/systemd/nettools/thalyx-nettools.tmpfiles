@@ -1,0 +1,4 @@
+# Running Network tools, one file each (docs/kali.md). The shell watches
+# the folder with inotify for the top bar's mark, so it must exist from
+# boot, before thalyx-kali is installed.
+d /run/thalyx-nettools 0755 root root -

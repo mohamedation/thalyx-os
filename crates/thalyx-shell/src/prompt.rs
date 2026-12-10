@@ -811,6 +811,7 @@ mod tests {
                 battery: None,
                 net: thalyx_ui::widgets::Net::Wifi(3),
                 bluetooth: false,
+                tools: false,
                 notices: 0,
             };
             let v = View {

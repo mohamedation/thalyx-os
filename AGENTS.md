@@ -32,7 +32,8 @@ are in `docs/hardware-facts.md`.
   the switcher, the dock and the mouse (`src/mouse.rs`). `examples/mockups.rs`
   renders its screens to PNG.
 - `crates/thalyx-core`: syscalls, event loop, input, config, apps, children,
-  and the sandbox each app runs in (`src/sandbox.rs`, `docs/isolation.md`).
+  the sandbox each app runs in (`src/sandbox.rs`, `docs/isolation.md`) and
+  the Network tools wire and paths (`src/nettools.rs`, `docs/kali.md`).
   `examples/sandboxed.rs` runs a command in an app's sandbox.
 - `crates/thalyx-dbus`: our D-Bus codec and connection. SASL EXTERNAL, the
   wire format with every spec limit checked, fd passing, one poll loop and
