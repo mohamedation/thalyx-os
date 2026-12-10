@@ -195,21 +195,23 @@ const fn face(
     }
 }
 
-/// Icon sizes in pixels, with the stroke width each one is drawn at. Lucide is
-/// drawn on a 24 grid with a 2 unit stroke; at 14 px that is a blurry 1.2 px.
-const ICON_SIZES: &[(u32, f32)] = &[(12, 1.2), (14, 1.2), (16, 1.2), (26, 2.0), (36, 2.6)];
+/// Icon sizes in pixels. Phosphor Fill masters are on a 256 grid; bake
+/// scales each SVG to these.
+const ICON_SIZES: &[u32] = &[12, 14, 16, 26, 36];
 
 /// The mark alone on the boot splash. Every other icon skips it.
 const SPLASH_ICON: &str = "thalyx-components";
-const SPLASH_SIZE: (u32, f32) = (60, 4.2);
+const SPLASH_SIZE: u32 = 60;
+
+/// Master SVG viewBox edge. Phosphor Fill and our custom icons use 256.
+const ICON_GRID: f32 = 256.0;
 
 /// Icons this size and under sit beside Terminus, so they are drawn near
-/// it: a thin stroke moved onto the pixel grid, then sharpened.
+/// it: ink moved onto the pixel grid, then sharpened.
 const PIXEL_ICON_MAX: u32 = 16;
 
 /// Coverage under this goes to nothing and over one minus it to full,
-/// then an S-curve: straight strokes keep a hard core, curves a thin
-/// fringe.
+/// then an S-curve: hard cores with a thin fringe on curves.
 const PIXEL_ICON_SHARPEN: f32 = 0.15;
 
 fn main() {
@@ -568,21 +570,15 @@ fn bake_icons(dir: &Path, out: &Path) {
     let mut arms = String::new();
     for name in &names {
         let svg = std::fs::read_to_string(dir.join(format!("{name}.svg"))).unwrap();
-        let splash = (name == SPLASH_ICON).then_some(&SPLASH_SIZE);
-        for &(size, stroke_px) in ICON_SIZES.iter().chain(splash) {
-            // Lucide's 24 grid halves cleanly to 12 but not to 14: there a
-            // stroke straddles two pixels. So 14 draws the 12 px icon with
-            // a pixel of room each side.
+        let splash = (name == SPLASH_ICON).then_some(SPLASH_SIZE);
+        for size in ICON_SIZES.iter().copied().chain(splash) {
+            // 256 halves cleanly to 12/16; 14 does not. Draw the 12 px icon
+            // with a pixel of room each side.
             let (s, inset) = if size == 14 {
-                (0.5, 1.0)
+                (12.0 / ICON_GRID, 1.0)
             } else {
-                (size as f32 / 24.0, 0.0)
+                (size as f32 / ICON_GRID, 0.0)
             };
-            let units = stroke_px / s;
-            let svg = svg.replace(
-                "stroke-width=\"2\"",
-                &format!("stroke-width=\"{units:.3}\""),
-            );
             let svg = svg.replace("currentColor", "#000");
             let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default())
                 .expect("valid svg");
@@ -602,7 +598,7 @@ fn bake_icons(dir: &Path, out: &Path) {
             };
             let alpha = if size <= PIXEL_ICON_MAX {
                 // The shift, of four half-pixel ones, that leaves the least
-                // grey: that is where the strokes land on whole pixels.
+                // grey: that is where the edges land on whole pixels.
                 let grey = |a: &[u8]| a.iter().filter(|&&v| v > 24 && v < 232).count();
                 let best = [(0.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.5, 0.5)]
                     .into_iter()

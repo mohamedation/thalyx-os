@@ -1,6 +1,6 @@
-//! Built-in symbols: Lucide outlines rasterized by `build.rs` into 8-bit alpha
-//! masks at five sizes, and the mark at a sixth. They take any colour at
-//! draw time.
+//! Built-in symbols: Phosphor Fill SVGs rasterized by `build.rs` into 8-bit
+//! alpha masks at five sizes, and the mark at a sixth. They take any colour
+//! at draw time.
 
 use crate::canvas::Canvas;
 use crate::color::Color;
@@ -15,8 +15,8 @@ pub enum IconSize {
     Small = 14,
     /// On a list-row badge.
     Bar = 16,
-    /// On a grid badge. Lucide fills more of its box than app PNGs do, so
-    /// this size makes a symbol read as large as their art.
+    /// On a grid badge. Fill icons read heavier than app PNGs, so this
+    /// size keeps a symbol as large as their art.
     Medium = 26,
     Large = 36,
     /// The mark alone, on the boot splash.
