@@ -1301,15 +1301,15 @@ fn close_all(t: &Theme) -> Canvas {
 }
 
 const TERM: [&str; 9] = [
-    "rezor@zero ~/code $ ls",
+    "mohamedation@zero ~/code $ ls",
     "assets  crates  docs  packaging  scripts",
-    "rezor@zero ~/code $ cargo build --release",
+    "mohamedation@zero ~/code $ cargo build --release",
     "   Compiling thalyx-ui v0.4.1",
     "   Compiling thalyx-app v0.4.1",
     "    Finished release in 41.2s",
-    "rezor@zero ~/code $ git status --short",
+    "mohamedation@zero ~/code $ git status --short",
     " M docs/design.md",
-    "rezor@zero ~/code $ ",
+    "mohamedation@zero ~/code $ ",
 ];
 
 fn terminal(t: &Theme, scroll: bool) -> Canvas {
@@ -1334,7 +1334,7 @@ fn terminal(t: &Theme, scroll: bool) -> Canvas {
         if scroll && i == 3 {
             c.fill(r, mix(t.c.bg, t.c.accent, 60));
         }
-        let col = if line.starts_with("rezor") {
+        let col = if line.starts_with("mohamedation") {
             t.c.accent
         } else {
             t.c.fg

@@ -849,12 +849,12 @@ fn n_toast(t: &Theme) -> Canvas {
     };
     widgets::status_bar(&mut c, t, &s);
     let lines = [
-        "rezor@zero ~/code $ cargo test",
+        "mohamedation@zero ~/code $ cargo test",
         "   Compiling thalyx-core v0.5.0",
         "    Finished test in 38.4s",
         "     Running unittests src/lib.rs",
         "test result: ok. 214 passed",
-        "rezor@zero ~/code $ ",
+        "mohamedation@zero ~/code $ ",
     ];
     for (i, line) in lines.iter().enumerate() {
         t.f.mono.draw(&mut c, 6, 32 + i as i32 * 14, line, t.c.fg);
