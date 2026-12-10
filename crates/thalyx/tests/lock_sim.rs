@@ -196,9 +196,9 @@ fn a_resume_waiting_for_a_key_does_not_pass_the_lock() {
         ),
     )
     .unwrap();
-    // Alpha up; Fn+K parks it and opens the switcher on it. Q held, Enter
+    // Alpha up; Fn+Tab parks it and opens the switcher on it. Q held, Enter
     // tapped, 6 locks, Z up. Then Tab and Enter unlock.
-    let keys = "wait 600\nenter\nwait 800\nhome\nwait 400\ndown q\nenter\nwait 100\n6\n\
+    let keys = "wait 600\nenter\nwait 800\nfn+tab\nwait 400\ndown q\nenter\nwait 100\n6\n\
                 wait 100\nup q\nwait 600\ntab\nenter\nwait 800\n";
     let mut child = Command::new(env!("CARGO_BIN_EXE_thalyx"))
         .args(["shell", "--sim"])
@@ -370,7 +370,7 @@ fn tab_with_another_key_over_an_app_never_locks() {
 /// never saw the release, and must not lock once home is back.
 #[test]
 fn a_tab_let_go_over_an_app_leaves_no_lock_behind() {
-    let keys = "wait 600\ndown tab\nenter\nwait 500\nup tab\nwait 3200\nhome\nwait 800\n";
+    let keys = "wait 600\ndown tab\nenter\nwait 500\nup tab\nwait 3200\nfn+tab\nwait 800\n";
     let shell = with_app("tab-stale", keys);
     assert!(shell.contains("paused Alpha"), "{shell}");
     assert!(!shell.contains("thalyx shell: locked"), "{shell}");

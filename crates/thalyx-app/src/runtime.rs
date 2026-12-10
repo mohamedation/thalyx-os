@@ -13,6 +13,7 @@ use thalyx_core::keys::code as keys_code;
 use thalyx_core::keys::{Keyboard, State};
 use thalyx_core::sound::Sound;
 use thalyx_core::{battery, child, job, rt, status};
+use thalyx_ui::marquee::Marquee;
 use thalyx_ui::theme::Tone;
 use thalyx_ui::widgets::{self, Battery, Hint, Look, Net, Status};
 use thalyx_ui::{Canvas, Rect, Theme, theme};
@@ -240,6 +241,10 @@ pub(crate) struct Runtime {
     adopted: Vec<(i32, usize)>,
     /// When the last frame was drawn, for [`Page::frame_ms`].
     pub last_frame: u64,
+    /// The time of the latest event, for what a frame draws over time.
+    now: u64,
+    /// The selected row's label, sliding once when it is too long.
+    marquee: Marquee,
     /// The shell has another app or itself in front: draw nothing, and
     /// keep no deadline that only the screen needs.
     pub paused: bool,
@@ -340,6 +345,8 @@ impl Runtime {
             watches: Vec::new(),
             adopted: Vec::new(),
             last_frame: 0,
+            now: 0,
+            marquee: Marquee::default(),
             paused: false,
             net_behind: false,
             link: None,
@@ -395,6 +402,7 @@ impl Runtime {
     }
 
     pub fn start(&mut self, now: u64) {
+        self.now = now;
         self.bar.refresh(self.h24(), now);
         self.call(0, now, |p, cx| p.start(cx));
         let files = std::mem::take(&mut self.files);
@@ -866,6 +874,10 @@ impl Runtime {
     /// first, then it acts as the keys for that spot would, through the
     /// same path keys take.
     pub fn pointer(&mut self, kind: PointerKind, x: i32, y: i32, touch: bool, now: u64) {
+        self.now = now;
+        if kind != PointerKind::Move && self.marquee.reset() {
+            self.dirty = true;
+        }
         let covered =
             !matches!(self.overlay, Overlay::None) || self.busy.as_ref().is_some_and(|b| b.shown);
         if kind == PointerKind::Move {
@@ -1395,6 +1407,11 @@ impl Runtime {
 
     /// One evdev key event.
     pub fn raw_key(&mut self, code: u16, value: i32, now: u64) {
+        self.now = now;
+        // A key may change what is selected: a long label starts from rest.
+        if value == 1 && self.marquee.reset() {
+            self.dirty = true;
+        }
         let raw = self.stack.last().is_some_and(|p| p.raw_keys());
         self.kb.set_repeat_all(raw);
         if let Some(k) = self.kb.event(code, value, now) {
@@ -1588,7 +1605,7 @@ impl Runtime {
                 }
             }
             _ => {
-                if let Some(s) = key_sound(k) {
+                if let Some(s) = key_sound(k, typing) {
                     self.sound(s);
                 }
                 self.call(top, now, |p, cx| p.key(k, cx));
@@ -1917,7 +1934,7 @@ impl Runtime {
                         self.close_overlay();
                         self.quit_all();
                     }
-                    // The shell pauses the app, as for the Home key.
+                    // The shell pauses the app, as for Fn+Tab.
                     Out::Home => {
                         self.close_overlay();
                         if let Some(l) = &self.link {
@@ -2068,6 +2085,8 @@ impl Runtime {
         self.paused = false;
         self.s.paused = false;
         self.dirty = true;
+        // A long label slides again, from rest.
+        self.marquee.reset();
         self.tell_front(true, now);
         if std::mem::take(&mut self.net_behind) {
             self.network_changed(now);
@@ -2171,11 +2190,16 @@ impl Runtime {
             battery,
             (!self.pending.is_empty()).then_some(0),
             (self.dirty && draws).then(|| self.frame_at()),
+            self.marquee.next_at().filter(|_| draws),
         ]))
     }
 
     /// Fires what is due at `now`.
     pub fn tick(&mut self, now: u64) {
+        self.now = now;
+        if self.marquee.take_due(now) {
+            self.dirty = true;
+        }
         self.repeat(now);
         if !self.pending.is_empty() {
             self.reap(now);
@@ -2281,9 +2305,16 @@ impl Runtime {
         let mut area = bars.content(&t);
         let detail = page.detail();
         let detail_r = detail_rect(&t, &mut area, detail.len());
+        // A long label slides on the page while nothing covers it, and in
+        // the menu while it shows; never with animations off.
+        let busy = self.busy.as_ref().is_some_and(|b| b.shown);
+        let slides = self.s.settings.config().animations() && !busy;
+        let open = matches!(self.overlay, Overlay::None);
+        let slide = |on: bool| (slides && on).then_some(&self.marquee);
+        self.marquee.begin(self.now);
         {
             self.hits.clear();
-            let mut ui = Ui::new(&mut self.canvas, &t, &mut self.hits, area);
+            let mut ui = Ui::new(&mut self.canvas, &t, &mut self.hits, area, slide(open));
             thalyx_ui::lint::area(Some(area));
             page.draw(&mut ui);
             thalyx_ui::lint::area(None);
@@ -2298,16 +2329,16 @@ impl Runtime {
         let panel_h = (t.m.height - t.m.hint_h - area.y).min(area.h);
         let panel = Rect::new(area.x, area.y, area.w, panel_h);
         // Under a cover the page takes no pointer: only what the cover marks.
-        let busy = self.busy.as_ref().is_some_and(|b| b.shown);
-        if busy || !matches!(self.overlay, Overlay::None) {
+        if busy || !open {
             self.hits.clear();
         }
         match &self.overlay {
             Overlay::None => {}
-            Overlay::Menu(m) => m.draw(&mut self.canvas, &t, panel, &mut self.hits),
+            Overlay::Menu(m) => m.draw(&mut self.canvas, &t, panel, &mut self.hits, slide(true)),
             Overlay::Help(s) => s.draw(&mut self.canvas, &t, panel),
             Overlay::Dialog { d, .. } => d.draw_marked(&mut self.canvas, &t, area, &mut self.hits),
         }
+        self.marquee.end();
         if let Some(b) = self.busy.as_ref().filter(|b| b.shown) {
             widgets::busy(&mut self.canvas, &t, area, &b.text, b.phase);
         }
@@ -2437,7 +2468,10 @@ impl Runtime {
             }
             Overlay::None if !bars.bottom => {}
             Overlay::None if page.typing() && bars.search.is_some() => {
-                let q = bars.search.as_deref().unwrap_or_default();
+                let (q, at) = bars
+                    .search
+                    .as_ref()
+                    .map_or(("", 0), |(q, at)| (q.as_str(), *at));
                 let mut keys: Vec<Hint> = bars
                     .hints
                     .iter()
@@ -2451,7 +2485,7 @@ impl Runtime {
                 }
                 let hits = &mut self.hits;
                 let screen = self.canvas.bounds();
-                widgets::find_bar(&mut self.canvas, &t, q, &keys, &mut |r, k| {
+                widgets::find_bar(&mut self.canvas, &t, q, at, &keys, &mut |r, k| {
                     crate::ui::mark_key(hits, &t, r, screen, k)
                 });
             }
@@ -2661,9 +2695,12 @@ fn drain(w: &mut WatchEntry) {
 }
 
 /// The sound a page key makes on its own: a move, or a choice.
-fn key_sound(k: Key) -> Option<Sound> {
+/// While typing, Left and Right move the caret, which is silent, as in
+/// the shell's fields.
+fn key_sound(k: Key, typing: bool) -> Option<Sound> {
     match k {
-        Key::Up | Key::Down | Key::Left | Key::Right => Some(Sound::Move),
+        Key::Up | Key::Down => Some(Sound::Move),
+        Key::Left | Key::Right if !typing => Some(Sound::Move),
         Key::Enter => Some(Sound::Select),
         _ => None,
     }

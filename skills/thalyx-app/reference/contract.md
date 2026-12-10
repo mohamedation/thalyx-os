@@ -105,13 +105,16 @@ No variable gives the screen size. Ask the driver.
 - A mouse, touchscreen or gamepad needs `X-Thalyx-Permissions=keyboard`.
   Thalyx asks the user before the first open. With it the app sees the real
   `/dev/input` and the real keyboard. It still must not grab it.
-- Keys the OS keeps: Esc held 3 s (close), Tab held alone 3 s (lock), Fn+K
-  (home) and the key that wakes a dark screen. It also acts on the volume,
-  mute, brightness and screenshot keys.
+- Keys the OS keeps: Esc held 3 s (close), Tab held alone 3 s (lock),
+  Fn+Tab (switch apps) and the key that wakes a dark screen. It also acts
+  on the volume, mute, brightness and screenshot keys. In the sandbox your
+  keyboard gets the Fn of Fn+Tab but never the Tab. With the real keyboard
+  you see both, then the app is paused. Fn+K is Home and is yours: a text
+  field moves its caret to the start, a list goes to its first row.
 
 ## Pausing
 
-- Fn+K, a dark screen or the lock pauses the app in front. Thalyx sends
+- Fn+Tab, a dark screen or the lock pauses the app in front. Thalyx sends
   SIGSTOP to your process group and freezes its cgroup. Before SIGCONT it
   puts your last frame back on the screen.
 - While you are stopped, sound you were playing is moved to a silent sink.

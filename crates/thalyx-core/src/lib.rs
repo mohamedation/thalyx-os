@@ -28,6 +28,7 @@ pub mod job;
 pub mod json;
 pub mod keyring;
 pub mod keys;
+pub mod line;
 pub mod link;
 pub mod mime;
 pub mod notify;

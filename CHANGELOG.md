@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Wave 1 from Gh0st v0.7, under Thalyx names:
+
+- ⚠️ **Fn+Tab switches apps now.** Fn+K is Home, as its keycap says, in
+  every app. On the TV, Desktop's keys toggle on Fn+Enter.
+- ✏️ **A caret in every text field.** Fn+Z and Fn+C move it. A long name
+  on the selected row slides once to show its end.
+- 🧑‍💻 For developers: Fn+Tab is the OS's, and Home reaches your app.
+  Caret keys return `Edit::Moved` (`THALYX_EDIT_OTHER` in C, C++ and
+  Python). The [SDK changelog](crates/thalyx-app/CHANGELOG.md) has it all.
+- 🐛 A quick tap of Fn or Shift is no longer lost while another key
+  repeats.
+
 ## v0.6.0 beta
 
 - 🖱️ **Mouse.** Plug in a USB mouse. Click, drag and scroll anywhere.

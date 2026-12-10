@@ -168,6 +168,10 @@ given an S-curve on coverage, so stems keep a hard core with a thin fringe.
 
 Terminus is a cell 8 px wide, wider than Inter at 15 px. A note in a
 message wraps; a value that does not fit its row ends in an ellipsis.
+A name too long for the selected row slides once: still for a second,
+then on until its end shows, a pause, and back to the ellipsis. It stops
+there and wakes nothing more. Notes, values and grid tiles keep their
+ellipsis, and nothing slides with animations off.
 
 ## Icons
 
@@ -289,9 +293,13 @@ On entry it says once how Esc works.
 | 5, 6, 7 | the chips |
 | 8 | the menu |
 | f x z c, or Fn and F X Z C | up, down, left, right (letters only when not typing) |
+| Fn and Z, C in a field | the caret left, right; typing goes in at it |
+| Fn and K, N in a field | the caret to the start, to the end |
+| Fn and Bksp in a field | delete before the caret, as Bksp: Fn may still be held from moving |
 | Fn and L, M | page up, page down |
+| Fn and K, N in a list | the first row, the last row |
 | Fn and H | help: every key on this page |
-| Fn and K | switch apps |
+| Fn and Tab | switch apps |
 | Tab, held 3 s | lock; over an app, when Tab comes up |
 | Esc, held 0.7 s on home | restart |
 | Tab, then Enter, on the lock screen | unlock, or the password |
@@ -420,7 +428,7 @@ size.
 A card over the page. The content behind it dims; the bars do not. It has a
 title in Body strong and a body. Esc and Enter are named in key pills, inside
 the card or in the hint bar while a field has focus. Other actions are chips.
-A field too long for the card shows its end, where typing goes on.
+A field too long for the card shows the part around its caret.
 
 ![A dialog that loses data](design/19-dialog-danger.png)
 
@@ -443,7 +451,7 @@ Asking first:
 8 opens the app's menu over the page: its commands, grouped, with their keys
 in pills on the right. The SDK adds Help and Close app at the end: the
 close Esc held gives, as a row to click. Under the shell, Home sits
-between them: the Home key as a row, since the bar's icon is a back arrow
+between them: Fn+Tab as a row, since the bar's icon is a back arrow
 past the first page. While the
 menu is open its chip on 8 is lit, and 8 closes it.
 
@@ -603,7 +611,7 @@ After Screen off after (Settings > Display, 30 s by default) with no key, the
 backlight dims to 10% for 5 s, then goes off. A key during the dim brings it
 back, and the page gets that key as usual.
 
-While dark, the app in front is paused as Fn+K pauses it, unless it may run in
+While dark, the app in front is paused as Fn+Tab pauses it, unless it may run in
 the background. The shell draws nothing and runs no timer. A key wakes the
 screen, and no app sees that key. Past Lock after it wakes on the lock screen
 at rest; before, straight back. An app can ask to stay

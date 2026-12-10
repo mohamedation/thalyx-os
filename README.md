@@ -26,7 +26,7 @@ above the key that runs it. Pick a wallpaper (Aurora, Contour or your own
 photo) and a palette: Mint, Nord, Paper, Catppuccin, Dracula, Gruvbox, Rosé
 Pine, Solarized, Tokyo Night, or [your own](docs/design.md#custom-colour-schemes).
 
-**Jump between apps.** Fn+K pauses the app in front and shows every open
+**Jump between apps.** Fn+Tab pauses the app in front and shows every open
 app with the memory it uses. Go back to one where you left it, or close it.
 
 **Find any app in a keystroke.** Press S and type. Pin favourites with P.
@@ -100,7 +100,8 @@ THALYX_HOST=<user>@<device> scripts/deploy.sh
 | F, Z, X, C or the Fn arrows | Move |
 | S | Search |
 | Fn+H | Help for the screen in front |
-| Fn+K | Switch apps |
+| Fn+Tab | Switch apps |
+| Fn+K | Home (in apps) |
 | Hold Esc | Close the app in front |
 | Hold Tab | Lock |
 | Tab, then Enter | Unlock |

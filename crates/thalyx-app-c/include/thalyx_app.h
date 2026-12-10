@@ -463,7 +463,7 @@ enum {
     THALYX_EDIT_NONE = 0,
     THALYX_EDIT_CHANGED = 1,
     THALYX_EDIT_SUBMIT = 2, /* Enter */
-    THALYX_EDIT_OTHER = 3,
+    THALYX_EDIT_OTHER = 3, /* A caret key: the text is the same */
 };
 
 /* `masked`: dots, for a password. */

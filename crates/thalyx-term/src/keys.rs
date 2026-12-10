@@ -57,10 +57,15 @@ fn tilde(out: &mut Vec<u8>, m: u8, n: u8) {
     }
 }
 
+fn is_switch(k: &RawKey) -> bool {
+    k.code == code::TAB && k.fn_
+}
+
 /// Appends what `k` sends to `out`. Releases and OS keys send nothing.
 /// `alt_esc`: Alt sends ESC before the key, as most programs expect.
 pub fn encode(k: &RawKey, modes: &Modes, alt_esc: bool, out: &mut Vec<u8>) {
-    if k.state == KeyState::Release || os_key(k.code) {
+    // Fn+Tab is the shell's: its Tab never types.
+    if k.state == KeyState::Release || os_key(k.code) || is_switch(k) {
         return;
     }
     let m = mods(k);
@@ -91,6 +96,7 @@ pub fn encode(k: &RawKey, modes: &Modes, alt_esc: bool, out: &mut Vec<u8>) {
         code::DOWN => cursor_key(out, m, modes.app_cursor, b'B'),
         code::RIGHT => cursor_key(out, m, modes.app_cursor, b'C'),
         code::LEFT => cursor_key(out, m, modes.app_cursor, b'D'),
+        code::HOME => cursor_key(out, m, modes.app_cursor, b'H'),
         END => cursor_key(out, m, modes.app_cursor, b'F'),
         INSERT => tilde(out, m, 2),
         code::DELETE => tilde(out, m, 3),
@@ -202,6 +208,36 @@ mod tests {
     }
 
     #[test]
+    fn home_is_fn_k_and_follows_the_cursor_mode() {
+        let mut m = Modes::default();
+        assert_eq!(send(key(code::HOME, None), &m), b"\x1b[H");
+        let shift = RawKey {
+            shift: true,
+            ..key(code::HOME, None)
+        };
+        assert_eq!(send(shift, &m), b"\x1b[1;2H");
+        m.app_cursor = true;
+        assert_eq!(send(key(code::HOME, None), &m), b"\x1bOH");
+        // The device sends it with Fn still down; Fn adds nothing.
+        let held = RawKey {
+            fn_: true,
+            ..key(code::HOME, None)
+        };
+        assert_eq!(send(held, &m), b"\x1bOH");
+    }
+
+    #[test]
+    fn fn_tab_is_the_shell_s_and_never_types() {
+        let m = Modes::default();
+        let fn_tab = RawKey {
+            fn_: true,
+            ..key(code::TAB, None)
+        };
+        assert!(send(fn_tab, &m).is_empty());
+        assert_eq!(send(key(code::TAB, None), &m), b"\t");
+    }
+
+    #[test]
     fn function_and_editing_keys() {
         let m = Modes::default();
         assert_eq!(send(key(F1, None), &m), b"\x1bOP");
@@ -218,7 +254,7 @@ mod tests {
     #[test]
     fn os_keys_and_releases_send_nothing() {
         let m = Modes::default();
-        assert!(send(key(code::HOME, None), &m).is_empty());
+        assert!(send(key(code::HELP, None), &m).is_empty());
         assert!(send(key(code::VOLUMEUP, None), &m).is_empty());
         let up = RawKey {
             state: KeyState::Release,

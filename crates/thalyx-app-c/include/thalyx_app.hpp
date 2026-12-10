@@ -236,7 +236,7 @@ enum class Edit : uint32_t {
     None = THALYX_EDIT_NONE,
     Changed = THALYX_EDIT_CHANGED,
     Submit = THALYX_EDIT_SUBMIT,
-    Other = THALYX_EDIT_OTHER,
+    Other = THALYX_EDIT_OTHER, // a caret key: the text is the same
 };
 
 // A line of text the user types. While it has focus, typing() is true.

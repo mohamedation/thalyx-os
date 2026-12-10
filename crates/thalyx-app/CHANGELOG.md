@@ -30,6 +30,22 @@ The first versioned SDK. What lands on `sdk-v1` only adds to it.
 - 2026-12-02: Alt shows and hides a password, in a dialog and in a form,
   where Tab did. Tab is the shell's lock key held, and in a form it only
   moves. Alt on its own reaches a typing page as `Key::Other`.
+- 2026-12-03: fields have a caret: a `TextField`, a search, a form and a
+  dialog's field. Left and Right move it, End takes it to the end, and
+  typing goes in at it. Backspace and Delete delete before it.
+  `TextField::caret` says where it is. A change in behaviour: these keys
+  returned `None` and now return `Edit::Moved`, new, so a page that passed
+  `None` on to a list must stop at `Moved` (the Search example in
+  `docs/sdk.md`). In C, C++ and Python they returned `THALYX_EDIT_NONE`
+  and now return `THALYX_EDIT_OTHER` (3).
+- 2026-12-03: a name too long for the selected row of a list, an app list
+  or a menu slides once to show its end, then rests on its ellipsis. Off
+  with animations. For drawing of your own: `BakedFont::draw_slid` and
+  `Metrics::marquee_px_s`.
+- 2026-12-08: Fn+Tab switches apps under the shell, so it is no longer
+  free for an app's own commands. Fn+K is Home, and reaches pages as
+  `Key::Other(codes::HOME)`. On Home a field moves its caret to the start
+  and a list goes to its first row.
 
 Other languages, through `libthalyx_app` (`crates/thalyx-app-c`):
 

@@ -261,7 +261,9 @@ A row points at its strings until `ui.list` returns. `thalyx_ui_apps` and
 
 A page with a `thalyx_field` returns true from `typing` while it has
 focus, passes it keys with `thalyx_field_key`, and draws it with
-`thalyx_ui_field`. `THALYX_EDIT_SUBMIT` is Enter.
+`thalyx_ui_field`. `THALYX_EDIT_SUBMIT` is Enter. `THALYX_EDIT_OTHER` is a
+key that moved the caret and left the text as it was: Left, Right, Home,
+End, or Delete at the end. Stop there, or a list under a search moves too.
 
 A dialog is a card over the page. Fill a `thalyx_dialog` and ask:
 

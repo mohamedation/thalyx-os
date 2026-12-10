@@ -455,7 +455,7 @@ fn a_chip_is_its_key_and_a_card_click_brings_its_app_back() {
     let (x, y) = card(1);
     // Home pauses the app; 4 on home opens the switcher; card 1 is it.
     let keys = format!(
-        "wait 600\nenter\nwait 800\nhome\nwait 800\nclick {cx} {cy}\nwait 300\n\
+        "wait 600\nenter\nwait 800\nfn+tab\nwait 800\nclick {cx} {cy}\nwait 300\n\
          click {x} {y}\nwait 800\n"
     );
     let (log, shell) = s.run(&keys);

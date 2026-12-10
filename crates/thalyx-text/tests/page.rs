@@ -438,7 +438,7 @@ fn edits_kept_when_paused_come_back_after_a_kill() {
     let p = temp("kept.txt", b"orig\n");
     let mut d = journaled(&p, &data);
     d.keys("type abc\nenter\nctrl+z\nctrl+y");
-    // Fn+K: the app goes behind and the journal reaches the card.
+    // Fn+Tab: the app goes behind and the journal reaches the card.
     d.pause();
     drop(d);
     assert_eq!(std::fs::read(&p).unwrap(), b"orig\n", "nothing saved");
