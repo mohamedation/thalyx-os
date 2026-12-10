@@ -180,7 +180,7 @@ then step 4 on.
 - [ ] Every dependency is in `Depends:` and in Debian trixie arm64.
 - [ ] An SDK app ships the SDK's notices as
       `/usr/share/doc/<package>/thalyx-app-NOTICES.txt`: its fonts, icons
-      and code are under OFL, ISC, MIT and Apache-2.0. The starters'
+      and code are under OFL, MIT and Apache-2.0. The starters'
       `build-deb.sh` do it. The app's own licence can be any, closed
       source too.
 - [ ] Screenshots for the Store are 320x170 PNGs under 2 MB.

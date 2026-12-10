@@ -126,7 +126,7 @@ are in `docs/hardware-facts.md`.
 - `os/store/mirror.py`: CI's mirror of M5's registry, a signed catalog on
   our Pages for older engines (`os/build.sh store`).
 - `assets/`: Inter, JetBrains Mono and Terminus (OFL; the Terminus BDFs are
-  kept as published), Lucide icons (ISC), our mark, and the terminal's Nerd
+  kept as published), Phosphor Fill icons (MIT) and our mark, and the terminal's Nerd
   Font icons (a subset, `assets/fonts/nerd/README.md`).
 - `docs/design.md`: the design system. Frame, colour roles, type, the top bar,
   chips over keys 5-8, keys, dialogs, feedback. `crates/thalyx-ui/examples/design.rs`

@@ -242,7 +242,12 @@ struct Scene {
 fn main() {
     let out = PathBuf::from("mockups/store");
     std::fs::create_dir_all(&out).unwrap();
+    // THALYX_PALETTE=<name> renders the scenes in another palette.
+    let palette = std::env::var("THALYX_PALETTE").ok();
     each_scene(|name, d| {
+        if let Some(p) = &palette {
+            d.palette(p);
+        }
         d.save(&out.join(format!("{name}.png"))).unwrap();
     });
     println!("wrote {}", out.display());

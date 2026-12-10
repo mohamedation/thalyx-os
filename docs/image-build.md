@@ -244,7 +244,7 @@ kernel pointers are root-only, and core dumps go nowhere. The hostname is
   mark, so changing the logo means changing the asset, then rebuilding the
   program:
   1. After the kernel (`thalyx boot`, animated bar): the mark is the
-     Lucide-style SVG `assets/icons/thalyx-components.svg`. `build.rs` in
+     SVG `assets/icons/thalyx-components.svg`. `build.rs` in
      `crates/thalyx-ui` bakes it at 60 px as `SPLASH_ICON` (the file stem),
      and `widgets::LOGO` names the same stem. To swap the mark, replace that
      SVG, or point both constants at another SVG in `assets/icons`. The

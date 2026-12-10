@@ -25,11 +25,13 @@ use thalyx_ui::widgets::{self, Battery, Net, Status, Visual};
 use std::path::{Path, PathBuf};
 
 fn entries(t: &Theme, stock: Option<&Path>) -> Vec<Entry> {
-    let png = |file: &str, tint: usize| match stock
+    // Stock PNGs when THALYX_STOCK is set; otherwise our system icons, so
+    // README shots are not letter badges.
+    let png = |file: &str, fallback: &'static str| match stock
         .map(|s| Icon::picture(&s.join("share/images").join(file), t))
     {
         Some(Ok(icon)) => icon,
-        _ => Icon::Letter { tint },
+        _ => Icon::System { name: fallback },
     };
     let e = |name: &str, note: &str, icon: Icon| Entry {
         id: name.to_lowercase(),
@@ -53,16 +55,40 @@ fn entries(t: &Theme, stock: Option<&Path>) -> Vec<Entry> {
             "Wi-Fi, display, sound",
             Icon::System { name: "settings" },
         ),
-        e("Store", "Find and install apps", png("store_100.png", 2)),
-        e("Camera", "Photos and video", png("camera_100.png", 3)),
-        e("Files", "Browse the SD card", png("file_100.png", 2)),
-        e("Music", "Play local audio", png("music_100.png", 5)),
-        e("Recorder", "Record from the mic", png("rec_100.png", 3)),
-        e("备忘录", "Notes", Icon::Letter { tint: 4 }),
+        e(
+            "Store",
+            "Find and install apps",
+            png("store_100.png", "shopping-bag"),
+        ),
+        e(
+            "Camera",
+            "Photos and video",
+            png("camera_100.png", "camera"),
+        ),
+        e(
+            "Files",
+            "Browse the SD card",
+            png("file_100.png", "folder"),
+        ),
+        e(
+            "Music",
+            "Play local audio",
+            png("music_100.png", "music"),
+        ),
+        e(
+            "Recorder",
+            "Record from the mic",
+            png("rec_100.png", "mic"),
+        ),
+        e(
+            "Notes",
+            "Quick notes",
+            Icon::System { name: "file-text" },
+        ),
         e(
             "Keyboard Guide",
             "Learn the Fn and Sym keys",
-            png("Keyboard.png", 1),
+            png("Keyboard.png", "keyboard"),
         ),
     ]
 }

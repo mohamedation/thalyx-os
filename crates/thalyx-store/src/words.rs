@@ -53,7 +53,7 @@ pub const TILE_LETTERS: usize = 8;
 /// in the top bar: "Installed" would lose its end on a tile.
 pub const MY_APPS: &str = "My apps";
 
-/// A category's Lucide icon and its short name for a tile, of at most
+/// A category's built-in icon and its short name for a tile, of at most
 /// [`TILE_LETTERS`].
 pub fn category(name: &str) -> (&'static str, &str) {
     match name {

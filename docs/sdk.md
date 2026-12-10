@@ -611,7 +611,7 @@ impl Page for Counter {
 - **Commands.** `Chip::new(..).runs(id)` runs a command instead of sending
   `Key::Soft`; `Command::chip` does the same from the command's side.
 - **While typing** digits type, so the bar shows `Bars::hints` instead.
-- Icons are the Lucide names thalyx has built in (`assets/icons`).
+- Icons are the built-in names thalyx has baked (`assets/icons`).
 
 ## Lists
 
@@ -1138,7 +1138,7 @@ palette and fonts. `thalyx_app::gfx` has what a page draws with:
 | `color` | `rgb`, `hex`, `parse_hex`, `to_rgb8`, `mix`, `blend`, `luminance`, `contrast` |
 | `geom` | `Rect` |
 | `font`, `text` | A face's `measure`, `draw` and `draw_elided`; `text::wrap` and `wrap_max` |
-| `icon` | `icon(name, size)` and `draw`, by Lucide name, in an `IconSize` |
+| `icon` | `icon(name, size)` and `draw`, by built-in name, in an `IconSize` |
 | `image` | `Image::from_png` and `load_png`, scaled once |
 | `theme` | `Theme`, `Palette`, `Metrics`, `Fonts`, `Tone`, `Syntax`, `PALETTES` and `CARDPUTER` |
 | `cells` | `CellGrid`, below |
@@ -1981,8 +1981,8 @@ notices of what the SDK builds into it:
 - The SDK's own code, MIT.
 - Inter, JetBrains Mono and Terminus, the faces every page draws with,
   under the SIL Open Font License 1.1.
-- The Lucide icons (ISC, with Feather's icons under MIT), and the Thalyx
-  mark, Tabler's "components" icon (MIT).
+- The Phosphor Fill icons (MIT), plus a few custom icons and the Thalyx
+  mark (MIT). See `assets/icons/LICENSE`.
 - The Symbols Nerd Font subset that text cells draw (`gfx::cells`): MIT,
   with its icon sets under their own licences, CC BY 4.0 and Apache-2.0
   among them.

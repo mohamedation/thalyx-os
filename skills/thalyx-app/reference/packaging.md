@@ -19,7 +19,7 @@ Each starter's `build-deb.sh` builds this tree, from `Package`,
 keeps the SDK in its code folder (`apps/myapp/vendor/thalyx_app`, with
 `libthalyx_app.so.1`). One in C, C++ or Rust links it into the binary,
 which goes in `bin/` itself. Every SDK app ships the SDK's notices: its
-fonts, icons and code are under OFL, ISC, MIT and Apache-2.0 (`docs/sdk.md`,
+fonts, icons and code are under OFL, MIT and Apache-2.0 (`docs/sdk.md`,
 Licences). The app's own licence can be any.
 
 ## `DEBIAN/control`

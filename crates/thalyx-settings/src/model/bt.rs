@@ -28,7 +28,7 @@ pub fn explain(err: &str, name: &str) -> String {
     }
 }
 
-/// BlueZ's `Icon` as a Lucide icon for the row.
+/// BlueZ's `Icon` as a built-in icon for the row.
 pub fn icon(kind: &str, connected: bool) -> &'static str {
     if connected {
         return "check";

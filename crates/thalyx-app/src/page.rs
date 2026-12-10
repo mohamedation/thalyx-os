@@ -24,7 +24,7 @@ pub trait Page {
     /// The page's name in the top bar.
     fn title(&self) -> &str;
 
-    /// The page's icon in the top bar, a Lucide name. Empty takes the first
+    /// The page's icon in the top bar, a built-in name. Empty takes the first
     /// page's, then the thalyx mark.
     fn icon(&self) -> &str {
         ""

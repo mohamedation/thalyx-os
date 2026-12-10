@@ -467,7 +467,7 @@ fn scenes(palette: theme::Palette, all: bool) -> Vec<(&'static str, Canvas)> {
                 scene(&t, &st, PageId::WifiQr("HomeNet".into()), 0, None),
             ),
         ];
-        if all || palette.name == "Mint" {
+        if all || matches!(palette.name, "Mint" | "Nord") {
             let s = |id, sel| scene(&t, &st, id, sel, None);
             scenes.extend([
                 ("root-scrolled", s(PageId::Root, 8)),

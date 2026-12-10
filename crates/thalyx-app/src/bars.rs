@@ -20,7 +20,7 @@ pub struct Chip {
 
 impl Chip {
     /// An icon and a word. Five letters or fewer keep the icon on a full
-    /// bar. Icons are the Lucide names thalyx has built in.
+    /// bar. Icons are the built-in names thalyx has baked.
     pub fn new(icon: &str, word: &str) -> Chip {
         Chip {
             icon: icon.into(),

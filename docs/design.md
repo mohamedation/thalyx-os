@@ -175,8 +175,9 @@ ellipsis, and nothing slides with animations off.
 
 ## Icons
 
-[Lucide](https://lucide.dev), baked by `build.rs` from `assets/icons`. To use a
-new one, add its SVG there: an unknown name draws nothing.
+[Phosphor](https://phosphoricons.com) Fill, baked by `build.rs` from
+`assets/icons` (256 grid). Public names keep the older Lucide-style ids.
+To use a new one, add its SVG there: an unknown name draws nothing.
 
 | Size | For |
 |---|---|
@@ -186,11 +187,11 @@ new one, add its SVG there: an unknown name draws nothing.
 | 26 | home tiles |
 | 36 | messages |
 
-At 16 px and under, an icon sits beside Terminus, so it is drawn near it: a
-1.2 px stroke moved onto the pixel grid and sharpened, so straight strokes
-are hard and curves keep a thin fringe. 14 px is the 12 px
-icon with a pixel of room each side, since Lucide's grid does not divide
-into 14. 26 and 36 keep smooth edges.
+At 16 px and under, an icon sits beside Terminus, so it is drawn near it:
+ink moved onto the pixel grid and sharpened, so edges keep a hard core and
+curves a thin fringe. 14 px is the 12 px icon with a pixel of room each
+side, since the 256 grid does not divide into 14. 26 and 36 keep smooth
+edges.
 
 ## Top bar
 

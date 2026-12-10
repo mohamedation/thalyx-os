@@ -140,7 +140,8 @@ THALYX_HOST=<user>@<device> scripts/deploy.sh
 The Rust code is MIT, see [LICENSE](LICENSE). Copyright (c) 2026 REZOR and
 mohamedation. The panel driver is GPL-2.0, from M5Stack and Noralf Trønnes.
 Inter, JetBrains Mono and Terminus are under the SIL Open Font License, and
-the Lucide icons under ISC. The mark is the Tabler "components" icon, MIT.
+the Phosphor Fill icons under MIT, with a few custom icons and the Thalyx
+mark also MIT ([assets/icons/LICENSE](assets/icons/LICENSE)).
 The terminal's icons are a subset of Symbols Nerd Font, MIT
 ([assets/fonts/nerd/README.md](assets/fonts/nerd/README.md)).
 

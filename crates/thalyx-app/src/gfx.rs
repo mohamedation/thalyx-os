@@ -36,7 +36,7 @@ pub mod text {
     pub use thalyx_ui::text::{wrap, wrap_max};
 }
 
-/// The baked icons, by Lucide name.
+/// The baked icons, by built-in name.
 pub mod icon {
     pub use thalyx_ui::icon::{IconSize, Mask, draw, icon};
 }
