@@ -11,10 +11,10 @@
 //! in a folder, only its apps.
 //!
 //! Motion is short (`thalyx.animations` turns it off): the selection frame
-//! glides to the new item, a page change slides the grid or scrolls the
-//! list, the row slides its cards one place, and a folder's apps slide in
-//! from the right as it opens, home's from the left as it closes. Each runs a fixed time with
-//! an ease-out, and the shell draws frames only while one runs.
+//! glides to the new item, the grid and the list scroll by rows, the row
+//! slides its cards one place, and a folder's apps slide in from the right
+//! as it opens, home's from the left as it closes. Each runs a fixed time
+//! with an ease-out, and the shell draws frames only while one runs.
 
 use crate::motion::{self, lerp, lerp_rect};
 use std::cell::OnceCell;
@@ -338,7 +338,11 @@ impl Geo {
     }
 
     fn tile(&self, slot: usize) -> Rect {
-        let (col, row) = ((slot % self.cols) as i32, (slot / self.cols) as i32);
+        self.tile_at((slot % self.cols) as i32, (slot / self.cols) as i32)
+    }
+
+    /// Tile at a signed row, so a scroll can draw the row leaving the screen.
+    fn tile_at(&self, col: i32, row: i32) -> Rect {
         Rect::new(
             self.grid.x + col * (self.tile_w + self.gap),
             self.grid.y + row * (self.tile_h + self.gap),
@@ -361,10 +365,8 @@ impl Geo {
 enum Motion {
     /// The selection frame moves from `from` to the selected item.
     Glide { from: Rect },
-    /// The grid changes page. `dir` is +1 for the next page.
-    Page { from_top: usize, dir: i32 },
-    /// The list scrolls. Rows start `from_px` lower than where they end,
-    /// and the frame glides from `from`.
+    /// The grid or the list scrolls. Rows start `from_px` lower than where
+    /// they end, and the frame glides from `from`.
     Scroll { from_px: i32, from: Rect },
     /// The row moves one card: each starts one place `dir` from its own.
     Slide { dir: i32 },
@@ -546,14 +548,14 @@ impl Home {
         self.keep_visible();
     }
 
-    /// Where the screen starts: the list's first row, the grid page's first
+    /// Where the screen starts: the list's first row, the grid's first
     /// tile, the row's middle card.
     pub fn top(&self) -> usize {
         self.top
     }
 
     /// How far a drag goes for one step, and whether it runs across: a
-    /// list row, a grid row (a step is a page), a card in the row.
+    /// list row, a grid row, a card in the row.
     pub fn pitch(&self) -> (i32, bool) {
         match self.layout {
             Layout::Grid => (self.geo.tile_h + self.geo.gap, false),
@@ -562,10 +564,10 @@ impl Home {
         }
     }
 
-    /// A drag moved the list `steps` rows, or the grid `steps` pages, on
-    /// from where it started at `top0`. The selection stays on screen, and
-    /// the screen follows the pointer with no motion of its own. True when
-    /// anything moved. The row wraps, so a drag steps it as the arrows do.
+    /// A drag moved the list or the grid `steps` rows on from where it
+    /// started at `top0`. The selection stays on screen, and the screen
+    /// follows the pointer with no motion of its own. True when anything
+    /// moved. The row wraps, so a drag steps it as the arrows do.
     pub fn scroll_to(&mut self, top0: usize, steps: i32) -> bool {
         let n = self.shown.len();
         if n == 0 {
@@ -580,11 +582,11 @@ impl Home {
                 self.selected = sel.clamp(self.top, (self.top + per - 1).min(n - 1));
             }
             Layout::Grid => {
-                let last = (n - 1) / per;
-                let page = (top0 / per) as i64 + steps as i64;
-                self.top = page.clamp(0, last as i64) as usize * per;
-                // The same slot on the new page, or the last tile.
-                self.selected = (self.top + sel.saturating_sub(top) % per).min(n - 1);
+                let cols = self.geo.cols.max(1);
+                let last = n.div_ceil(cols).saturating_sub(self.geo.rows) as i64;
+                let row = (top0 / cols) as i64 + steps as i64;
+                self.top = row.clamp(0, last) as usize * cols;
+                self.selected = sel.clamp(self.top, (self.top + per - 1).min(n - 1));
             }
             Layout::Row => return false,
         }
@@ -766,8 +768,9 @@ impl Home {
         }
     }
 
-    /// Arrow movement. In the grid, left and right step and wrap into the next
-    /// row and page; up and down move a row. In the list, up and down step and
+    /// Arrow movement. In the grid, left and right step and wrap into the
+    /// next row; up and down move a row, and the grid scrolls by a row when
+    /// the selection leaves the screen. In the list, up and down step and
     /// left and right jump a screen.
     pub fn move_by(&mut self, dx: i32, dy: i32, now: u64) {
         let n = self.shown.len();
@@ -812,22 +815,19 @@ impl Home {
         let motion = match self.layout {
             _ if self.top == old_top => Motion::Glide { from },
             Layout::Row => return,
-            Layout::Grid => Motion::Page {
-                from_top: old_top,
-                dir: if self.top > old_top { 1 } else { -1 },
+            Layout::Grid => Motion::Scroll {
+                from_px: (self.top as i32 - old_top as i32) / self.geo.cols.max(1) as i32
+                    * (self.geo.tile_h + self.geo.gap),
+                from: Rect::new(from.x, from.y, from.w, from.h),
             },
             Layout::List => Motion::Scroll {
                 from_px: (self.top as i32 - old_top as i32) * self.geo.row_h,
                 from: Rect::new(from.x, from.y, from.w, from.h),
             },
         };
-        let ms = match motion {
-            Motion::Page { .. } => SLIDE_MS,
-            _ => GLIDE_MS,
-        };
         self.anim = Some(Anim {
             start: now,
-            ms,
+            ms: GLIDE_MS,
             motion,
         });
     }
@@ -863,14 +863,30 @@ impl Home {
             Motion::Glide { from } | Motion::Scroll { from, .. } => {
                 Some(lerp_rect(from, to, a.progress(now)))
             }
-            Motion::Page { .. } | Motion::Slide { .. } | Motion::Level { .. } => None,
+            Motion::Slide { .. } | Motion::Level { .. } => None,
         }
     }
 
     fn keep_visible(&mut self) {
         let per = self.per_screen();
         match self.layout {
-            Layout::Grid => self.top = self.selected / per * per,
+            Layout::Grid => {
+                let cols = self.geo.cols.max(1);
+                self.top = self.top / cols * cols;
+                if self.selected < self.top {
+                    self.top = self.selected / cols * cols;
+                } else if self.selected >= self.top + per {
+                    self.top = self.selected / cols * cols + cols - per;
+                }
+                // Never leave empty rows at the bottom while rows sit above.
+                let last = self
+                    .shown
+                    .len()
+                    .div_ceil(cols)
+                    .saturating_sub(self.geo.rows)
+                    * cols;
+                self.top = self.top.min(last);
+            }
             Layout::List => {
                 if self.selected < self.top {
                     self.top = self.selected;
@@ -1010,12 +1026,18 @@ impl Home {
             Mode::Search => widgets::search_bar(c, t, self.query.text(), self.query.caret()),
             Mode::Nav => {
                 widgets::action_bar(c, t, &chips(false, self.open.is_some()));
-                // Which page of the grid: a scrollbar in the right margin, as
-                // lists have, now that the keycaps fill the bar.
+                // Which rows of the grid: a scrollbar in the right margin,
+                // as lists have, now that the keycaps fill the bar.
                 if let Layout::Grid = self.layout {
-                    let per = self.per_screen();
-                    let (page, count) = (self.top / per, self.shown.len().div_ceil(per));
-                    widgets::scrollbar(c, t, self.geo.grid, page, 1, count);
+                    let cols = self.geo.cols.max(1);
+                    widgets::scrollbar(
+                        c,
+                        t,
+                        self.geo.grid,
+                        self.top / cols,
+                        self.geo.rows,
+                        self.shown.len().div_ceil(cols),
+                    );
                 }
             }
         }
@@ -1038,47 +1060,53 @@ impl Home {
         }
     }
 
-    /// Draws one grid page starting at `top`, shifted `dx` pixels.
-    fn grid_page(&self, c: &mut Canvas, t: &Theme, top: usize, dx: i32, frame: Option<Rect>) {
-        let frame = frame.map(|f| Rect::new(f.x + dx, f.y, f.w, f.h));
-        if let Some(f) = frame {
-            widgets::selection(c, t, f);
-        }
-        let per = self.per_screen();
-        for index in top..(top + per).min(self.shown.len()) {
-            let r = self.geo.tile(index - top);
-            let r = Rect::new(r.x + dx, r.y, r.w, r.h);
-            let item = self.item(t, index, false);
-            widgets::tile_content(c, t, r, &item, index == self.selected);
-        }
-    }
-
     fn draw_grid(&self, c: &mut Canvas, t: &Theme, now: u64) {
         let to = self.frame(self.selected, self.top);
-        match self.anim {
-            Some(
-                a @ Anim {
-                    motion: Motion::Page { from_top, dir },
-                    ..
-                },
-            ) => {
-                let p = a.progress(now);
-                let dist = self.geo.grid.w + self.geo.gap;
-                let shift = (dist as f32 * p).round() as i32;
-                self.grid_page(c, t, from_top, -dir * shift, None);
-                self.grid_page(c, t, self.top, dir * (dist - shift), Some(to));
-            }
+        let (frame, offset) = match self.anim {
             Some(
                 a @ Anim {
                     motion: Motion::Glide { from },
                     ..
                 },
+            ) => (lerp_rect(from, to, a.progress(now)), 0),
+            Some(
+                a @ Anim {
+                    motion: Motion::Scroll { from_px, from },
+                    ..
+                },
             ) => {
-                let f = lerp_rect(from, to, a.progress(now));
-                self.grid_page(c, t, self.top, 0, Some(f));
+                let p = a.progress(now);
+                (lerp_rect(from, to, p), lerp(from_px, 0, p))
             }
-            _ => self.grid_page(c, t, self.top, self.level_dx(now), Some(to)),
+            _ => (to, 0),
+        };
+        let dx = self.level_dx(now);
+        let frame = Rect::new(frame.x + dx, frame.y, frame.w, frame.h);
+        // Clip the extra rows a scroll draws, and keep the selection's foot.
+        let room = Rect::new(
+            c.clip().x,
+            self.geo.grid.y,
+            c.clip().w,
+            self.geo.grid.h + t.m.lift,
+        );
+        let old = c.set_clip(room.intersect(&c.clip()));
+        widgets::selection(c, t, frame);
+        let cols = self.geo.cols as i32;
+        // Rows from one above to one below the screen, so a scroll never
+        // shows a gap at either edge.
+        for row in -1..=self.geo.rows as i32 {
+            for col in 0..cols {
+                let index = self.top as i32 + row * cols + col;
+                if index < 0 || index as usize >= self.shown.len() {
+                    continue;
+                }
+                let r = self.geo.tile_at(col, row);
+                let r = Rect::new(r.x + dx, r.y + offset, r.w, r.h);
+                let item = self.item(t, index as usize, false);
+                widgets::tile_content(c, t, r, &item, index as usize == self.selected);
+            }
         }
+        c.set_clip(old);
     }
 
     /// The row: the selected app's card in the middle, a neighbour either
@@ -1741,12 +1769,12 @@ mod tests {
     ];
 
     #[test]
-    fn grid_right_from_the_last_tile_of_a_page_turns_the_page() {
+    fn grid_right_from_the_last_tile_of_a_row_scrolls_one_row() {
         let mut h = home(&TEN, Layout::Grid);
         h.select(7);
         assert_eq!(h.top, 0);
         h.move_by(1, 0, 0);
-        assert_eq!((h.selected, h.top), (8, 8));
+        assert_eq!((h.selected, h.top), (8, 4), "the old bottom row stays");
     }
 
     #[test]
@@ -1754,11 +1782,13 @@ mod tests {
         let mut h = home(&TEN, Layout::Grid);
         h.select(7);
         h.move_by(0, 1, 0);
-        assert_eq!(h.selected, 9, "row three has only two tiles");
+        assert_eq!((h.selected, h.top), (9, 4), "row three has only two tiles");
         h.move_by(0, 1, 0);
         assert_eq!(h.selected, 9, "nothing below");
         h.move_by(0, -1, 0);
-        assert_eq!(h.selected, 5);
+        assert_eq!((h.selected, h.top), (5, 4), "up stays on the scrolled rows");
+        h.move_by(0, -1, 0);
+        assert_eq!((h.selected, h.top), (1, 0));
     }
 
     #[test]
@@ -1775,7 +1805,7 @@ mod tests {
     }
 
     #[test]
-    fn a_drag_scrolls_the_list_by_rows_and_the_grid_by_pages() {
+    fn a_drag_scrolls_the_list_and_the_grid_by_rows() {
         let mut h = home(&TEN, Layout::List);
         // Three rows on screen: four on, the selection is pushed along.
         assert!(h.scroll_to(0, 4));
@@ -1788,12 +1818,15 @@ mod tests {
         assert_eq!((h.top, h.selected), (0, 2));
         assert!(!h.scroll_to(0, -1), "nothing above the first");
         let mut g = home(&TEN, Layout::Grid);
-        let per = g.per_screen();
+        let cols = g.geo.cols;
         g.select(1);
         assert!(g.scroll_to(0, 1));
-        assert_eq!((g.top, g.selected), (per, (per + 1).min(9)));
-        g.scroll_to(per, 5);
-        assert_eq!(g.top, 9 / per * per, "the last page");
+        assert_eq!((g.top, g.selected), (cols, cols), "one row on, tile 1 left");
+        g.scroll_to(cols, 5);
+        assert_eq!(g.top, cols, "the last two rows");
+        g.scroll_to(cols, -5);
+        assert_eq!(g.top, 0);
+        assert!(!g.scroll_to(0, -1), "nothing above the first");
     }
 
     #[test]
@@ -1816,7 +1849,7 @@ mod tests {
     }
 
     #[test]
-    fn a_move_starts_a_glide_and_a_page_turn_starts_a_slide() {
+    fn a_move_starts_a_glide_and_a_row_scroll_starts_a_scroll() {
         let mut h = home(&TEN, Layout::Grid);
         h.move_by(1, 0, 1000);
         assert!(matches!(h.anim.unwrap().motion, Motion::Glide { .. }));
@@ -1825,10 +1858,7 @@ mod tests {
         assert!(h.anim.is_none());
         h.select(7);
         h.move_by(1, 0, 2000);
-        assert!(matches!(
-            h.anim.unwrap().motion,
-            Motion::Page { dir: 1, .. }
-        ));
+        assert!(matches!(h.anim.unwrap().motion, Motion::Scroll { .. }));
     }
 
     #[test]
@@ -1849,7 +1879,7 @@ mod tests {
         let mut h = home(&TEN, Layout::List);
         h.select(9);
         h.set_layout(Layout::Grid);
-        assert_eq!(h.top, 8);
+        assert_eq!(h.top, 4, "the last two rows, not a page of eight");
         h.set_layout(Layout::List);
         assert!(h.top <= 9 && 9 < h.top + 4);
     }

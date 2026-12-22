@@ -822,12 +822,13 @@ fn the_middle_and_back_buttons_are_esc_on_home() {
 }
 
 #[test]
-fn a_drag_scrolls_home_a_page_and_opens_nothing_and_a_short_one_still_clicks() {
+fn a_drag_scrolls_home_a_row_and_opens_nothing_and_a_short_one_still_clicks() {
     let t = theme();
-    let per = t.m.cols * t.m.rows;
+    let cols = t.m.cols;
+    let per = cols * t.m.rows;
     let s = many("swipe", per + 3);
     let (x, y) = tile(1);
-    let (_, y2) = tile(t.m.cols + 1);
+    let (_, y2) = tile(cols + 1);
     let up = y - (y2 - y) - 2;
     let keys = format!(
         "wait 600\npress {x} {y}\nmove {x} {}\nmove {x} {up}\nrelease {x} {up}\nwait 300\n\
@@ -835,10 +836,10 @@ fn a_drag_scrolls_home_a_page_and_opens_nothing_and_a_short_one_still_clicks() {
         y - 3
     );
     let (log, shell) = s.run(&keys);
-    let want = format!("a{:02} argv", per + 1);
+    let want = format!("a{cols:02} argv");
     assert!(
         log.contains(&want),
-        "the next page, its second tile: {log}\n{shell}"
+        "one row on, the first tile of the new top row: {log}\n{shell}"
     );
     assert_eq!(
         log.matches("argv").count(),

@@ -531,12 +531,14 @@ a folder leaves the folder where it is. A pin whose app or folder is gone
 is skipped.
 
 Three layouts, picked in the menu or Settings: a grid of tiles, a list of
-rows, or one row as stock's slider. The row puts the selected app's card in
-the middle, larger, with a neighbour either side and each name under its
-card. Left and Right slide it one card, Up and Down jump three, and 1, 2, 3
-open the left, middle and right card. It scrolls without end, as stock's
-does: past the last app comes the first. With too few apps to fill both
-sides, an app never shows twice.
+rows, or one row as stock's slider. The grid and the list scroll by rows:
+Down on the last visible row brings the next row in and keeps the one
+above. The row puts the selected app's card in the middle, larger, with a
+neighbour either side and each name under its card. Left and Right slide it
+one card, Up and Down jump three, and 1, 2, 3 open the left, middle and
+right card. It scrolls without end, as stock's does: past the last app
+comes the first. With too few apps to fill both sides, an app never shows
+twice.
 
 Sort, in the menu or Settings > Appearance > Home sort, orders what isn't
 pinned, on home and in each folder.

@@ -311,7 +311,7 @@ one. On M5's driver, and on stock M5 OS, there is no mouse.
   press. A press on search's "Esc cancel" leaves it.
 - **Drags.** On home, the switcher and the notifications, a press that
   moves past 6 px (`theme::DRAG_SLOP`) scrolls, mouse or finger: the list,
-  the grid a page, the row and the switcher's strip a card for each one
+  the grid a row, the row and the switcher's strip a card for each one
   the pointer passes, and the release opens nothing. It moves at most once
   a panel refresh and stops where the pointer lets go: there is no fling.
   Over an app the moves go to it, and the SDK decides (`sdk.md`).
