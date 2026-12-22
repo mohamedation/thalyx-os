@@ -1,10 +1,10 @@
 //! Starting `thalyx-mediad` and talking to it, as an SDK sidecar.
 
 use crate::proto::{Cmd, Event};
-use thalyx_app::frames::Ring;
-use thalyx_app::sidecar::{self, Env, Link, Sidecar};
 use std::io;
 use std::os::fd::RawFd;
+use thalyx_app::frames::Ring;
+use thalyx_app::sidecar::{self, Env, Link, Sidecar};
 
 pub const FD_ENV: &str = "THALYX_MEDIAD_FD";
 pub const RING_ENV: &str = "THALYX_MEDIAD_RING";

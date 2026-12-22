@@ -2,9 +2,9 @@
 //! the about file's SHA-256 when it has one, and kept in a small cache in
 //! ~/.cache. M5 pins none: those must be the screen's size.
 
+use std::path::{Path, PathBuf};
 use thalyx_core::store;
 use thalyx_ui::image::png_size;
-use std::path::{Path, PathBuf};
 
 /// A screenshot is the panel's size.
 const SCREEN: (u32, u32) = (320, 170);

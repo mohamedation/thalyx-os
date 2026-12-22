@@ -1,12 +1,12 @@
 //! The camera over the fake helper: what a press does on the card, and what
 //! a pause lets go of.
 
+use std::path::PathBuf;
+use std::sync::{Mutex, MutexGuard};
 use thalyx_app::testing::Driver;
 use thalyx_camera::app::Camera;
 use thalyx_camera::files::{self, Kind};
 use thalyx_camera::helper::Source;
-use std::path::PathBuf;
-use std::sync::{Mutex, MutexGuard};
 
 /// One test at a time: each app reaps with `waitpid(-1)`, so in one process
 /// a test could take another's helper, even one std is still spawning.

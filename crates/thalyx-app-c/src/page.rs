@@ -5,13 +5,15 @@ use crate::abi::{self, KeyC, PointerC, StepC, Str, versioned};
 use crate::bars::{BarsH, CommandsH};
 use crate::cx::CxH;
 use crate::ui::UiH;
-use thalyx_app::embed;
-use thalyx_app::{Answer, Bars, Commands, Cx, Job, JobEvent, Key, Page, Pointer, Step, Timer, Tone};
-use thalyx_app::{Ui, Watch};
 use std::cell::RefCell;
 use std::ffi::c_void;
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
+use thalyx_app::embed;
+use thalyx_app::{
+    Answer, Bars, Commands, Cx, Job, JobEvent, Key, Page, Pointer, Step, Timer, Tone,
+};
+use thalyx_app::{Ui, Watch};
 
 type User = *mut c_void;
 type TextHook = Option<unsafe extern "C" fn(User, *mut Text)>;

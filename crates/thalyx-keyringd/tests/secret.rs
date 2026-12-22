@@ -605,10 +605,16 @@ fn the_keyring_app_lists_names_and_reveals_after_the_password() {
     );
     // Reveal: the password, even with the vault open, then the secret.
     assert_eq!(t.get(&app, &item).unwrap_err(), IS_LOCKED);
-    let p = t.ok(&app, ROOT, THALYX, "Reveal", vec![Value::path(item.clone())])[0]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let p = t.ok(
+        &app,
+        ROOT,
+        THALYX,
+        "Reveal",
+        vec![Value::path(item.clone())],
+    )[0]
+    .as_str()
+    .unwrap()
+    .to_string();
     t.ok(&app, &p, PROMPT, "Prompt", vec![Value::str("")]);
     let Some(Ask::Password { id, reason, .. }) = t.asks().first().cloned() else {
         panic!()

@@ -5,10 +5,10 @@
 //! `quit`, on a hang-up, and when the app dies.
 
 use crate::proto::{Cmd, Event};
-use thalyx_app::frames::Ring;
-use thalyx_app::sidecar::{self, Env, Link, Sidecar};
 use std::io;
 use std::path::PathBuf;
+use thalyx_app::frames::Ring;
+use thalyx_app::sidecar::{self, Env, Link, Sidecar};
 
 /// Where the helper finds its end of the link and the ring: fd numbers.
 pub const FD_ENV: &str = "THALYX_CAMD_FD";

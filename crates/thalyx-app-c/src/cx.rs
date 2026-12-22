@@ -2,10 +2,10 @@
 
 use crate::abi::{self, Str, versioned};
 use crate::page::{CPage, VTable};
-use thalyx_app::embed;
-use thalyx_app::{Cx, Dialog};
 use std::ffi::{c_int, c_void};
 use std::path::Path;
+use thalyx_app::embed;
+use thalyx_app::{Cx, Dialog};
 
 /// A handle on the `Cx` of the hook running now, and room for the strings
 /// it hands out.
@@ -61,7 +61,11 @@ macro_rules! with_cx {
 /// # Safety
 /// `h` is the hook's handle; `vt` and `user` as `thalyx_run`'s.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn thalyx_cx_push(h: *mut CxH, vt: *const VTable, user: *mut c_void) -> c_int {
+pub unsafe extern "C" fn thalyx_cx_push(
+    h: *mut CxH,
+    vt: *const VTable,
+    user: *mut c_void,
+) -> c_int {
     // SAFETY: the app's vtable, as documented.
     let page = unsafe { CPage::new(vt, user) };
     // SAFETY: the hook's handle.

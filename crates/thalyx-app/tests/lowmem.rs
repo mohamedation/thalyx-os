@@ -1,10 +1,10 @@
 //! Low memory and network changes reach every page on the stack, the one
 //! on top first.
 
-use thalyx_app::testing::Driver;
-use thalyx_app::{Cx, Key, Page, Ui};
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::testing::Driver;
+use thalyx_app::{Cx, Key, Page, Ui};
 
 struct Cached {
     name: &'static str,

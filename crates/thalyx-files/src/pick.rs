@@ -1,8 +1,8 @@
 //! Files as the file chooser: what an app asked for through the portal
 //! (`docs/portal.md`), and the filters it named.
 
-use thalyx_core::mime;
 use std::path::PathBuf;
+use thalyx_core::mime;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {

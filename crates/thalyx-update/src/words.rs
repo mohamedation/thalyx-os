@@ -159,7 +159,10 @@ mod tests {
     #[test]
     fn versions_read_short() {
         assert_eq!(short_version("0.5.0+202611221733.35a14dd"), "0.5.0");
-        assert_eq!(short_version("6.18.60-1+rpt1+m5.a3fd3e8+thalyx1"), "6.18.60");
+        assert_eq!(
+            short_version("6.18.60-1+rpt1+m5.a3fd3e8+thalyx1"),
+            "6.18.60"
+        );
         assert_eq!(short_version("2.41-12+deb13u5"), "2.41-12+deb13u5");
         assert_eq!(short_version("1:9.2p1-2"), "1:9.2p1-2");
         assert_eq!(versions(&pkg("x", "", "1.2-3")), "new 1.2-3");

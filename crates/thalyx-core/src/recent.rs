@@ -285,7 +285,8 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let home = std::env::temp_dir().join(format!("thalyx-recent-{name}-{}", std::process::id()));
+        let home =
+            std::env::temp_dir().join(format!("thalyx-recent-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(home.join(".local/share")).unwrap();
         home

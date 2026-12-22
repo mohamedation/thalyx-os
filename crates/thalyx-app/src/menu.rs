@@ -4,11 +4,11 @@
 
 use crate::command::{Command, Commands, Hit, Kind, Step};
 use crate::hit::{HitMap, Target};
+use std::cell::Cell;
 use thalyx_core::keys::{Key as RawKey, Nav, State, code};
 use thalyx_ui::marquee::Marquee;
 use thalyx_ui::widgets::{self, Trailing};
 use thalyx_ui::{Canvas, Rect, Theme};
-use std::cell::Cell;
 
 /// Ids of the rows the SDK adds. Pages keep their ids below these.
 pub(crate) const HELP: u32 = u32::MAX - 1;

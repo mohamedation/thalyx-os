@@ -6,8 +6,8 @@
 //!
 //! Run it under two names and it is two apps to the keyring.
 
-use thalyx_dbus::{Conn, Kind, Message, Value, bus};
 use std::time::{Duration, Instant};
+use thalyx_dbus::{Conn, Kind, Message, Value, bus};
 
 const S: &str = "org.freedesktop.secrets";
 const R: &str = "/org/freedesktop/secrets";

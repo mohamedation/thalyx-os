@@ -15,6 +15,7 @@
 
 use crate::tree::{ConId, Layout};
 use crate::tv::WindowId;
+use std::rc::Rc;
 use thalyx_core::status::Net;
 use thalyx_ui::canvas::Canvas;
 use thalyx_ui::color::Color;
@@ -24,7 +25,6 @@ use thalyx_ui::icon::{self, IconSize};
 use thalyx_ui::image::Image;
 use thalyx_ui::theme::{TV, Theme};
 use thalyx_ui::widgets::{self, LOGO};
-use std::rc::Rc;
 
 const TEXT: Font = TV.text;
 const TEXT_BOLD: Font = TV.text_bold;

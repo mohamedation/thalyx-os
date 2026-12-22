@@ -1,10 +1,10 @@
 //! A long stopping list with marked rows: paging, ends, and the design lint
 //! on every palette. A dialog with a long value shows its tail.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::Cell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 const ASK: u32 = 1;
 

@@ -1,10 +1,10 @@
 //! App icons from the pack, decoded only for rows near the selection and
 //! kept in a small cache: a 20 px icon is about 1 KB.
 
-use thalyx_app::gfx::image::Image;
-use thalyx_core::store::Icons;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::gfx::image::Image;
+use thalyx_core::store::Icons;
 
 const KEEP: usize = 24;
 

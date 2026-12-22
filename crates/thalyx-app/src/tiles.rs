@@ -19,9 +19,9 @@
 //! assert_eq!(shown, (0..12).collect::<Vec<_>>());
 //! ```
 
+use std::cell::Cell;
 use thalyx_ui::Rect;
 use thalyx_ui::theme::Metrics;
-use std::cell::Cell;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Tiles {

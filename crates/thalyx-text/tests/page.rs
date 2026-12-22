@@ -1,9 +1,9 @@
 //! The editor page driven by keys, in virtual time.
 
+use std::path::{Path, PathBuf};
 use thalyx_app::portal::PickMode;
 use thalyx_app::testing::Driver;
 use thalyx_text::app::{Editor, KeyModel, Options};
-use std::path::{Path, PathBuf};
 
 fn temp(name: &str, text: &[u8]) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("thalyx-text-page-{}", std::process::id()));

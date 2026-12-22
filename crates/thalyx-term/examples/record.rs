@@ -4,9 +4,9 @@
 //! saves every byte to OUT. The terminal answers the program's queries, so
 //! it sees what it would see in thalyx-term.
 
+use std::time::{Duration, Instant};
 use thalyx_term::pty::Pty;
 use thalyx_term::vt::Vt;
-use std::time::{Duration, Instant};
 
 fn pump(p: &Pty, vt: &mut Vt, ms: u64, out: &mut Vec<u8>) {
     let end = Instant::now() + Duration::from_millis(ms);

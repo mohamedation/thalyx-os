@@ -1,12 +1,12 @@
 //! System sounds: the SDK asks the shell for them over the link as keys
 //! move, choose and go back, and an app asks for its own.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
-use thalyx_core::config::key;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
+use thalyx_core::config::key;
 
 struct Menu {
     list: List,
@@ -123,7 +123,8 @@ fn turned_off_they_stop_at_once_and_after_a_resume() {
     d.keys("x");
     d.heard();
     d.pause();
-    thalyx_core::config::Config::update(&path.borrow(), |c| c.set_bool(key::SOUNDS, false)).unwrap();
+    thalyx_core::config::Config::update(&path.borrow(), |c| c.set_bool(key::SOUNDS, false))
+        .unwrap();
     d.resume().keys("x");
     assert!(d.heard().iter().all(|m| !m.starts_with("sound")));
 }

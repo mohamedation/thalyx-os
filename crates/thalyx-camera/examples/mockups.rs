@@ -5,11 +5,11 @@
 //!
 //! As a test it draws every scene under the design lint.
 
+use std::path::{Path, PathBuf};
+use std::time::{Duration, UNIX_EPOCH};
 use thalyx_app::testing::Driver;
 use thalyx_camera::app::Camera;
 use thalyx_camera::helper::Source;
-use std::path::{Path, PathBuf};
-use std::time::{Duration, UNIX_EPOCH};
 
 /// A folder of earlier shots, a few minutes apart.
 fn fixtures(name: &str) -> PathBuf {

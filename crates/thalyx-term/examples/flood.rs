@@ -2,8 +2,8 @@
 //! file would, and reports the parse rate and what history holds.
 //! `cargo run --release -p thalyx-term --example flood`
 
-use thalyx_term::vt::Vt;
 use std::time::Instant;
+use thalyx_term::vt::Vt;
 
 fn main() {
     let mut chunk = Vec::new();

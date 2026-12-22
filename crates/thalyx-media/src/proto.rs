@@ -4,8 +4,8 @@
 //! one (`%XX`), so tabs and any byte in a name survive. docs/media.md has
 //! the list.
 
-use thalyx_app::sidecar::{path_field, path_of};
 use std::path::PathBuf;
+use thalyx_app::sidecar::{path_field, path_of};
 
 /// The protocol version both sides send in `hello`. 2: paths are escaped.
 pub const VERSION: &str = "2";

@@ -15,9 +15,9 @@
 //!   (pulled without Eject) and removes empty folders. It prints `gone
 //!   NAME` for each.
 
-use thalyx_core::drives::{self, Drive, Mount, Verdict};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use thalyx_core::drives::{self, Drive, Mount, Verdict};
 
 const USER_UID: u32 = 1000;
 const SYS: &str = "/sys";

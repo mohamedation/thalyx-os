@@ -7,9 +7,9 @@
 #[allow(dead_code)]
 mod fake;
 
+use std::path::PathBuf;
 use thalyx_app::testing::Driver;
 use thalyx_keyring::app::Home;
-use std::path::PathBuf;
 
 /// A keyring with a few apps' secrets in it.
 fn filled(name: &str) -> fake::Fake {

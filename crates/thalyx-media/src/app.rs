@@ -15,6 +15,8 @@ use crate::helper::{Helper, Source};
 use crate::mpris;
 use crate::proto::{Cmd, Event, Fail, Flags, Info, Kind, PlayState, Tags};
 use crate::resume::Resume;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use thalyx_app::media::{self, AskQueue, Picture, PictureView, SeekBar, Thumb, Viewer};
 use thalyx_app::prelude::*;
 use thalyx_app::watch::{Changes, DirWatch};
@@ -22,8 +24,6 @@ use thalyx_app::{Pick, PickSpec, Post};
 use thalyx_ui::icon::{self, IconSize};
 use thalyx_ui::theme::Metrics;
 use thalyx_ui::{Rect, widgets};
-use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
 
 pub mod key {
     pub const SORT: &str = "thalyx.media.sort";

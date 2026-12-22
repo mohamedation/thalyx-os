@@ -596,8 +596,8 @@ fn bt_classic(on: bool) -> Result<(), String> {
 
 /// Builds the USB keyboard, binds it, and holds it until stdin closes.
 fn usb_hid_hold() -> Result<(), String> {
-    use thalyx_core::hidgadget::{self, Real};
     use std::os::fd::AsRawFd;
+    use thalyx_core::hidgadget::{self, Real};
     if !fd_is_socket(1) {
         return Err("usb-hid hold wants a socket on stdout".into());
     }
@@ -1605,7 +1605,9 @@ mod tests {
             Some(Verb::StoreInstall(Mirror::Auto, vec!["acidzero".into()]))
         );
         assert_eq!(
-            parse(&args("store-install acidzero=1:0.2.0~rc1+thalyx-1 acidzero")),
+            parse(&args(
+                "store-install acidzero=1:0.2.0~rc1+thalyx-1 acidzero"
+            )),
             Some(Verb::StoreInstall(
                 Mirror::Auto,
                 vec!["acidzero=1:0.2.0~rc1+thalyx-1".into()]

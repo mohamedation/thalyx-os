@@ -1,10 +1,10 @@
 //! A pointer in Text: a press puts the cursor on the character drawn
 //! there, and the wheel scrolls with the cursor along.
 
+use std::path::{Path, PathBuf};
 use thalyx_app::Target;
 use thalyx_app::testing::Driver;
 use thalyx_text::app::{Editor, KeyModel, Options};
-use std::path::{Path, PathBuf};
 
 fn temp(name: &str, text: &[u8]) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("thalyx-text-pointer-{}", std::process::id()));

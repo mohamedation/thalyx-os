@@ -5,15 +5,15 @@
 //! Alone in its own test binary: it changes PATH, and the SDK reaps every
 //! child of the process.
 
-use thalyx_app::Watch;
-use thalyx_app::helper::{Held, HeldEvent};
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::os::fd::{AsRawFd, OwnedFd};
 use std::os::unix::fs::PermissionsExt;
 use std::rc::Rc;
+use thalyx_app::Watch;
+use thalyx_app::helper::{Held, HeldEvent};
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 /// One line, then: 10 without a password, 11 for a wrong one, and for
 /// "secret" a greeting on the socket, then the page's next line logged.

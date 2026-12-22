@@ -6,13 +6,13 @@
 
 use crate::page::Page;
 use crate::runtime::Runtime;
+use std::path::PathBuf;
 use thalyx_core::evdev;
 use thalyx_core::link::Link;
 use thalyx_core::rt::{self, Signals};
 use thalyx_core::script::{Script, Step};
 use thalyx_ui::display::{Display, Frames};
 use thalyx_ui::fb::{self, Framebuffer};
-use std::path::PathBuf;
 
 /// How an app runs. [`run`] takes the default.
 #[derive(Clone, Copy, Debug)]

@@ -13,11 +13,11 @@
 //! that starts after that loses most of its first sound unless silence
 //! comes first: 50 ms of it was enough.
 
-use thalyx_core::sound::{RATE, Sound};
 use std::collections::HashMap;
 use std::io::Write;
 use std::os::fd::AsRawFd;
 use std::process::{Child, ChildStdin, Command, Stdio};
+use thalyx_core::sound::{RATE, Sound};
 
 /// How long the stream stays open after a sound: keys closer than this
 /// sound at once.

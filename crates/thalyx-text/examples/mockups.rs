@@ -3,9 +3,9 @@
 //!
 //!     cargo run -p thalyx-text --example mockups
 
+use std::path::{Path, PathBuf};
 use thalyx_app::testing::Driver;
 use thalyx_text::app::{Editor, KeyModel, Options};
-use std::path::{Path, PathBuf};
 
 const RUST: &str = r#"//! A tiny cache for decoded icons.
 

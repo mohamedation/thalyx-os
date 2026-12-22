@@ -9,6 +9,8 @@
 use crate::files::{self, Kind, Shot};
 use crate::helper::{Helper, Source};
 use crate::proto::{Cmd, Event, Fault, Mode, Playing, State, VideoSize};
+use std::collections::HashMap;
+use std::path::PathBuf;
 use thalyx_app::Slider;
 use thalyx_app::media::{
     self, AskQueue, Picture, PictureView, SeekBar, Thumb, Viewer, clock, plate, plate_text,
@@ -20,8 +22,6 @@ use thalyx_ui::theme::{
     CONTROL_PLATE, FINDER_GRID, Metrics, ON_PICTURE, PANEL_OFF, PICTURE_PLATE, SHUTTER_FLASH,
 };
 use thalyx_ui::{Canvas, Color, Rect, Theme, widgets};
-use std::collections::HashMap;
-use std::path::PathBuf;
 
 pub mod key {
     pub const MODE: &str = "thalyx.camera.mode";
@@ -1742,7 +1742,8 @@ impl Page for Camera {
         c.add(Command::choice(VIDEO, "Size", size).enabled(video_ok));
         c.add(Command::toggle(MIC, "Sound", self.mic).enabled(video_ok));
         c.add(
-            Command::choice(MIC_SOURCE, "Microphone", self.mic_label()).enabled(self.mic && video_ok),
+            Command::choice(MIC_SOURCE, "Microphone", self.mic_label())
+                .enabled(self.mic && video_ok),
         );
         c.group("Camera");
         let hz = if self.flicker60 { "60 Hz" } else { "50 Hz" };

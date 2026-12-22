@@ -2,11 +2,11 @@
 //! takes its place in the flow, draws in the theme's roles, marks its spots
 //! for a pointer and hears keys, and two of it share a page.
 
+use std::cell::Cell;
+use std::rc::Rc;
 use thalyx_app::gfx::Rect;
 use thalyx_app::prelude::*;
 use thalyx_app::testing::Driver;
-use std::cell::Cell;
-use std::rc::Rc;
 
 /// A number with a minus and a plus: Left and Right step it, and so does a
 /// press on either sign.

@@ -1,10 +1,10 @@
 //! The page over the fake helper: a file given on the command line opens,
 //! the arrows move through its folder, and nothing wakes while it rests.
 
+use std::path::PathBuf;
 use thalyx_app::testing::Driver;
 use thalyx_media::app::Media;
 use thalyx_media::helper::Source;
-use std::path::PathBuf;
 
 fn home(name: &str) -> PathBuf {
     let h = std::env::temp_dir().join(format!("thalyx-media-flow-{}-{name}", std::process::id()));
@@ -276,8 +276,8 @@ fn the_grid_and_a_paused_video_rest_and_a_slideshow_keeps_awake_only_while_it_ru
 
 #[test]
 fn the_helper_lets_go_of_a_picture_once_nothing_shows_it() {
-    use thalyx_media::fake::forgotten;
     use std::time::{Duration, SystemTime};
+    use thalyx_media::fake::forgotten;
     let h = home("forget");
     let trip = h.join("Pictures/Trip");
     std::fs::create_dir_all(&trip).unwrap();

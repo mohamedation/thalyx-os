@@ -37,14 +37,6 @@ pub use command::{Command, Commands, Hit, Step};
 pub use dialog::{Answer, Dialog};
 pub use field::{Edit, TextField};
 pub use form::Form;
-/// Where a raw key moves the selection, from [`RawKey::nav`].
-pub use thalyx_core::keys::Nav;
-/// A key event as [`Page::raw`] gets it.
-pub use thalyx_core::keys::{Key as RawKey, State as KeyState};
-/// System sounds, for [`Cx::sound`].
-pub use thalyx_core::sound::Sound;
-/// What a toast or a top-bar word says about itself.
-pub use thalyx_ui::theme::Tone;
 pub use hit::{Pointer, PointerKind, Target};
 pub use key::{Key, codes};
 pub use list::{Action, Grid, List, Row, Scroll, cycle};
@@ -54,6 +46,14 @@ pub use run::{Options, run, run_with};
 pub use search::Search;
 pub use slider::Slider;
 pub use steps::Steps;
+/// Where a raw key moves the selection, from [`RawKey::nav`].
+pub use thalyx_core::keys::Nav;
+/// A key event as [`Page::raw`] gets it.
+pub use thalyx_core::keys::{Key as RawKey, State as KeyState};
+/// System sounds, for [`Cx::sound`].
+pub use thalyx_core::sound::Sound;
+/// What a toast or a top-bar word says about itself.
+pub use thalyx_ui::theme::Tone;
 pub use tiles::Tiles;
 pub use ui::{Header, KeyHint, Size, Ui};
 

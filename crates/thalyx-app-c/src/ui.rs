@@ -2,10 +2,10 @@
 
 use crate::abi::{self, RectC, Str, versioned_slice};
 use crate::widgets::{FieldH, GridH, ListH, ScrollH};
+use std::borrow::Cow;
 use thalyx_app::gfx::widgets::{AppItem, Visual};
 use thalyx_app::gfx::{Color, Font, Theme};
 use thalyx_app::{KeyHint, Row, Target, Ui};
-use std::borrow::Cow;
 
 /// A `Ui` as C sees it: never built, only pointed at.
 pub struct UiH {

@@ -94,5 +94,8 @@ fn locked_then_unlocked_from_the_app() {
         thalyx_keyring::backend::State::Locked
     );
     step(&mut d, "6");
-    assert_eq!(kr.borrow_mut().state(), thalyx_keyring::backend::State::Open);
+    assert_eq!(
+        kr.borrow_mut().state(),
+        thalyx_keyring::backend::State::Open
+    );
 }

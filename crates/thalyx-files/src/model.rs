@@ -1,7 +1,7 @@
 //! What a side shows: where it is, what is there, and how it is sorted.
 
-use thalyx_core::mime;
 use std::path::{Path, PathBuf};
+use thalyx_core::mime;
 
 /// A folder's listing stops here, with a row that says so: a bigger folder
 /// costs more memory than a phone-sized screen can show.

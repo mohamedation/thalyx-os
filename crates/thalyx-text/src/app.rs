@@ -16,6 +16,9 @@ use crate::recent::Recent;
 use crate::view::{self, Glyph};
 use crate::warm;
 use crate::watch::{Change, FileWatch};
+use std::cell::{Cell, RefCell};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
 use thalyx_app::prelude::*;
 use thalyx_app::{Pick, PickSpec, RawKey};
 use thalyx_core::keys::{Nav, State, code};
@@ -24,9 +27,6 @@ use thalyx_ui::color::mix;
 use thalyx_ui::theme;
 use thalyx_ui::widgets;
 use thalyx_ui::{Rect, Theme};
-use std::cell::{Cell, RefCell};
-use std::path::{Path, PathBuf};
-use std::time::Instant;
 
 /// Settings, in the shared config.
 mod key {

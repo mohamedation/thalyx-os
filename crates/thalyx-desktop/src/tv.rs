@@ -4,8 +4,8 @@
 
 use crate::menu::Entry;
 use crate::session::Mode;
-pub use thalyx_wayland::{Window, WindowId};
 use std::os::fd::RawFd;
+pub use thalyx_wayland::{Window, WindowId};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Phase {

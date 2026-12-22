@@ -6,8 +6,8 @@
 //! PSI needs `psi=1` on the kernel command line. Without it there is no
 //! `/proc/pressure/memory`, and the monitor is quiet.
 
-use thalyx_dbus::{Message, Value};
 use std::os::fd::{AsRawFd, OwnedFd};
+use thalyx_dbus::{Message, Value};
 
 pub const IFACE: &str = "org.freedesktop.portal.MemoryMonitor";
 pub const VERSION: u32 = 1;

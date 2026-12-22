@@ -16,9 +16,9 @@
 //! thalyx-base marks every migration it ships done, since a new image has
 //! them already (docs/updates.md).
 
-use thalyx_core::update;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use thalyx_core::update;
 
 pub const DIR: &str = "/usr/share/thalyx/migrations";
 

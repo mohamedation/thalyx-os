@@ -1,13 +1,13 @@
 //! Files as the file chooser: what it hands back for each kind of question.
 
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
 use thalyx_app::secret::Keyring;
 use thalyx_app::testing::Driver;
 use thalyx_files::app::{Files, Options, Picker};
 use thalyx_files::fake::Fake;
 use thalyx_files::pick::{Filter, Mode, Pattern, Spec};
-use std::cell::RefCell;
-use std::path::PathBuf;
-use std::rc::Rc;
 
 type Answer = Rc<RefCell<Option<Option<Vec<PathBuf>>>>>;
 

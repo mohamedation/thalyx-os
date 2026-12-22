@@ -3,11 +3,11 @@
 //! the system's sftp-server with no network. Tests whose tool is missing
 //! say so and pass.
 
+use std::path::{Path, PathBuf};
 use thalyx_files::child::Child;
 use thalyx_files::engine::{Ask, Engine, Event, Id, Request};
 use thalyx_files::model::{Kind, Loc};
 use thalyx_files::servers::{Proto, Server};
-use std::path::{Path, PathBuf};
 
 struct Tmp(PathBuf);
 

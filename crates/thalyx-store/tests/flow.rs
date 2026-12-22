@@ -5,10 +5,10 @@
 //! child processes, and the idle Store doesn't wake. Alone in its own test
 //! binary: it sets PATH and the Store's folders.
 
+use std::os::unix::fs::PermissionsExt;
 use thalyx_app::testing::Driver;
 use thalyx_core::store::{About, App, Catalog, Flags, Icons, Pinned};
 use thalyx_store::app::Store;
-use std::os::unix::fs::PermissionsExt;
 
 /// Installs need the password; the first call has none.
 const PKEXEC: &str = r#"#!/bin/sh

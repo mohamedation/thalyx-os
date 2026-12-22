@@ -5,16 +5,19 @@
 //!
 //! As a test it draws every scene under the design lint.
 
+use std::path::{Path, PathBuf};
+use std::time::{Duration, UNIX_EPOCH};
 use thalyx_app::testing::Driver;
 use thalyx_media::app::Media;
 use thalyx_media::helper::Source;
-use std::path::{Path, PathBuf};
-use std::time::{Duration, UNIX_EPOCH};
 
 /// A home with pictures, videos and an album. The fake helper paints each
 /// file by its name.
 fn home(name: &str) -> PathBuf {
-    let h = std::env::temp_dir().join(format!("thalyx-media-mockups-{}-{name}", std::process::id()));
+    let h = std::env::temp_dir().join(format!(
+        "thalyx-media-mockups-{}-{name}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&h);
     let base = 1_795_430_000u64;
     let mut n = 0u64;

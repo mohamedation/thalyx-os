@@ -2,12 +2,12 @@
 //! again, the music goes on from the next song, and a helper that dies
 //! whatever it is asked is started only a few times.
 
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use thalyx_app::testing::Driver;
 use thalyx_media::app::Media;
 use thalyx_media::fake::crashes;
 use thalyx_media::helper::Source;
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 
 /// Every Driver reaps any child with waitpid(-1): one test at a time, so
 /// none takes another's helper.

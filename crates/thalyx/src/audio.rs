@@ -20,8 +20,8 @@
 //! WirePlumber's state file. The image turns off restoring saved targets,
 //! so a new stream never lands on a live parked sink.
 
-use thalyx_core::{child, procfs};
 use std::process::Command;
+use thalyx_core::{child, procfs};
 
 const PREFIX: &str = "thalyx-parked-";
 /// About 170 ms at 48 kHz: six graph cycles a second while parked.

@@ -5,10 +5,10 @@
 
 use crate::engine::{Engine, Event, Id, Request};
 use crate::proto::{self, Conn};
-use thalyx_app::helper::{Held, HeldEvent};
-use thalyx_app::{Answer, Cx, Watch};
 use std::collections::BTreeSet;
 use std::os::fd::RawFd;
+use thalyx_app::helper::{Held, HeldEvent};
+use thalyx_app::{Answer, Cx, Watch};
 
 pub struct Root {
     held: Option<Held>,

@@ -4,9 +4,9 @@
 #[cfg(target_os = "linux")]
 #[test]
 fn an_app_in_its_sandbox_keeps_its_files_and_reaches_nothing_else() {
-    use thalyx_core::sandbox::{self, BWRAP, Grants, Host};
     use std::path::Path;
     use std::process::Command;
+    use thalyx_core::sandbox::{self, BWRAP, Grants, Host};
 
     // A container masks parts of /proc, and then refuses a fresh one.
     let works = Command::new(BWRAP)

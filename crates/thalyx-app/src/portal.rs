@@ -2,9 +2,9 @@
 //! file with [`Cx::pick`](crate::Cx::pick), and Files answering as the
 //! chooser.
 
-use thalyx_dbus::{Conn, Kind, Message, Ty, Value};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
+use thalyx_dbus::{Conn, Kind, Message, Ty, Value};
 
 const NAME: &str = "org.freedesktop.portal.Desktop";
 const PATH: &str = "/org/freedesktop/portal/desktop";
@@ -246,8 +246,8 @@ impl Client {
     /// The chooser is told so it goes; no reply is waited for.
     pub(crate) fn forget(&mut self, from: usize) {
         for w in split_off(&mut self.waiting, |w| w.owner >= from) {
-            let m =
-                Message::call(NAME, &w.path, REQUEST, "Close").flags(thalyx_dbus::message::NO_REPLY);
+            let m = Message::call(NAME, &w.path, REQUEST, "Close")
+                .flags(thalyx_dbus::message::NO_REPLY);
             if self.conn.send(m).is_err() {
                 self.dead = true;
             }

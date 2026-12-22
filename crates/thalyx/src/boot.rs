@@ -6,12 +6,12 @@
 // Off Linux only `--sim` runs.
 #![cfg_attr(not(target_os = "linux"), allow(dead_code))]
 
+use std::path::Path;
 use thalyx_core::rt;
 use thalyx_ui::canvas::Canvas;
 use thalyx_ui::geom::Rect;
 use thalyx_ui::theme::Theme;
 use thalyx_ui::widgets;
-use std::path::Path;
 
 #[cfg(test)]
 mod firmware;

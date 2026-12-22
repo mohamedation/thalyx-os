@@ -21,7 +21,8 @@ const TOOLS: &[&str] = &[
 pub fn stub_tools() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let dir = std::env::temp_dir().join(format!("thalyx-settings-tools-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("thalyx-settings-tools-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for t in TOOLS {
             let p = dir.join(t);

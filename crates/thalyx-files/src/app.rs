@@ -10,11 +10,11 @@ use crate::pick::{Mode, Spec};
 use crate::root::Root;
 use crate::servers::{self, Proto, Server};
 use crate::words;
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::path::{Path, PathBuf};
 use thalyx_app::Handler;
 use thalyx_app::prelude::*;
 use thalyx_app::secret::{Keyring, Lookup};
-use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
-use std::path::{Path, PathBuf};
 
 // Commands.
 const CMD_MARK: u32 = 1;

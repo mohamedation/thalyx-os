@@ -9,10 +9,10 @@
 //! Rust app the others are held to. A missing compiler or python3 skips
 //! its language with a line that says so.
 
-use thalyx_app::prelude::*;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command as Proc, Stdio};
+use thalyx_app::prelude::*;
 
 const HELLO_KEYS: &str = "down esc\nwait 800\nup esc\n";
 const TOUR_KEYS: &str = "wait 400\n5\n5\nn\ndown\nenter\ntype Bob\nenter\nwait 100\n";

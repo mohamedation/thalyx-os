@@ -2,10 +2,10 @@
 //! the menu, settings change in place, actions close it, and the keys run
 //! the same commands.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 const SIZE: u32 = 1;
 const NIGHT: u32 = 2;

@@ -1,11 +1,11 @@
 //! Watched fds, the write queue and raw keys, through the test driver.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
-use thalyx_app::{KeyState, RawKey};
 use std::cell::RefCell;
 use std::os::fd::RawFd;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
+use thalyx_app::{KeyState, RawKey};
 
 fn pipe() -> (RawFd, RawFd) {
     let mut fds = [0; 2];

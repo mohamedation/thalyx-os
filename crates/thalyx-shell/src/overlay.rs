@@ -237,7 +237,8 @@ mod tests {
     use thalyx_ui::display::Frames;
 
     fn frames(name: &str, composited: bool) -> (Frames, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("thalyx-overlay-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("thalyx-overlay-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let d = if composited {
             Frames::composited(dir.clone(), 8, 4)

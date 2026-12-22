@@ -4,6 +4,7 @@
 //!
 //!     cargo run -p thalyx-ui --example updates
 
+use std::path::PathBuf;
 use thalyx_ui::font::Font;
 use thalyx_ui::snapshot::write_png;
 use thalyx_ui::theme::{self, Theme, Tone};
@@ -12,7 +13,6 @@ use thalyx_ui::widgets::{
     soft, text_in,
 };
 use thalyx_ui::{Canvas, Color, Rect};
-use std::path::PathBuf;
 
 const CLOCK: &str = "14:32";
 

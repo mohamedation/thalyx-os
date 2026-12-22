@@ -2,8 +2,8 @@
 //! app menu, the Keys screen and command hints from the list, and runs a
 //! command when its key is pressed. The guide's "Commands" has the rules.
 
-use thalyx_core::keys::{self, Key as RawKey, code};
 use std::borrow::Cow;
+use thalyx_core::keys::{self, Key as RawKey, code};
 
 /// How a command was used. Actions get `Run`; toggles flip on any step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

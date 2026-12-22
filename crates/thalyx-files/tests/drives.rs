@@ -2,15 +2,15 @@
 //! helper and says what it answered, and a drive pulled out sends the
 //! sides inside it back to Places.
 
+use std::cell::RefCell;
+use std::os::fd::RawFd;
+use std::path::PathBuf;
+use std::rc::Rc;
 use thalyx_app::secret::Keyring;
 use thalyx_app::testing::Driver;
 use thalyx_files::app::{Files, Options};
 use thalyx_files::drives::{DriveRow, Drives};
 use thalyx_files::fake::Fake;
-use std::cell::RefCell;
-use std::os::fd::RawFd;
-use std::path::PathBuf;
-use std::rc::Rc;
 
 /// The driver reaps any child of the process, so tests that run jobs take
 /// turns: one test's reap would take another's helper.

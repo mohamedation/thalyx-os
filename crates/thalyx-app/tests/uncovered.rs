@@ -1,9 +1,9 @@
 //! `Page::uncovered`, and `resume`, its name before SDK v1.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 type Log = Rc<RefCell<Vec<&'static str>>>;
 

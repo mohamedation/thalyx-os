@@ -4,9 +4,9 @@
 
 #![allow(dead_code)]
 
-use thalyx_dbus::{Conn, Kind, Message, Ty, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use thalyx_dbus::{Conn, Kind, Message, Ty, Value};
 
 pub const ADAPTER: &str = "/org/bluez/hci0";
 const DEVICE: &str = "org.bluez.Device1";

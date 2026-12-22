@@ -1,12 +1,12 @@
 //! The shell link end to end: the real binary under --sim, a socket pair
 //! for the shell's end. Behind another app the terminal draws nothing.
 
-use thalyx_core::link::Link;
 use std::os::fd::AsRawFd;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
+use thalyx_core::link::Link;
 
 fn frames(dir: &Path) -> usize {
     std::fs::read_dir(dir).map(|d| d.count()).unwrap_or(0)

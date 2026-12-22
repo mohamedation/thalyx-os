@@ -2,10 +2,10 @@
 //! reaches Settings as a page command. A fake nmcli first on PATH answers
 //! the queries and logs the delete.
 
+use std::os::unix::fs::PermissionsExt;
 use thalyx_app::testing::Driver;
 use thalyx_settings::app::{Embed, Settings};
 use thalyx_settings::model::PageId;
-use std::os::unix::fs::PermissionsExt;
 
 const NMCLI: &str = r#"#!/bin/sh
 echo "nmcli $*" >> "$SIM_LOG"

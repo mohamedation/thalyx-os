@@ -7,13 +7,13 @@
 //! as CI makes them) and `<package>.shot0.png` screenshots. Without it the
 //! apps show letter badges and the screenshot is a plain stand-in.
 
+use std::os::fd::AsRawFd;
+use std::path::{Path, PathBuf};
 use thalyx_app::testing::Driver;
 use thalyx_core::store::{About, App, Catalog, Flags, Icons, Outcome, Pinned, State};
 use thalyx_core::update::{Phase, Progress};
 use thalyx_store::app::Store;
 use thalyx_ui::{Canvas, Rect, Theme};
-use std::os::fd::AsRawFd;
-use std::path::{Path, PathBuf};
 
 /// Entries from M5's catalog: package, title, category, version, size,
 /// author, M5's permission words, summary.

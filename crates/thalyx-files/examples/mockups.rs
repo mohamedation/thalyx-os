@@ -3,6 +3,9 @@
 //!
 //!     cargo run -p thalyx-files --example mockups
 
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use thalyx_app::secret::Keyring;
 use thalyx_app::testing::Driver;
 use thalyx_files::app::{Files, Options, Picker};
@@ -12,9 +15,6 @@ use thalyx_files::fake::{CopyScript, Fake, arc_dir, arc_file, at};
 use thalyx_files::model::Entry;
 use thalyx_files::pick::{Filter, Mode, Pattern, Spec};
 use thalyx_files::servers::{self, Proto, Server};
-use std::cell::RefCell;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
 const T: i64 = 1_795_000_000;
 

@@ -3,6 +3,7 @@
 //!
 //!     cargo run -p thalyx-desktop --example mockups
 
+use std::path::{Path, PathBuf};
 use thalyx_app::testing::Driver;
 use thalyx_core::status::Net;
 use thalyx_desktop::app::App;
@@ -18,7 +19,6 @@ use thalyx_ui::geom::Rect;
 use thalyx_ui::snapshot;
 use thalyx_ui::theme::{self, Palette, TV, Theme};
 use thalyx_ui::wallpaper;
-use std::path::{Path, PathBuf};
 
 const WINDOWS: &[(&str, &str)] = &[
     ("foot", "user@zero: ~/projects"),

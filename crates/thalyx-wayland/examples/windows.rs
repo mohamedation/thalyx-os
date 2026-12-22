@@ -11,8 +11,8 @@
 //!   windows idle MS         watch for that long without input, and back
 //!   windows window          a 4x test pattern; prints its keys until closed
 
-use thalyx_wayland::{Change, Client, conn};
 use std::process::ExitCode;
+use thalyx_wayland::{Change, Client, conn};
 
 fn main() -> ExitCode {
     let Some(path) = conn::socket_path() else {

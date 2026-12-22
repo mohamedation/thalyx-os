@@ -2,10 +2,10 @@
 //! build of thalyx-mediad (the image container has one): a picture whose
 //! name holds a tab, a % and bytes that are not UTF-8 still opens.
 
-use thalyx_media::helper::{Helper, Source};
-use thalyx_media::proto::{Cmd, Event};
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
+use thalyx_media::helper::{Helper, Source};
+use thalyx_media::proto::{Cmd, Event};
 
 #[test]
 fn an_odd_name_reaches_the_helper_whole() {

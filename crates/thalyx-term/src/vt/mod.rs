@@ -10,9 +10,9 @@ pub mod sixel;
 mod tests;
 
 use cell::{Cell, Clusters, Color, Pen, attr};
-use thalyx_ui::theme::TERM_IMAGE_CELL;
 use grid::Grid;
 use history::History;
+use thalyx_ui::theme::TERM_IMAGE_CELL;
 use unicode_width::UnicodeWidthChar;
 use vte::{Params, Perform};
 

@@ -247,7 +247,12 @@ fn config_files() {
         "\"thalyx\"",
         Role::String,
     );
-    is(Lang::Toml, "name = \"thalyx\" # why", "# why", Role::Comment);
+    is(
+        Lang::Toml,
+        "name = \"thalyx\" # why",
+        "# why",
+        Role::Comment,
+    );
     let t = ["text = \"\"\"one", "two\"\"\"", "n = 1"];
     assert_eq!(role(Lang::Toml, &t, 1, "two"), Role::String);
     assert_eq!(role(Lang::Toml, &t, 2, "1"), Role::Number);

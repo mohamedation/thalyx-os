@@ -13,11 +13,11 @@ use crate::keys::{self, Mouse, Send};
 use crate::menu::{self, Entry};
 use crate::session::{MODE_KEY, Mode, SCALE_KEY};
 use crate::tv::{Phase, Tv, Window};
-use thalyx_app::prelude::*;
-use thalyx_app::{KeyState, RawKey};
 use std::collections::HashMap;
 use std::os::fd::RawFd;
 use std::path::Path;
+use thalyx_app::prelude::*;
+use thalyx_app::{KeyState, RawKey};
 
 const TV: u32 = 1;
 const APPS: u32 = 2;

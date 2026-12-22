@@ -1,12 +1,12 @@
 //! A pointer acts where it lands, as the keys for that spot would: rows,
 //! tiles, chips, the menu and a page's own spots.
 
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use thalyx_app::gfx::Rect;
 use thalyx_app::gfx::widgets::{AppItem, Visual};
 use thalyx_app::prelude::*;
 use thalyx_app::testing::Driver;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
 
 type Log = Rc<RefCell<Vec<String>>>;
 

@@ -9,6 +9,8 @@ use crate::key::{self, Key};
 use crate::menu::{Menu, Out, Sheet, SheetOut};
 use crate::page::{Cx, Job, JobEvent, Page, Request, Shared, Timer, Watch};
 use crate::ui::Ui;
+use std::os::fd::RawFd;
+use std::path::PathBuf;
 use thalyx_core::keys::code as keys_code;
 use thalyx_core::keys::{Keyboard, State};
 use thalyx_core::sound::Sound;
@@ -17,8 +19,6 @@ use thalyx_ui::marquee::Marquee;
 use thalyx_ui::theme::Tone;
 use thalyx_ui::widgets::{self, Battery, Hint, Look, Net, Status};
 use thalyx_ui::{Canvas, Rect, Theme, theme};
-use std::os::fd::RawFd;
-use std::path::PathBuf;
 
 const TOAST_MS: u64 = 2000;
 /// A busy card shows only for work slower than this, so quick changes
@@ -759,9 +759,11 @@ impl Runtime {
                                 self.show_toast("Couldn't open that".into(), Tone::Warning, now);
                             }
                         }
-                        Some(_) => {
-                            self.show_toast("Update thalyx to open files".into(), Tone::Warning, now)
-                        }
+                        Some(_) => self.show_toast(
+                            "Update thalyx to open files".into(),
+                            Tone::Warning,
+                            now,
+                        ),
                         None => {}
                     }
                     // For a test to read; a real run keeps none.
@@ -1409,8 +1411,14 @@ impl Runtime {
     /// The shell said hello: its version, and whether it draws the bar.
     pub fn hello(&mut self, m: &[String]) {
         self.shell_v = m.get(1).and_then(|v| v.parse().ok()).unwrap_or(1);
-        self.shell_home = m.iter().skip(2).any(|w| w == thalyx_core::link::OFFERS_HOME);
-        self.shell_keys = m.iter().skip(2).any(|w| w == thalyx_core::link::OFFERS_KEYS);
+        self.shell_home = m
+            .iter()
+            .skip(2)
+            .any(|w| w == thalyx_core::link::OFFERS_HOME);
+        self.shell_keys = m
+            .iter()
+            .skip(2)
+            .any(|w| w == thalyx_core::link::OFFERS_KEYS);
         let offered =
             self.shell_v >= 4 && m.iter().skip(2).any(|w| w == thalyx_core::link::OFFERS_BAR);
         if offered != self.shell_bar {
@@ -2921,9 +2929,9 @@ mod tests {
         use super::*;
         use crate::page::Pick;
         use crate::portal::{Client, PickSpec};
-        use thalyx_dbus::{Conn, Message, Ty, Value};
         use std::cell::RefCell;
         use std::rc::Rc;
+        use thalyx_dbus::{Conn, Message, Ty, Value};
 
         type Heard = Rc<RefCell<Vec<Option<Vec<PathBuf>>>>>;
 
@@ -3003,9 +3011,9 @@ mod tests {
     mod keys {
         use crate::prelude::*;
         use crate::testing::Driver;
-        use thalyx_core::keys::Key as RawKey;
         use std::cell::RefCell;
         use std::rc::Rc;
+        use thalyx_core::keys::Key as RawKey;
 
         type Log = Rc<RefCell<Vec<String>>>;
 

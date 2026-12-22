@@ -1,6 +1,10 @@
 //! Files driven by keys over a fixture home and the fake worker: what it
 //! asks the worker, what it keeps in the keyring, and that it sleeps.
 
+use std::cell::RefCell;
+use std::os::fd::RawFd;
+use std::path::PathBuf;
+use std::rc::Rc;
 use thalyx_app::secret::{Keyring, Lookup, Wire};
 use thalyx_app::testing::Driver;
 use thalyx_dbus::Message;
@@ -11,10 +15,6 @@ use thalyx_files::model::{Entry, Loc};
 use thalyx_files::servers::{self, Proto, Server};
 use thalyx_keyringd::secret::{Answer, Ask as KrAsk, Caller, Out, Service};
 use thalyx_keyringd::vault::Cost;
-use std::cell::RefCell;
-use std::os::fd::RawFd;
-use std::path::PathBuf;
-use std::rc::Rc;
 
 struct Home {
     dir: PathBuf,

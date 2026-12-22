@@ -1,10 +1,10 @@
 //! A long text scrolls on Up and Down, stops at its last screen, and an
 //! idle page with one doesn't wake.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::Cell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 struct Long {
     scroll: Scroll,

@@ -291,7 +291,11 @@ fn the_esc_strip_over_an_app_is_held_by_the_driver() {
 /// The shell with Alpha, a linked app, and no lock password; keys from
 /// `keys`. Returns what the shell logged.
 fn with_app(name: &str, keys: &str) -> String {
-    with_app_config(name, keys, "{\"thalyx\": {\"lock\": {\"password\": false}}}")
+    with_app_config(
+        name,
+        keys,
+        "{\"thalyx\": {\"lock\": {\"password\": false}}}",
+    )
 }
 
 fn with_app_config(name: &str, keys: &str, json: &str) -> String {

@@ -6,6 +6,9 @@
 
 use crate::pics::Pics;
 use crate::{shots, words};
+use std::collections::{HashMap, VecDeque};
+use std::path::PathBuf;
+use std::rc::Rc;
 use thalyx_app::cycle;
 use thalyx_app::helper::{Finished, Helper};
 use thalyx_app::prelude::*;
@@ -15,9 +18,6 @@ use thalyx_core::update::{self, Phase, Progress};
 use thalyx_ui::Rect;
 use thalyx_ui::image::Image;
 use thalyx_ui::widgets::{self, AppItem, Visual};
-use std::collections::{HashMap, VecDeque};
-use std::path::PathBuf;
-use std::rc::Rc;
 
 const APP_ICON: &str = "shopping-bag";
 /// Dialog ids.

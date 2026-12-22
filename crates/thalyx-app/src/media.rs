@@ -17,10 +17,10 @@
 use crate::frames::Ring;
 use crate::hit::Target;
 use crate::ui::Ui;
+use std::collections::VecDeque;
 use thalyx_ui::icon::{self, IconSize};
 use thalyx_ui::theme::{MAP_VIEW, MARK_PLATE, ON_PICTURE, PANEL_OFF, PICTURE_PLATE, TRACK_REST};
 use thalyx_ui::{Canvas, Color, Rect, Theme, widgets};
-use std::collections::VecDeque;
 
 /// A picture a helper drew: RGB565 rows, packed.
 #[derive(Clone, Debug, Default)]

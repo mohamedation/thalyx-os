@@ -1,10 +1,10 @@
 //! `thalyx_run`: the loop, its arguments and its signals.
 
 use crate::page::{CPage, VTable};
-use thalyx_app::{Options, embed};
 use std::ffi::{CStr, OsString, c_char, c_int, c_void};
 use std::os::unix::ffi::OsStrExt;
 use std::sync::atomic::{AtomicBool, Ordering};
+use thalyx_app::{Options, embed};
 
 pub const ERR_MAJOR: c_int = -1;
 pub const ERR_ARG: c_int = -2;

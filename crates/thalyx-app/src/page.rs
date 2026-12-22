@@ -5,13 +5,13 @@ use crate::command::{Commands, Step};
 use crate::dialog::{Answer, Dialog};
 use crate::key::Key;
 use crate::ui::Ui;
+use std::os::fd::RawFd;
+use std::path::{Path, PathBuf};
 use thalyx_core::config::{self, Config};
 use thalyx_core::keys::Key as RawKey;
 use thalyx_core::notify;
 use thalyx_ui::Theme;
 use thalyx_ui::theme::Tone;
-use std::os::fd::RawFd;
-use std::path::{Path, PathBuf};
 
 /// One screen of an app. An app is a stack of pages: the first one is the
 /// app, [`Cx::push`] opens another on top, and Esc closes the top one. When

@@ -1,10 +1,10 @@
 //! Search on a list page: 6 or `s` starts it, digits then type, Fn+X moves,
 //! Enter picks the match, and Esc leaves search before it leaves the page.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 const FRUIT: &[(&str, &str)] = &[
     ("Apple", "red or green"),

@@ -2,10 +2,10 @@
 //! that speak the link (a short Python program each, driven by a plan file),
 //! so argv, hand-offs and the way back are the shell's own.
 
-use thalyx_core::link::path_field;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use thalyx_core::link::path_field;
 
 /// A linked app. It logs its argv and every message, answers `pause`, and
 /// follows `$SIM_DIR/<name>.plan`: `wait <ms>`, `on <verb>`, `send <fields>`

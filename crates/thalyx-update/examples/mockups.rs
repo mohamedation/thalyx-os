@@ -3,11 +3,11 @@
 //!
 //!     cargo run -p thalyx-update --example mockups
 
+use std::os::fd::AsRawFd;
+use std::path::{Path, PathBuf};
 use thalyx_app::testing::Driver;
 use thalyx_core::update::{Group, Outcome, Package, Phase, Progress, Restart, State, Unused};
 use thalyx_update::app::Updates;
-use std::os::fd::AsRawFd;
-use std::path::{Path, PathBuf};
 
 fn pkg(name: &str, from: &str, to: &str, size: u64, group: Group, summary: &str) -> Package {
     Package {

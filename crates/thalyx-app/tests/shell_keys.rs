@@ -2,10 +2,10 @@
 //! keyboard, so no other program reads what is typed into it, and every key
 //! comes over the link instead.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 struct Typed {
     got: Rc<RefCell<String>>,

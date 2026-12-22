@@ -2,10 +2,10 @@
 //! sizes forged. The client must never panic and never grow without bound;
 //! an error is fine. Deterministic, so a failure reproduces.
 
-use thalyx_wayland::wire::{self, Args, Writer};
-use thalyx_wayland::{Client, Conn};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
+use thalyx_wayland::wire::{self, Args, Writer};
+use thalyx_wayland::{Client, Conn};
 
 struct Rng(u64);
 

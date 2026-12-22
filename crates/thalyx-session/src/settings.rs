@@ -4,11 +4,11 @@
 //! `org.freedesktop.appearance`. A change to config.json sends
 //! `SettingChanged` for each key that moved.
 
+use std::path::{Path, PathBuf};
 use thalyx_core::config::Config;
 use thalyx_dbus::bus::err;
 use thalyx_dbus::{Message, Ty, Value};
 use thalyx_ui::{color, theme};
-use std::path::{Path, PathBuf};
 
 pub const IFACE: &str = "org.freedesktop.portal.Settings";
 pub const VERSION: u32 = 2;

@@ -12,14 +12,14 @@ use crate::view::{Point, Pos, Src, View};
 use crate::vt::cell::{Cell, Clusters};
 use crate::vt::history::flag::PROMPT;
 use crate::vt::{CursorShape, Terminal, Vt, event};
+use std::cell::RefCell;
+use std::io;
+use std::path::PathBuf;
 use thalyx_app::prelude::*;
 use thalyx_app::{KeyState, RawKey};
 use thalyx_ui::cells::CellGrid;
 use thalyx_ui::widgets;
 use thalyx_ui::{Rect, Theme, theme};
-use std::cell::RefCell;
-use std::io;
-use std::path::PathBuf;
 
 /// Most bytes read from one PTY per loop turn, so keys stay answered under
 /// a flood.

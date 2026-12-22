@@ -3,8 +3,8 @@
 //! The name is owned only while music plays. No thread and no timer: the
 //! bus fd joins the page's loop, and calls are answered as they come.
 
-use thalyx_app::dbus::{Conn, Kind, Message, Value, bus};
 use std::path::Path;
+use thalyx_app::dbus::{Conn, Kind, Message, Value, bus};
 
 pub const NAME: &str = "org.mpris.MediaPlayer2.thalyx_media";
 pub const PATH: &str = "/org/mpris/MediaPlayer2";

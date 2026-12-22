@@ -11,12 +11,12 @@ pub mod tour;
 
 use crate::app::{Embed, Settings};
 use crate::model::PageId;
-use thalyx_app::prelude::*;
-use thalyx_app::{Options, run_with};
-use thalyx_core::backlight::Backlight;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::{Options, run_with};
+use thalyx_core::backlight::Backlight;
 
 pub use state::Answers;
 

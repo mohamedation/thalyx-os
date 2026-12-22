@@ -1,10 +1,10 @@
 //! Steps, and an app that can't close: what first-boot setup runs on.
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use thalyx_app::prelude::*;
 use thalyx_app::testing::Driver;
 use thalyx_app::{Options, Steps};
-use std::cell::RefCell;
-use std::rc::Rc;
 
 type Log = Rc<RefCell<Vec<String>>>;
 

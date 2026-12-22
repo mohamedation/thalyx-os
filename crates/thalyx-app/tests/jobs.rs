@@ -1,10 +1,10 @@
 //! A job's lines and exit code reach the page under the test driver. Alone
 //! in its own test binary: the SDK reaps every child of the process.
 
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::rc::Rc;
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 type Log = Rc<RefCell<Vec<JobEvent>>>;
 

@@ -1,8 +1,8 @@
 //! Where parse time goes: vte alone, the terminal without history, and the
 //! whole terminal, over the same 20 MB of plain lines.
 
-use thalyx_term::vt::Vt;
 use std::time::Instant;
+use thalyx_term::vt::Vt;
 
 struct Null(usize);
 

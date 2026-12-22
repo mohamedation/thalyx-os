@@ -1,8 +1,8 @@
 //! A list of rows with a selection: the shape of most settings pages.
 
 use crate::key::{Key, codes};
-use thalyx_ui::theme::Tone;
 use std::cell::Cell;
+use thalyx_ui::theme::Tone;
 
 /// What a key did to a [`List`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

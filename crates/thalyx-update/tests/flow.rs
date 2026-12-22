@@ -4,11 +4,11 @@
 //! is asked. Alone in its own test binary: it sets PATH and the update
 //! folders, and the SDK reaps every child of the process.
 
+use std::os::unix::fs::PermissionsExt;
 use thalyx_app::Target;
 use thalyx_app::testing::Driver;
 use thalyx_core::update::{Group, Outcome, Package, Restart, State};
 use thalyx_update::app::Updates;
-use std::os::unix::fs::PermissionsExt;
 
 /// Install needs the password; checking doesn't.
 const PKEXEC: &str = r#"#!/bin/sh

@@ -2,10 +2,10 @@
 //! prepare, runs passwd, then commits. Fake thalyx and passwd first on PATH
 //! log each call and what came on stdin.
 
+use std::os::unix::fs::PermissionsExt;
 use thalyx_app::testing::Driver;
 use thalyx_settings::app::{Embed, Settings};
 use thalyx_settings::model::PageId;
-use std::os::unix::fs::PermissionsExt;
 
 const FAKE: &str = r#"#!/bin/sh
 printf '%s ' "$(basename "$0") $*" >> "$SIM_LOG"

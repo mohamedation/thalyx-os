@@ -6,14 +6,14 @@
 //! Run it on the corpus from `examples/corpus.rs`, on a host and on the
 //! device.
 
-use thalyx_app::testing::Driver;
-use thalyx_text::app::{Editor, KeyModel, Options};
-use thalyx_text::buf::Buffer;
-use thalyx_text::find::{Finder, Found};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::time::Instant;
+use thalyx_app::testing::Driver;
+use thalyx_text::app::{Editor, KeyModel, Options};
+use thalyx_text::buf::Buffer;
+use thalyx_text::find::{Finder, Found};
 
 /// Counts allocations, to see what a frame asks of the heap.
 struct Counting;

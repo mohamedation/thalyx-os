@@ -3,11 +3,11 @@
 //! signals and lines for the shell. The shell decides who may ask, runs
 //! Files as the chooser, and says how it went.
 
-use thalyx_core::ident::Who;
-use thalyx_dbus::{Message, Ty, Value, bus};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
+use thalyx_core::ident::Who;
+use thalyx_dbus::{Message, Ty, Value, bus};
 
 pub const NAME: &str = "org.freedesktop.portal.Desktop";
 pub const PATH: &str = "/org/freedesktop/portal/desktop";
@@ -816,7 +816,10 @@ impl Portal {
         let _ = std::fs::create_dir_all(dir);
         let kept = std::fs::rename(tmp, &dst).is_ok()
             && thalyx_core::config::Config::update(&self.config, |c| {
-                c.set_str(thalyx_core::config::key::WALLPAPER, thalyx_ui::wallpaper::OWN)
+                c.set_str(
+                    thalyx_core::config::key::WALLPAPER,
+                    thalyx_ui::wallpaper::OWN,
+                )
             })
             .is_ok();
         self.finish(id, if kept { RESPONSE_OK } else { RESPONSE_OTHER });
@@ -1723,7 +1726,8 @@ mod tests {
         };
         p.call(&shot(), ME, Some(300), &who("Chat"), None);
         assert_eq!(shell_lines(&mut p), [["shot", "1", "300", "Chat"]]);
-        let saved = thalyx_core::link::path_field(Path::new("/home/u/Pictures/Screenshots/a b.png"));
+        let saved =
+            thalyx_core::link::path_field(Path::new("/home/u/Pictures/Screenshots/a b.png"));
         p.shell_said(&["shot".into(), "1".into(), "always".into(), saved]);
         let r = responses(&mut p);
         assert_eq!(r[0].1, RESPONSE_OK);

@@ -561,7 +561,10 @@ mod tests {
         assert_eq!(s.body[1].as_str(), Some("app.next"));
         assert_eq!(
             s.body[2],
-            Value::Array(thalyx_dbus::Ty::Variant, vec![Value::variant(Value::U32(7))]),
+            Value::Array(
+                thalyx_dbus::Ty::Variant,
+                vec![Value::variant(Value::U32(7))]
+            ),
             "the target in one variant"
         );
         n.shell_said(&["action".into(), format!("player.{tag}"), "default".into()]);

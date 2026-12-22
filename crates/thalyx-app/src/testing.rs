@@ -29,9 +29,9 @@ use crate::page::Page;
 use crate::run::Options;
 use crate::runtime::Runtime;
 use crate::ui::Ui;
+use std::path::Path;
 use thalyx_core::script::{Script, Step};
 use thalyx_ui::{Canvas, Rect, Theme};
-use std::path::Path;
 
 /// Draws `f` as a page in `area` of `c`, for a mockup that lays out its
 /// own bars around a page's body. What it marks for a pointer is dropped.

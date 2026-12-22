@@ -8,10 +8,10 @@
 //! - `thalyx pick-color`: a colour picked from the screen, as `#RRGGBB`.
 //! - `thalyx wallpaper FILE`: the wallpaper, after the user's yes.
 
-use thalyx_dbus::{Conn, Kind, Message, Value, bus};
 use std::ffi::{OsStr, OsString};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
+use thalyx_dbus::{Conn, Kind, Message, Value, bus};
 
 const NAME: &str = "org.freedesktop.portal.Desktop";
 const PATH: &str = "/org/freedesktop/portal/desktop";

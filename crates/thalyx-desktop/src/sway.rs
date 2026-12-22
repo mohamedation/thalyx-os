@@ -8,11 +8,11 @@
 use crate::look::{self, hex};
 use crate::session::{Backdrop, Mode};
 use crate::tree::Tree;
-use thalyx_ui::theme::Palette;
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, RawFd};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
+use thalyx_ui::theme::Palette;
 
 /// The config, relative to the run folder.
 pub const CONFIG: &str = "sway/config";

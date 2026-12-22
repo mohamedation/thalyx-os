@@ -2,11 +2,11 @@
 //! and their conversions. Nothing here trusts what C hands over: lengths
 //! are checked, bools are bytes, and unknown values map to nothing.
 
-use thalyx_app::gfx::Rect;
-use thalyx_app::{Answer, JobEvent, Key, Pointer, PointerKind, Sound, Step, Target, Tone};
 use std::borrow::Cow;
 use std::ffi::c_char;
 use std::mem::size_of;
+use thalyx_app::gfx::Rect;
+use thalyx_app::{Answer, JobEvent, Key, Pointer, PointerKind, Sound, Step, Target, Tone};
 
 /// `thalyx_str`: UTF-8 by contract, never NUL terminated.
 #[repr(C)]

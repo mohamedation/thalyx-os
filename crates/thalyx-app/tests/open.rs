@@ -1,8 +1,8 @@
 //! A page opens files and is handed them.
 
+use std::path::{Path, PathBuf};
 use thalyx_app::testing::Driver;
 use thalyx_app::{Cx, Key, Page, Ui};
-use std::path::{Path, PathBuf};
 
 #[derive(Default)]
 struct Viewer {
@@ -65,7 +65,9 @@ impl Page for Editor {
 
     fn key(&mut self, key: Key, cx: &mut Cx) {
         if key == Key::Enter {
-            cx.pick(thalyx_app::PickSpec::save("notes.txt").filter("Text", &["text/plain", "*.md"]));
+            cx.pick(
+                thalyx_app::PickSpec::save("notes.txt").filter("Text", &["text/plain", "*.md"]),
+            );
         }
     }
 

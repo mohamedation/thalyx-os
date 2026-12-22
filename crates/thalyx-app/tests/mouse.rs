@@ -2,12 +2,12 @@
 //! the button is down, bare motion draws nothing, and the app draws no
 //! cursor (the shell's is in an overlay).
 
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use thalyx_app::Slider;
 use thalyx_app::gfx::Rect;
 use thalyx_app::prelude::*;
 use thalyx_app::testing::Driver;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
 
 const KNOB: u32 = 1;
 

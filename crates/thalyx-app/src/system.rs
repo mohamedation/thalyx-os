@@ -1,8 +1,8 @@
 //! The device, read and set directly from sysfs and procfs. Nothing here
 //! needs root. Each call reads once; none of them polls.
 
-use thalyx_core::{backlight::Backlight, battery};
 use std::path::Path;
+use thalyx_core::{backlight::Backlight, battery};
 
 const BACKLIGHT: &str = "/sys/class/backlight";
 const POWER: &str = "/sys/class/power_supply";

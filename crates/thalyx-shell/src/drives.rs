@@ -4,9 +4,9 @@
 //! this decides when to ask it, from a scan of `/sys/block` and mountinfo
 //! on each kernel uevent.
 
+use std::path::{Path, PathBuf};
 use thalyx_core::drives::{Drive, Part};
 use thalyx_core::notify::{self, Notice, Tone};
-use std::path::{Path, PathBuf};
 
 /// What to ask the helper for.
 #[derive(Clone, Debug, PartialEq, Eq)]

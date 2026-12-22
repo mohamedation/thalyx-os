@@ -2,10 +2,10 @@
 //! lists in its menu, built from C one call at a time.
 
 use crate::abi::Str;
-use thalyx_app::embed;
-use thalyx_app::{Bars, Chip, Command, Commands};
 use std::collections::BTreeSet;
 use std::sync::Mutex;
+use thalyx_app::embed;
+use thalyx_app::{Bars, Chip, Command, Commands};
 
 /// Each distinct string once, for the life of the process: `Command`
 /// keeps `&'static str` for keys, groups, modes and chips, which a C app
@@ -132,7 +132,13 @@ fn put_chip(b: *mut BarsH, key: u8, icon: Str, word: Str, flags: u32, id: Option
 /// # Safety
 /// As `thalyx_bars_set`; strings as `thalyx_str`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn thalyx_bars_chip(b: *mut BarsH, key: u8, icon: Str, word: Str, flags: u32) {
+pub unsafe extern "C" fn thalyx_bars_chip(
+    b: *mut BarsH,
+    key: u8,
+    icon: Str,
+    word: Str,
+    flags: u32,
+) {
     put_chip(b, key, icon, word, flags, None);
 }
 
@@ -247,7 +253,12 @@ pub unsafe extern "C" fn thalyx_commands_toggle(c: *mut CommandsH, id: u32, labe
 /// # Safety
 /// `c` is the hook's handle; strings as `thalyx_str`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn thalyx_commands_choice(c: *mut CommandsH, id: u32, label: Str, value: Str) {
+pub unsafe extern "C" fn thalyx_commands_choice(
+    c: *mut CommandsH,
+    id: u32,
+    label: Str,
+    value: Str,
+) {
     // SAFETY: the hook's handle and the app's strings.
     if let Some(h) = unsafe { handle(c) } {
         let (l, v) = unsafe { (label.text().into_owned(), value.text().into_owned()) };

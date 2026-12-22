@@ -3,12 +3,12 @@
 //! first on PATH answers as thalyx-helper does. Alone in its own test
 //! binary: it changes PATH, and the SDK reaps every child of the process.
 
-use thalyx_app::helper::{Finished, Helper};
-use thalyx_app::prelude::*;
-use thalyx_app::testing::Driver;
 use std::cell::RefCell;
 use std::os::unix::fs::PermissionsExt;
 use std::rc::Rc;
+use thalyx_app::helper::{Finished, Helper};
+use thalyx_app::prelude::*;
+use thalyx_app::testing::Driver;
 
 /// Exit 10 without a password, 11 for a wrong one, 0 for "secret".
 const PKEXEC: &str = r#"#!/bin/sh

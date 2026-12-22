@@ -12,10 +12,10 @@ mod md;
 mod table;
 
 use crate::buf::Buffer;
-pub use thalyx_app::gfx::theme::Syntax as Role;
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
+pub use thalyx_app::gfx::theme::Syntax as Role;
 
 /// A run of one colour: it ends at byte `end` of the line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

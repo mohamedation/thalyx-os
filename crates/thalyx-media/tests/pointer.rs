@@ -1,17 +1,20 @@
 //! A pointer on Media, and the grid on a bigger screen.
 
+use std::path::PathBuf;
 use thalyx_app::Target;
 use thalyx_app::testing::Driver;
 use thalyx_media::app::Media;
 use thalyx_media::helper::Source;
 use thalyx_ui::Rect;
 use thalyx_ui::theme::MINT;
-use std::path::PathBuf;
 
 /// A home whose Pictures holds `n` pictures, the first the newest.
 fn home(name: &str, n: usize) -> PathBuf {
     use std::time::{Duration, SystemTime};
-    let h = std::env::temp_dir().join(format!("thalyx-media-pointer-{}-{name}", std::process::id()));
+    let h = std::env::temp_dir().join(format!(
+        "thalyx-media-pointer-{}-{name}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&h);
     let pics = h.join("Pictures");
     std::fs::create_dir_all(&pics).unwrap();

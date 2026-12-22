@@ -2,9 +2,9 @@
 //! the network; under another page it waits for one that does. A fake
 //! nmcli first on PATH logs each call.
 
+use std::os::unix::fs::PermissionsExt;
 use thalyx_app::testing::Driver;
 use thalyx_settings::app::Settings;
-use std::os::unix::fs::PermissionsExt;
 
 mod common;
 

@@ -3,13 +3,13 @@
 //! so a large picture never holds up the page. A PNG is read here; any
 //! other picture goes through ffmpeg first.
 
-use thalyx_core::{config, rt};
-use thalyx_ui::wallpaper;
 use std::fs::File;
 use std::io::Read;
 use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use thalyx_core::{config, rt};
+use thalyx_ui::wallpaper;
 
 const PNG_MAGIC: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 /// ffmpeg's time by the clock, however it spends it: an input that never

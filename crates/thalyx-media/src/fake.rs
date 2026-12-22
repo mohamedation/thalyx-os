@@ -7,11 +7,11 @@
 
 use crate::helper::{ASK_SLOT, PLAY_SLOTS};
 use crate::proto::{Cmd, Event, Fail, Flags, Info, Kind, PlayState, Tags};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use thalyx_app::frames::Ring;
 use thalyx_app::sidecar::Link;
 use thalyx_core::rt;
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 
 /// A picture every 40 ms while a video plays.
 const FRAME_MS: u64 = 40;
