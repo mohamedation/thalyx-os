@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.7.1 beta
+## v0.0.1 beta
+
+First Thalyx OS release. Earlier headings are from Gh0st OS.
 
 - 🗂️ **Sort home** by Default, Name or Installed, from home's menu or
   Settings > Appearance. Pins stay first.
