@@ -55,7 +55,7 @@ Setup, once:
 
 1. Welcome. Enter starts a short training of the keys. 6 skips it.
 2. The training, 9 short lessons. Skip on a lesson goes to the next one, and
-   Skip training in the menu (key 8) skips the rest.
+   Skip the Descent in the menu (key 8) skips the rest.
 3. The settings: country, time zone, privacy, Wi-Fi, the date and time (only
    when the network has not set the clock), your account, the device name
    and look.

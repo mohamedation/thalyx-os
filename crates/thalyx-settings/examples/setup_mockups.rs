@@ -5,6 +5,9 @@
 //!
 //!     cargo run -p thalyx-settings --example setup_mockups
 
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use thalyx_app::testing::{self, Driver};
 use thalyx_app::{Options, Page, Steps};
 use thalyx_core::sysconf;
@@ -18,9 +21,6 @@ use thalyx_ui::widgets::{
     self, Battery, Chip, Field, Hint, Look, Net, Row, Status, Trailing, soft, text_in,
 };
 use thalyx_ui::{Canvas, Rect};
-use std::cell::RefCell;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
 /// The settings part's steps.
 const STEPS: usize = 8;
@@ -597,7 +597,9 @@ const SCREENS: &[Screen] = &[
     ("08-email", "a fake email, Sym for @", |t| {
         lesson(3, "type no", t)
     }),
-    ("09-dont", "the chip on 7 says Don't", |t| lesson(4, "", t)),
+    ("09-dont", "the chip on 7 says Descend", |t| {
+        lesson(4, "", t)
+    }),
     ("10-pressed", "everyone presses it", |t| lesson(4, "7", t)),
     ("11-hat", "a switch and a choice", |t| lesson(5, "", t)),
     ("12-unreadable", "hat on, paranoia max", |t| {
@@ -617,7 +619,9 @@ const SCREENS: &[Screen] = &[
             t,
         )
     }),
-    ("16-graduation", "the reward: Phantom", |t| lesson(8, "", t)),
+    ("16-graduation", "the reward: Leviathan", |t| {
+        lesson(8, "", t)
+    }),
     ("17-country", "a letter jumps", country),
     ("18-time-zone", "Enter picks", time_zone),
     ("19-privacy", "Enter flips, 6 Done goes on", |t| {

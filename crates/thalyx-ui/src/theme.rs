@@ -587,8 +587,7 @@ pub const PAPER: Palette = Palette {
     ],
 };
 
-/// Near-black and pale violet: the reward for finishing setup's training,
-/// "for people who were never here".
+/// Near-black and pale violet. A built-in, listed with the rest.
 pub const PHANTOM: Palette = Palette {
     name: "Phantom",
     bg: hex("#0b0a10"),
@@ -1026,12 +1025,57 @@ pub const TOKYO_NIGHT: Palette = Palette {
     ],
 };
 
+/// Deep water, the reward for finishing setup's training.
+/// Abyssal crimson is lifted, and Phosphor is the accent: the given
+/// crimson and Bioluminescence fail the contrast rules as those roles.
+pub const LEVIATHAN: Palette = Palette {
+    name: "Leviathan",
+    bg: hex("#080E16"),
+    surface: hex("#101E2B"),
+    fg: hex("#E2EAED"),
+    muted: hex("#A4ADB5"),
+    accent: hex("#75C6BE"),
+    accent_fg: hex("#080E16"),
+    info: hex("#247D80"),
+    warning: hex("#D0B98A"),
+    critical: hex("#B56072"),
+    ok: hex("#6FBF8A"),
+    border: hex("#183542"),
+    tints: [
+        hex("#75C6BE"),
+        hex("#3A9A9E"),
+        hex("#D0B98A"),
+        hex("#B56072"),
+        hex("#6FBF8A"),
+        hex("#A4ADB5"),
+    ],
+    ansi: [
+        hex("#101E2B"),
+        hex("#B56072"),
+        hex("#6FBF8A"),
+        hex("#D0B98A"),
+        hex("#3A9A9E"),
+        hex("#75C6BE"),
+        hex("#5AA8B0"),
+        hex("#E2EAED"),
+        hex("#6A8490"),
+        hex("#D08090"),
+        hex("#8ED4B0"),
+        hex("#E0CDA8"),
+        hex("#75C6BE"),
+        hex("#A4D4D0"),
+        hex("#8FCCC8"),
+        hex("#F4F8F9"),
+    ],
+};
+
 /// Ours first, then the popular schemes by name. Each keeps its upstream
 /// colours except where a role moved to pass the contrast rules; those say so.
 pub const PALETTES: &[Palette] = &[
     MINT,
     NORD,
     PAPER,
+    PHANTOM,
     CATPPUCCIN_LATTE,
     CATPPUCCIN_MOCHA,
     DRACULA,
@@ -1043,9 +1087,9 @@ pub const PALETTES: &[Palette] = &[
     TOKYO_NIGHT,
 ];
 
-/// Built-ins a picker lists only once earned: Phantom, after setup's
+/// Built-ins a picker lists only once earned: Leviathan, after setup's
 /// training (`thalyx.tour_done`). `thalyx.palette` finds them any time.
-pub const EARNED: &[Palette] = &[PHANTOM];
+pub const EARNED: &[Palette] = &[LEVIATHAN];
 
 /// A built-in palette by its name, any case, with or without the é.
 pub fn palette(name: &str) -> Option<Palette> {
@@ -1387,7 +1431,7 @@ pub const CARDPUTER: Metrics = Metrics {
         callout_len: 7,
         callout_label_y: 6,
         callout_label_h: 14,
-        callout_h: 28,
+        callout_h: 42,
     },
 };
 

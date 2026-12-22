@@ -6,6 +6,8 @@
   Settings > Appearance. Pins stay first.
 - The home grid scrolls by rows, as the list does. Down on the last
   visible row brings the next row in.
+- Setup's training speaks of the deep. Finishing it unlocks Leviathan.
+  Phantom is a normal palette.
 - 🧩 **Skills for app developers.** Three drop-in skills teach an AI
   assistant to make, fix and check apps that run on M5's system and on
   Thalyx OS. [skills/README.md](skills/README.md) shows how to set them up.

@@ -68,11 +68,12 @@ bars thin and match it where it counts: the same keys do the same things.
 
 Apps never pick colours. They name a role and the palette fills it, so every
 palette works and an app looks like the rest of the device. The built-ins are
-Mint, Nord and Paper, and the popular schemes: Catppuccin Mocha and Latte,
-Dracula, Gruvbox Dark and Light, Rosé Pine and Rosé Pine Dawn, Solarized
-Light and Tokyo Night. Each keeps its upstream colours, except a role moved a
-step to pass the contrast rules below; the source says which. One more,
-Phantom, is earned: finishing setup's training unlocks it (`theme::EARNED`).
+Mint, Nord, Paper and Phantom, and the popular schemes: Catppuccin Mocha and
+Latte, Dracula, Gruvbox Dark and Light, Rosé Pine and Rosé Pine Dawn,
+Solarized Light and Tokyo Night. Each keeps its upstream colours, except a
+role moved a step to pass the contrast rules below; the source says which.
+One more, Leviathan, is earned: finishing setup's training unlocks it
+(`theme::EARNED`).
 
 ![Colour roles in Mint](design/01-roles.png)
 

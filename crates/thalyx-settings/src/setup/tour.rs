@@ -1,7 +1,7 @@
 //! The notice, the welcome and the training: the keyboard, then the design
 //! system, tried on the real chips, rows, menu and help, with a joke a
 //! lesson. Each passes on the keys it asks for. The last screen hands out
-//! the reward, the Phantom palette.
+//! the reward, the Leviathan palette.
 
 use super::Shared;
 use thalyx_app::prelude::*;
@@ -22,8 +22,8 @@ const TITLES: [&str; LESSONS] = [
     "The bars",
     "Rows",
     "Menu and help",
-    "Taking care",
-    "Graduation",
+    "Maintaining Pressure",
+    "Initiation Fulfilled",
 ];
 /// The moving lesson's board, where the dot starts, and the ring.
 const BOARD: (i32, i32) = (5, 4);
@@ -31,12 +31,12 @@ const START: (i32, i32) = (1, 1);
 const RING: (i32, i32) = (3, 2);
 /// The fewest moves from the start to the ring: a sober walk.
 const SOBER: u32 = 3;
-const PARANOIA: [&str; 3] = ["Low", "Healthy", "Max"];
+const PARANOIA: [&str; 3] = ["Shallow", "Systems Stable", "Overcharged"];
 /// The rows lesson's rows: the hat, the paranoia and the secrets.
 const ROWS: usize = 3;
 /// How long the pass line shows before the next lesson.
 const PASS_MS: u64 = 1100;
-/// Config keys: training done unlocks Phantom; the palette to wear it.
+/// Config keys: training done unlocks Leviathan; the palette to wear it.
 const TOUR_DONE: &str = "thalyx.tour_done";
 const PALETTE: &str = thalyx_core::config::key::PALETTE;
 
@@ -124,9 +124,9 @@ impl Page for Welcome {
         ui.notice(
             widgets::LOGO,
             Some(Tone::Info),
-            "Welcome to Thalyx OS",
-            "We know nothing about you.\nLet's keep it that way.",
-            &[("Enter", "take the training")],
+            "Welcome to the depths of Thalyx",
+            "We know not what lurks beneath your depths.",
+            &[("Enter", "Prepare for the voyage")],
         );
     }
 }
@@ -207,14 +207,14 @@ impl Lesson {
                 self.typed.push(c);
                 if self.typed == word {
                     let said = match self.n {
-                        0 => "Sworn in. We believe you. Mostly.",
-                        1 => "The neighbours heard. Fine.",
-                        _ => "Perfect. We'll never write.",
+                        0 => "The abyss accepts. For now.",
+                        1 => "The waters heard you. Enough.",
+                        _ => "Silence beneath the waves.",
                     };
                     self.pass(said, cx);
                 }
             }
-            Key::Char(_) => cx.toast("Typo. The van outside saw that."),
+            Key::Char(_) => cx.toast("Wrong. The deep has eyes."),
             _ => {}
         }
     }
@@ -228,9 +228,9 @@ impl Lesson {
             Key::Right => ((x + 1).min(BOARD.0 - 1), y),
             Key::Enter if self.dot == RING => {
                 let said = if self.moves <= SOBER {
-                    "Sober. Suspiciously sober."
+                    "No ripple. The deep suspects."
                 } else {
-                    "Zigzag. We'll call it evasive driving."
+                    "Drifting. Avoiding sonar?"
                 };
                 return self.pass(said, cx);
             }
@@ -246,7 +246,7 @@ impl Lesson {
         let on_choice = self.rows.selected() == 1;
         match (self.rows.key(key), key) {
             (Some(Action::Open(0)), _) => self.hat = !self.hat,
-            (Some(Action::Open(2)), _) => cx.toast("Nice try."),
+            (Some(Action::Open(2)), _) => cx.toast("The depths aren't fooled."),
             (Some(Action::Open(1)), _) => self.paranoia = step(self.paranoia, 1),
             (Some(Action::Change(1, d)), _) => self.paranoia = step(self.paranoia, d),
             (_, Key::Soft(7)) if on_choice => self.paranoia = step(self.paranoia, 1),
@@ -254,7 +254,7 @@ impl Lesson {
             _ => {}
         }
         if self.hat && self.paranoia == PARANOIA.len() - 1 {
-            self.pass("Fashionable and unreadable.", cx);
+            self.pass("Mysterious by design.", cx);
         }
     }
 }
@@ -283,11 +283,11 @@ impl Page for Lesson {
             0 | 1 | 3 => bars.hints([("Esc", "back"), ("Tab", "skip")]),
             4 => bars
                 .chip(5, skip)
-                .chip(7, Chip::new("triangle-alert", "Don't")),
+                .chip(7, Chip::new("triangle-alert", "Descend")),
             5 if self.rows.selected() == 1 => bars
-                .chip(5, Chip::new("chevron-left", "Prev"))
+                .chip(5, Chip::new("chevron-left", "Retrace"))
                 .chip(6, skip)
-                .chip(7, Chip::new("chevron-right", "Next")),
+                .chip(7, Chip::new("chevron-right", "Ahead")),
             7 => bars
                 .chip(5, skip)
                 .chip(7, Chip::new("", "Boom").danger().hold().runs(BOOM)),
@@ -296,7 +296,7 @@ impl Page for Lesson {
         }
     }
 
-    /// The reward screen marks the training done: Phantom is earned.
+    /// The reward screen marks the training done: Leviathan is earned.
     fn start(&mut self, cx: &mut Cx) {
         if self.n == 8 {
             cx.settings().set_bool(TOUR_DONE, true);
@@ -313,10 +313,10 @@ impl Page for Lesson {
         match self.n {
             0 | 1 | 3 => self.type_key(key, cx),
             2 => self.move_key(key, cx),
-            4 if key == Key::Soft(7) => self.pass("You pressed it. Of course you did.", cx),
+            4 if key == Key::Soft(7) => self.pass("Forbidden signal. Predictable.", cx),
             5 => self.row_key(key, cx),
             8 if key == Key::Enter => {
-                cx.settings().set_str(PALETTE, "Phantom");
+                cx.settings().set_str(PALETTE, "Leviathan");
                 cx.done();
             }
             _ => {}
@@ -330,17 +330,17 @@ impl Page for Lesson {
     fn commands(&self, c: &mut Commands) {
         c.group("Setup");
         if self.n == 6 {
-            c.add(Command::action(NEXT_LESSON, "Next lesson"));
+            c.add(Command::action(NEXT_LESSON, "Next Dive"));
         }
         if self.n < 8 {
-            c.add(Command::action(SKIP_TOUR, "Skip training"));
+            c.add(Command::action(SKIP_TOUR, "Skip the Descent"));
         }
     }
 
     fn command(&mut self, id: u32, _: thalyx_app::Step, cx: &mut Cx) {
         match id {
-            NEXT_LESSON => self.pass("It was never secret. Act surprised.", cx),
-            BOOM => self.pass("Boom. Nothing happened. Breathe.", cx),
+            NEXT_LESSON => self.pass("Classified? Sonar heard it.", cx),
+            BOOM => self.pass("A tremor. Nothing more.", cx),
             SKIP_TOUR => {
                 self.a.borrow_mut().tour = false;
                 cx.done();
@@ -354,10 +354,10 @@ impl Page for Lesson {
             return ui.notice(
                 widgets::LOGO,
                 Some(Tone::Ok),
-                "Training complete",
-                "You were never here.\nUnlocked: Phantom, a palette for ghosts.",
+                "Officially Seaworthy",
+                "Your voyage was swallowed whole.\nUnlocked: Leviathan, colours of the deep.",
                 // Later is the chip on 6; a pill would say it twice.
-                &[("Enter", "wear it")],
+                &[("Enter", "Don the Leviathan's Skin")],
             );
         }
         let t = *ui.theme();
@@ -375,17 +375,19 @@ impl Page for Lesson {
     }
 }
 
-const SWEAR: &str = "Raise your right hand. Promise you won't hack anything. Type opsec to swear.";
-const MEAN_IT: &str = "Now say it like you mean it. Press Shift twice for caps lock.";
-const SOBRIETY: &str = "Field sobriety test. Walk the dot to the ring. Straight line, agent.";
+const SWEAR: &str =
+    "The deep demands loyalty. Swear you'll use its secrets wisely. Type opsec to pledge.";
+const MEAN_IT: &str = "Let your voice echo through the abyss. Double-tap Shift to amplify.";
+const SOBRIETY: &str = "Deep-water coordination test. Don't drift off course.";
 /// No domain ending, so it can never be someone's address.
-const FAKE_EMAIL: &str = "no@pe";
+const FAKE_EMAIL: &str = "no@kraken";
 const EMAIL: &str =
-    "Give us your email. Kidding. Type a fake one. Sym, then a key, types its symbol.";
-const DONT: &str = "A word over a number key says what it does. See 7? It says Don't. So don't.";
-const HAT: &str = "Put on your tinfoil hat. Turn paranoia up.";
-const MENU: &str = "Secret menu on 8. Find Next lesson. Tell no one. Fn and H list every key.";
-const BOOM_TEXT: &str = "Hold 7 to self-destruct. Relax, it's a drill. Anything that erases wants a hold, never Enter. Leaving an app is a hold too: Esc. Fn and K switch apps.";
+    "What's your mailing port? Kidding. Type a dummy address. Sym + a key for special characters.";
+const DONT: &str = "Each glyph reveals its purpose. See 7? It says Descend. So descend.";
+const HAT: &str = "Engage deep-sea suspicion protocols.";
+const MENU: &str =
+    "A hidden current flows through 8. Follow it to Next Dive. Fn + H maps every signal.";
+const BOOM_TEXT: &str = "Hold 7 to scuttle the ship. Relax, sailor, it's only a drill. Anything that erases requires a deliberate hold, never Enter. Esc is your lifeboat. Fn + K takes you to another vessel.";
 
 /// Wrapped text in the soft ink, its lines `h` apart.
 fn para(ui: &mut Ui, s: &str, f: Font, h: i32) {
@@ -473,9 +475,10 @@ fn bars(ui: &mut Ui) {
         c.fill(Rect::new(at, area.y, 1, l.callout_len), ink);
     }
     let y = r.y + l.callout_label_y;
-    let lr = Rect::new(x, y, w / 2, l.callout_label_h);
-    widgets::text_in(c, t.f.small, lr, "where you are", ink);
-    let rr = Rect::new(x + w / 2, y, w - w / 2, l.callout_label_h);
+    // Two lines: the longer labels no longer share one row.
+    let lr = Rect::new(x, y, w, l.callout_label_h);
+    widgets::text_in(c, t.f.small, lr, "Which waters you sail", ink);
+    let rr = Rect::new(x, y + l.callout_label_h, w, l.callout_label_h);
     widgets::text_right(c, t.f.small, rr.right(), rr, "clock, battery, network", ink);
     para(ui, DONT, t.f.body, l.text_h);
 }
@@ -488,9 +491,9 @@ fn rows(ui: &mut Ui, list: &List, hat: bool, paranoia: usize) {
     ui.list(
         list,
         &[
-            Row::toggle("Tinfoil hat", hat).icon("shield"),
-            Row::choice("Paranoia", PARANOIA[paranoia]).icon("eye"),
-            Row::link("Secrets").icon("lock"),
+            Row::toggle("Sonar Shield", hat).icon("shield"),
+            Row::choice("Abyssal Suspicion", PARANOIA[paranoia]).icon("eye"),
+            Row::link("Forgotten Relics").icon("lock"),
         ],
     );
 }

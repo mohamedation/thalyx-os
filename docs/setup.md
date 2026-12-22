@@ -39,16 +39,17 @@ real thing from the first key:
   nothing.
 - A step's own actions are chips over 5 to 7, spread by the design rule: Skip, Scan. Where
   Enter already works the rows (a switch, a choice), a main chip, Done, on 6 goes on.
-- 8 opens setup's menu: Help, and during the training Skip training first. The side
+- 8 opens setup's menu: Help, and during the training Skip the Descent first. The side
   switch powers off; setup goes on at the next start.
   There is no Close app. Skip on a lesson goes to the next one.
 - While a field takes text the bar turns into key hints: "Esc back  Tab next field
   Enter next".
 - Fn+H lists every key on the step, as everywhere.
 
-**Welcome.** The mark, "Welcome to Thalyx OS", and "We know nothing about you. Let's keep
-it that way." A key pill, "Enter take the training", names the way on, and 6 has a Skip
-chip. Esc goes back to the notice when there is one.
+**Welcome.** The mark, "Welcome to the depths of Thalyx", and "We know not
+what lurks beneath your depths." A key pill, "Enter Prepare for the voyage",
+names the way on, and 6 has a Skip chip. Esc goes back to the notice when
+there is one.
 
 **The settings**, "Setup 1 of 8" to "Setup 8 of 8":
 
@@ -68,26 +69,27 @@ training was skipped.
 
 ### The training
 
-"Training 1 of 9" to "Training 9 of 9": the keyboard first, then the design system, by
-using it, as agent training with a short joke a screen. One idea each.
-Skip on a lesson goes to the next; Skip training, in the menu, goes straight to the
-settings. A wrong letter says "Typo. The van outside saw that."
+"Training 1 of 9" to "Training 9 of 9": the keyboard first, then the design
+system, by using it, with a short joke a screen. One idea each.
+Skip on a lesson goes to the next; Skip the Descent, in the menu, goes
+straight to the settings. A wrong letter says "Wrong. The deep has eyes."
 
 | # | Screen | On screen | Passes when, and what it says |
 |---|---|---|---|
-| 1 | Typing | "Raise your right hand. Promise you won't hack anything. Type opsec to swear." | `opsec`: "Sworn in. We believe you. Mostly." |
-| 2 | Caps lock | "Now say it like you mean it. Press Shift twice for caps lock." | `OPSEC`: "The neighbours heard. Fine." |
-| 3 | Moving | "Field sobriety test. Walk the dot to the ring. Straight line, agent." f x z c move. | Enter on the ring: in 3 moves "Sober. Suspiciously sober.", else "Zigzag. We'll call it evasive driving." |
-| 4 | Symbols | "Give us your email. Kidding. Type a fake one." Sym gives the @. | `no@pe`: "Perfect. We'll never write." |
-| 5 | The bars | Callouts to the top bar. "See 7? It says Don't. So don't." | the Don't chip: "You pressed it. Of course you did." |
-| 6 | Rows | "Put on your tinfoil hat. Turn paranoia up." A switch, a choice, a page. | hat on, Paranoia at Max: "Fashionable and unreadable." |
-| 7 | Menu and help | "Secret menu on 8. Find Next lesson. Tell no one. Fn and H list every key." | Next lesson from the menu: "It was never secret. Act surprised." |
-| 8 | Taking care | "Hold 7 to self-destruct. Relax, it's a drill." Erasing wants a hold; so does leaving an app, Esc; Fn+Tab switches. | the red Boom chip held: "Boom. Nothing happened. Breathe." |
-| 9 | Graduation | "Training complete. You were never here. Unlocked: Phantom, a palette for ghosts." | Enter wears it, 6 Later keeps the look |
+| 1 | Typing | "The deep demands loyalty. Swear you'll use its secrets wisely. Type opsec to pledge." | `opsec`: "The abyss accepts. For now." |
+| 2 | Caps lock | "Let your voice echo through the abyss. Double-tap Shift to amplify." | `OPSEC`: "The waters heard you. Enough." |
+| 3 | Moving | "Deep-water coordination test. Don't drift off course." f x z c move. | Enter on the ring: in 3 moves "No ripple. The deep suspects.", else "Drifting. Avoiding sonar?" |
+| 4 | Symbols | "What's your mailing port? Kidding. Type a dummy address." Sym gives the @. | `no@kraken`: "Silence beneath the waves." |
+| 5 | The bars | Callouts to the top bar. "See 7? It says Descend. So descend." | the Descend chip: "Forbidden signal. Predictable." |
+| 6 | Rows | "Engage deep-sea suspicion protocols." A switch, a choice, a page. | Sonar Shield on, Abyssal Suspicion at Overcharged: "Mysterious by design." |
+| 7 | Menu and help | "A hidden current flows through 8. Follow it to Next Dive. Fn + H maps every signal." | Next Dive from the menu: "Classified? Sonar heard it." |
+| 8 | Maintaining Pressure | "Hold 7 to scuttle the ship. Relax, sailor, it's only a drill." Erasing wants a hold; so does leaving an app, Esc; Fn+K switches apps. | the red Boom chip held: "A tremor. Nothing more." |
+| 9 | Initiation Fulfilled | "Officially Seaworthy. Your voyage was swallowed whole. Unlocked: Leviathan, colours of the deep." | Enter dons the skin, 6 Later keeps the look |
 
-**The reward.** Reaching Graduation sets `thalyx.tour_done`, which setup's config carries
-into the user's. Phantom, near-black with a pale violet accent, is a built-in palette
-(`theme::EARNED`) that Settings > Appearance lists only once it is set.
+**The reward.** Reaching Initiation Fulfilled sets `thalyx.tour_done`, which
+setup's config carries into the user's. Leviathan, abyss black with a
+phosphor accent, is a built-in palette (`theme::EARNED`) that Settings >
+Appearance lists only once it is set. Phantom is a normal built-in.
 
 Screens 5 to 8 use the real chips, rows, menu and help, so what the user tried there is
 what every app does. Holding Esc and Fn+Tab are described, not tried: no app runs yet.
@@ -263,7 +265,7 @@ has the screen; `apps.md`, Pausing, has what happens to the app in front.
   `user-create` before `setup-finish`, the password on stdin only, and none in
   `setup.state`. `tests/embed.rs` checks the embedded steps' chips and Esc.
   A second script takes the training, passes every screen by its keys, and wears
-  Phantom. The setup mockups draw the notice, the welcome and the training from the
+  Leviathan. The setup mockups draw the notice, the welcome and the training from the
   real pages, through `testing::Driver`.
 - In setup's steps, digits don't pick rows, the network step's cursor keeps off the
   Wi-Fi switch, and Done, Skip and Esc wait for a change in hand to finish: closing a

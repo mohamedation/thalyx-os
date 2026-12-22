@@ -59,7 +59,7 @@ wait 2500
 
 /// The welcome's Enter, then every lesson passed by its keys:
 /// the oath, the oath in caps, the sobriety walk, Tab past the email, the
-/// Don't chip, the hat and the paranoia, the menu's Next lesson, the held
+/// Descend chip, Sonar Shield and Abyssal Suspicion, the menu's Next Dive, the held
 /// Boom chip, and Enter to wear the reward.
 const TOUR: &str = "\
 wait 300
@@ -174,11 +174,11 @@ fn the_tour_passes_each_lesson_by_its_keys() {
     // 11 is Country.
     let s = state(&d);
     assert!(s.contains("step=11\n") && s.contains("tour=1"), "{s}");
-    // The reward: Phantom earned and worn.
+    // The reward: Leviathan earned and worn.
     let config = d.join("home/.config/cardputerzero/config.json");
     let config = std::fs::read_to_string(config).unwrap();
     assert!(config.contains("\"tour_done\": true"), "{config}");
-    assert!(config.contains("\"palette\": \"Phantom\""), "{config}");
+    assert!(config.contains("\"palette\": \"Leviathan\""), "{config}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

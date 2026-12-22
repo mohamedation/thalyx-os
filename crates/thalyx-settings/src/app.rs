@@ -3325,7 +3325,7 @@ fn size(b: u64) -> String {
 }
 
 /// Every palette to pick from: the built-ins, then the user's colour
-/// schemes. Phantom joins after the built-ins once setup's training is done.
+/// schemes. Leviathan joins after the built-ins once setup's training is done.
 fn palettes(cx: &mut Cx) -> Vec<theme::Palette> {
     palette_list(cx.settings().get_bool("thalyx.tour_done") == Some(true))
 }
@@ -3407,12 +3407,13 @@ mod tests {
     }
 
     #[test]
-    fn phantom_is_listed_once_the_training_is_done() {
+    fn leviathan_is_listed_once_the_training_is_done() {
         let names = |done| -> Vec<&str> { palette_list(done).iter().map(|p| p.name).collect() };
         let before = names(false);
         assert!(theme::PALETTES.iter().all(|p| before.contains(&p.name)));
-        assert!(!before.contains(&"Phantom"));
-        assert_eq!(names(true)[theme::PALETTES.len()], "Phantom");
+        assert!(before.contains(&"Phantom"));
+        assert!(!before.contains(&"Leviathan"));
+        assert_eq!(names(true)[theme::PALETTES.len()], "Leviathan");
     }
 
     #[test]
