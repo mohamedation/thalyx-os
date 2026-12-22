@@ -2,10 +2,10 @@
 //! fake apt-get, apt-cache, dpkg-query and dpkg first on PATH. Nothing on
 //! the host changes.
 
-use thalyx_core::update::{Group, Outcome, Package, Restart, State};
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::Command;
+use thalyx_core::update::{Group, Outcome, Package, Restart, State};
 
 /// Logs each call. `upgradable` holds what an upgrade brings. Each package
 /// a migration names needs `lib<name>` too, as apt would pull it. `-s`
@@ -94,7 +94,8 @@ impl Sim {
     /// A device with `installed` and one migration wanting `wants`, and one
     /// update waiting.
     fn new(name: &str, installed: &[&str], wants: &str) -> Sim {
-        let dir = std::env::temp_dir().join(format!("thalyx-migrate-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("thalyx-migrate-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for d in ["bin", "state", "run", "notify", "migrations", "power"] {
             std::fs::create_dir_all(dir.join(d)).unwrap();
@@ -151,6 +152,12 @@ impl Sim {
     }
 
     fn install(&self) -> State {
+        self.install_booted("")
+    }
+
+    /// As `install`, on a device that booted at `boot`, epoch seconds.
+    /// Empty: the host's own boot.
+    fn install_booted(&self, boot: &str) -> State {
         let path = format!(
             "{}:{}",
             self.dir.join("bin").display(),
@@ -167,6 +174,7 @@ impl Sim {
             // No battery, as on a bench supply: the host's own charge
             // never decides.
             .env("THALYX_POWER_SUPPLY", self.dir.join("power"))
+            .env("THALYX_BOOT_TIME", boot)
             .output()
             .unwrap();
         assert!(
@@ -304,4 +312,36 @@ fn what_the_check_listed_counts_once() {
     assert_eq!(st.outcome, Outcome::Ok, "{}", st.why);
     assert_eq!(st.installed_count, 3, "tzdata, wget and libwget");
     assert_eq!(sim.installs(), ["wget"]);
+}
+
+/// The last install's restart, with no check since: tzdata alone needs
+/// none, so the next install owes one only if that restart hasn't come.
+#[test]
+fn an_install_owes_no_restart_that_already_came() {
+    let sim = Sim::new("restart", &["curl"], "curl");
+    let owe = |installed: u64| {
+        sim.queue(&[]);
+        let mut st = State::read(&sim.dir.join("state/state"));
+        st.installed = installed;
+        st.restart = Restart::Device;
+        std::fs::write(sim.dir.join("state/state"), st.text()).unwrap();
+    };
+    let notice = || std::fs::read_to_string(sim.dir.join("notify/thalyx-update.restart")).ok();
+
+    // The device booted after that install.
+    owe(1000);
+    let st = sim.install_booted("2000");
+    assert_eq!(st.outcome, Outcome::Ok, "{}", st.why);
+    assert_eq!(st.restart, Restart::None);
+    assert_eq!(notice(), None);
+    assert!(!sim.dir.join("notify/thalyx-update.updates").exists());
+
+    // It didn't: the restart is still owed, and its notice ends at a boot
+    // after this install.
+    owe(3000);
+    let st = sim.install_booted("2000");
+    assert_eq!(st.restart, Restart::Device);
+    let n = notice().unwrap();
+    assert!(n.contains("until=boot"), "{n}");
+    assert!(n.contains(&format!("time={}", st.installed)), "{n}");
 }

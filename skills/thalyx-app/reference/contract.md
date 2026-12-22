@@ -60,7 +60,7 @@ exec python3 /usr/share/APPLaunch/apps/myapp/main.py "$@"
 
 The working directory is `/usr/share/APPLaunch`. Stdin is `/dev/null`.
 Stdout and stderr go to the journal. On Thalyx OS the journal keeps
-nothing until you turn on Settings > Privacy > Logs; then read it with
+nothing until you turn on Settings > Privacy > Keep logs; then read it with
 `journalctl --user -u thalyx -f`. On stock use
 `journalctl --user -u APPLaunch -f`.
 
@@ -88,6 +88,8 @@ No variable gives the screen size. Ask the driver.
 - Read `struct input_event` from the keyboard node: 24 bytes on arm64,
   `llHHi` in Python's `struct`. Type 1 is a key. Value 1 is down, 0 up,
   2 a repeat. Ignore other types, `EV_MSC` included.
+- Other keys send the standard Linux codes (`linux/input-event-codes.h`):
+  Space is 57, A is 30, Enter 28, Esc 1.
 - Fn and Sym are applied by the driver. Fn+F, Fn+X, Fn+Z and Fn+C arrive as
   Up, Down, Left and Right. Fn+K arrives as Home (102). Fn itself is 389
   (`KEY_DVD`), Sym is 383 (`KEY_CD`). Sym keys send codes listed in
@@ -112,6 +114,30 @@ No variable gives the screen size. Ask the driver.
   you see both, then the app is paused. Fn+K is Home and is yours: a text
   field moves its caret to the start, a list goes to its first row.
 
+## Showing the keys
+
+An SDK app gets the bars and key chips from the SDK. An app that draws
+itself shows its keys the same way, so it feels like the rest:
+
+- Keys 4 to 8 sit under the screen. Label the ones that do something on
+  this page along the bottom, centred over the key (x above). Leave a
+  key blank when it does nothing here.
+- A short Esc goes back a page, and quits on the first page.
+- One key, or Fn+H, opens a help page that lists every key and what it
+  does.
+
+## Sound
+
+- Play through the sound server: the PulseAudio API (`libpulse0`;
+  `paplay` from `pulseaudio-utils`; SDL, GStreamer or FFmpeg with pulse
+  output). Thalyx OS runs PipeWire, which speaks it. Depend on the client
+  package, never on a server.
+- Never open ALSA's `hw:` or `plughw:` device. It holds the sound card
+  from every other app, and Thalyx can't park a paused app that holds it.
+- If no sound server answers, carry on without sound and say so.
+- Stop and close your streams when you go behind (`pause` on the link)
+  and when you exit.
+
 ## Pausing
 
 - Fn+Tab, a dark screen or the lock pauses the app in front. Thalyx sends
@@ -130,8 +156,8 @@ No variable gives the screen size. Ask the driver.
   then SIGKILL 3 s later.
 - Your app counts as closed only when every process in the group is gone.
 - Exit on your own when the user picks Quit. The OS shows home again.
-- An app that exits with an error within 5 s of opening gets a notice
-  pointing the user at Settings > Apps.
+- A sandboxed app that exits with an error within 5 s of opening gets a
+  notice pointing the user at Settings > Apps.
 
 ## The sandbox
 

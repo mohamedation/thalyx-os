@@ -1,6 +1,6 @@
 ---
 name: thalyx-app
-description: Build, port or review an app for the M5Stack CardputerZero that runs on stock firmware and on Thalyx OS. Use for APPLaunch apps, M5 Store apps, .desktop files, framebuffer drawing, evdev keys, .deb packaging, root helpers, and fixing an app that fails to start or misbehaves under Thalyx OS.
+description: Build a new app for the M5Stack CardputerZero that runs on stock firmware and on Thalyx OS, with every dependency declared, low memory and CPU use, and services only on demand. Use for APPLaunch apps, M5 Store apps, SDK v1 apps in Python, C, C++ or Rust, .desktop files, framebuffer drawing, evdev keys, .deb packaging, fonts and dependencies, and helper services. To port an existing app use thalyx-app-port; to review one, thalyx-app-audit.
 ---
 
 # Apps for the CardputerZero and Thalyx OS
@@ -15,12 +15,38 @@ of RAM, a battery. Debian 13 (trixie), arm64, Python 3.13.
 
 ## Use this skill
 
-- **Claude Code:** copy this folder to `.claude/skills/thalyx-app/` in your
-  app's repo, or to `~/.claude/skills/thalyx-app/` for every project.
-- **Other AI agents:** copy the folder into your repo and add this line to
-  `AGENTS.md` (or your agent's rules file): "Before you work on the app,
-  read `skills/thalyx-app/SKILL.md` and follow it."
-- **People:** read on. The reference files have the details.
+Three skills work together, side by side in one `skills` folder:
+`thalyx-app` (this one: build), `thalyx-app-port` (bring an existing app
+into line) and `thalyx-app-audit` (review an app). `../README.md` says how
+to install them. People can read on: the reference files have the
+details, and `tools/thalyx-app-check` checks an app.
+
+## Ask first
+
+Don't guess what the user hasn't said. Before you write code, ask about
+anything the request leaves open and the app depends on:
+
+- What the app does, screen by screen, and which keys do what.
+- The language: Python, C, C++ or Rust. On the SDK (the Thalyx look) or
+  drawing every pixel itself.
+- What it needs: network, camera, microphone, other input devices,
+  hardware on I2C, SPI, GPIO or serial, a Cap module.
+- Whether anything must run while the app is closed. Most apps need
+  nothing; a service costs memory and battery all day.
+- Text in Chinese, Japanese or Korean (that needs a font package).
+- Whether the screen should stay on while the app runs (a player, a
+  timer), and what the app does when it goes behind or the screen goes
+  dark.
+- The package name (not a Debian package's: check
+  [packages.debian.org](https://packages.debian.org)), the maintainer's
+  name and email, and the licence.
+- Where its data comes from, what it keeps on the device, and what it
+  sends off the device and to whom.
+- Whether it plays or records sound.
+
+Ask in one short list. Then build what the answers say. If a rule below
+makes something the user asked for impossible (root, a service at boot),
+say so and offer the way the rules allow.
 
 ## The rules
 
@@ -61,11 +87,15 @@ device.
    `CAP_NET_ADMIN`, after the user's grant and password. A tool that
    needs full root stays at the Terminal (`thalyx kali`). For another
    privilege (a reset, a pin), ship a small system service that does only
-   that job and talks over a socket. `reference/packaging.md` has one to
-   copy.
+   that job, starts from its socket and exits when idle.
+   `reference/services.md` has one to copy.
 9. **Write only in your home folder.** Use `~/.local/share/<app>` for
    data and `~/.config/<app>` for settings. The working directory is
    `/usr/share/APPLaunch`, which you can't write: use absolute paths.
+   In the sandbox, `~/.config`, `~/.local`, `~/.local/share`,
+   `~/.local/state` and `~/.cache` are mounts of their own: a rename
+   between them, or to the rest of home, fails with `EXDEV`. Write a
+   temp file beside its target, or copy and delete.
 10. **Keep install scripts small.** Your `postinst` runs as root on the
     user's device. No swap files, no `fstab` edits, no `pip install`, no
     downloads, no masking other services, no edits to files you don't own.
@@ -75,11 +105,44 @@ device.
     `nettools`. `keyboard` (every input device, mice and gamepads too)
     makes Thalyx ask the user first. `nettools` stays off until the user
     turns on Network tools for the app in Settings > Apps. The rest are on
-    unless the user turns them off.
+    unless the user turns them off, declared or not: declare them anyway,
+    so the user sees why. An app that needs none leaves the key out.
 12. **Sleep when idle.** Wait in `select`/`poll` on your keyboard and your
     other files. Redraw only when something changes. No busy loops, no
     timers that tick for nothing. The panel is on SPI and the device runs
-    on a battery.
+    on a battery. Load late, free early, bound every cache
+    (`reference/architecture.md`).
+13. **Declare everything.** Every package the app runs, links, imports or
+    opens a file from goes in `Depends:`: `python3`, `libstdc++6`, fonts
+    too. Only Debian's Essential packages may be assumed. Stock and Thalyx
+    OS ship different packages, and apt installs what you declare on both
+    (`reference/dependencies.md`).
+14. **Fonts and shared files: depend, then fall back.** Open a font only
+    at a path its Debian package owns, and depend on that package. If the
+    load fails, draw with a built-in font. A null font hangs an LVGL app.
+    A second font tried only after a declared one fails may stay
+    undeclared.
+15. **No sudo, ever, stock included.** No `sudo`, `pkexec` or `doas`, no
+    file in `/etc/sudoers.d`, no `NOPASSWD`, no setuid file, no polkit
+    rule that skips the password. On stock each one gives root to every
+    program of the user.
+16. **Services start on demand.** A helper starts from its socket, runs
+    as a dynamic user and exits when idle. Work that only matters while
+    the app is open runs as the app's child. No unit enabled at boot, no
+    timer, no cron job, unless running all day is the app's purpose. Avoid
+    dependencies that start a service (`reference/services.md`).
+17. **Respect the user's privacy.** No analytics, tracking or crash
+    reports. Send the user's data only where the app's purpose sends it,
+    and say so on screen and in the Store listing. Logs go to stderr,
+    never to a file that grows (`reference/architecture.md`).
+18. **Keep network and secrets safe.** Never turn off TLS certificate
+    checks (`verify=False`, `curl -k`). Keep passwords and tokens in the
+    keyring where there is one, never in a plain file anyone can read
+    (`reference/architecture.md`).
+19. **Play sound through the sound server.** Use the PulseAudio API
+    (`libpulse0`, `paplay`, or SDL, GStreamer and FFmpeg on pulse).
+    Opening ALSA's `hw:` device holds the card from every other app, and
+    Thalyx can't silence a paused app that does.
 
 ## Pick a path
 
@@ -134,30 +197,47 @@ An SDK app says `X-Thalyx-SDK=1` in its `.desktop` file. Start new apps
 on the SDK: in Python, from `starter/python`. Some apps must draw
 every pixel themselves, such as a game on its own engine or an LVGL
 port. They follow the rules by hand: `starter/plain-python` draws with
-Pillow and shows how. On a PC it needs `pip install pillow` first.
+Pillow and shows how, and `reference/contract.md`, Showing the keys,
+says how to label them. On a PC it needs Pillow in a virtual environment
+outside the app folder, because everything in the app folder ships:
+
+```sh
+python3 -m venv ~/.venvs/cardputer
+~/.venvs/cardputer/bin/pip install pillow
+~/.venvs/cardputer/bin/python3 app.py --fb /tmp/frame.raw --size 320x170 --once
+```
 
 ## Steps
 
-Porting an app that already exists? Follow `reference/migrate.md` first,
-then step 4 on.
+Porting an app that already exists? Follow `../thalyx-app-port/SKILL.md`.
+On M5's LVGL template? Read `reference/lvgl-template.md` first.
 
-1. Copy `starter/python`, `starter/cpp` or `starter/rust`, and rename
+1. Copy `starter/python`, `starter/cpp`, `starter/rust` or
+   `starter/plain-python`, and rename
    `hello-zero` to your app's name in every file (`DEBIAN/control`,
    `Cargo.toml`, the `.desktop` file, `APP_ID` in `app.py`, the keys in
-   `main.cpp` and `main.rs`). Put your name in `Maintainer`. Don't start
+   `main.cpp` and `main.rs`, the comment in `build-deb.sh`, `AGENTS.md`). Put your
+   name in `Maintainer`. Don't start
    the name with `thalyx`: those names are the OS's. Each starter's
    `README.md` says how to run and build it.
 2. Test on a Mac or Linux PC (on Windows, in WSL). Keys come from stdin,
    frames land as PNGs: `printf 'down\nenter\n' | python3 app.py --sim
    frames`, the same with `./hello-zero`, or `cargo run -- --sim frames`.
-   Python and C++ need the SDK kit for that PC.
+   Python and C++ need the SDK kit for that PC. `plain-python` has no
+   `--sim`: `python3 app.py --fb /tmp/frame.raw --size 320x170 --once`
+   draws one frame to a file.
 3. Build: `THALYX_SDK=path/to/kit ./build-deb.sh` for Python;
    `make THALYX_SDK=...` on arm64 Linux, then the same `./build-deb.sh`,
    for C++; `cargo build --release --target aarch64-unknown-linux-musl`,
-   then `./build-deb.sh`, for Rust. All need `dpkg-deb`.
-4. On the device: `sudo apt install ./your-app_0.1.0_arm64.deb`, then
-   open it from the home screen. Check the list below.
-5. List it in M5's catalog: an `app-builder.json` with a `store`
+   then `./build-deb.sh`, for Rust; `./build-deb.sh` alone for
+   `plain-python`, which makes an `_all.deb`. All need `dpkg-deb`.
+4. Check: `python3 <skills>/thalyx-app/tools/thalyx-app-check <app folder>
+   <app .deb>`, where `<skills>` is the folder these skills sit in. Fix
+   every error. Read every warning.
+5. On the device: `sudo apt install ./your-app_0.1.0_arm64.deb`, then
+   open it from the home screen. Run the checker there with `--device`
+   too. Check the list below.
+6. List it in M5's catalog: an `app-builder.json` with a `store`
    section, then `czdev publish` or the upload page at
    [dev.cardputer.cc](https://dev.cardputer.cc). The first release needs
    a video of the app on a device. Thalyx's Store lists every app in that
@@ -166,10 +246,13 @@ then step 4 on.
 
 ## Before you ship
 
+- [ ] `tools/thalyx-app-check` on the source and the `.deb`: no errors,
+      every warning read.
 - [ ] Opens from the home screen on stock and on Thalyx OS.
 - [ ] Keys work. Fn+Tab switches away, and the app comes back drawn whole.
 - [ ] Esc held 3 s closes it, with no process left behind (`ps -ef`).
-- [ ] No `sudo`, `pkexec` or `/root` anywhere in the app.
+- [ ] No `sudo`, `pkexec` or `/root` anywhere in the app. No sudoers
+      file, `NOPASSWD`, setuid file or polkit rule in the package.
 - [ ] No `/dev/fb0`, `/dev/fb1` or `/dev/input/eventN` hardcoded.
 - [ ] No `EVIOCGRAB` (Python: no `.grab()`).
 - [ ] Writes only under `$HOME`.
@@ -177,15 +260,30 @@ then step 4 on.
 - [ ] Idle at 0% CPU: `top` shows it at 0.0 while you don't type.
 - [ ] An SDK app: `X-Thalyx-SDK=1` in the `.desktop` file, and the SDK
       inside the `.deb` (linked static, or the `.so` beside the code).
-- [ ] Every dependency is in `Depends:` and in Debian trixie arm64.
+- [ ] Every package the app uses is in `Depends:` and in Debian trixie
+      arm64. Only Essential packages are left out.
+- [ ] Every font or shared file it opens has its package in `Depends:`
+      and a fallback when the load fails.
+- [ ] No service runs as root. None starts at boot unless that is the
+      app's purpose. A helper starts from its socket and exits when idle.
+- [ ] No dependency starts a service the app doesn't need
+      (`--device` lists them).
 - [ ] An SDK app ships the SDK's notices as
       `/usr/share/doc/<package>/thalyx-app-NOTICES.txt`: its fonts, icons
-      and code are under OFL, MIT and Apache-2.0. The starters'
+      and code are under OFL, ISC, MIT, Apache-2.0, CC BY 4.0 and
+      others, all listed in that file. The starters'
       `build-deb.sh` do it. The app's own licence can be any, closed
       source too.
 - [ ] Screenshots for the Store are 320x170 PNGs under 2 MB.
 - [ ] `Maintainer` in `DEBIAN/control` is you, not the starter's.
 - [ ] M5's `store.permissions` and `X-Thalyx-Permissions` say the same.
+- [ ] No analytics or tracking. What the app sends off the device is
+      said on screen and in the listing.
+- [ ] TLS checks on. Passwords in the keyring, or a file only the user
+      can read.
+- [ ] Sound through PulseAudio, not ALSA `hw:`.
+- [ ] An upgrade from the last version keeps the user's settings and
+      data (`reference/packaging.md`, Upgrades).
 
 ## More
 
@@ -194,9 +292,16 @@ then step 4 on.
   sandbox, notifications.
 - `reference/link.md`: the optional Thalyx shell link. Toasts, keeping the
   screen on, and pausing well. Any language can use it.
-- `reference/packaging.md`: the `.deb`, install scripts, the root helper
-  pattern, and the Store's checks.
-- `reference/migrate.md`: porting an existing app. How to find what
-  breaks, the fix for each problem, and splitting out a helper.
+- `reference/packaging.md`: the `.deb`, install scripts, upgrades, and
+  the Store's checks.
+- `reference/dependencies.md`: what to declare, finding packages, fonts
+  and fallbacks, dependencies that start a service.
+- `reference/architecture.md`: one loop that sleeps, drawing, workers,
+  memory, pause and exit, storage.
+- `reference/services.md`: when an app needs a service, the helper
+  pattern, socket activation, exit when idle.
+- `reference/lvgl-template.md`: the fixes M5's LVGL template needs.
+- `tools/thalyx-app-check`: checks a source folder or a `.deb` against
+  these rules. `--device` on a CardputerZero asks dpkg and apt too.
 - `starter/`: `python`, `cpp` and `rust` on SDK v1, and `plain-python`,
   which draws with Pillow and speaks the contract by hand.

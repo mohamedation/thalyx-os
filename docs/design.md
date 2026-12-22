@@ -508,7 +508,7 @@ menu, then the page.
 
 ![Home](design/36-home.png)
 
-Home: 4 Apps, 6 Find, 8 the home menu (pin, folder, layout, find,
+Home: 4 Apps, 6 Find, 8 the home menu (pin, folder, layout, sort, find,
 notifications, lock, power). The menu scrolls where its rows don't fit,
 with a bar in the right margin, as an app's does. Pin and Folder act on
 what was selected when it opened. Enter opens the app. A tile carries a
@@ -538,6 +538,13 @@ open the left, middle and right card. It scrolls without end, as stock's
 does: past the last app comes the first. With too few apps to fill both
 sides, an app never shows twice.
 
+Sort, in the menu or Settings > Appearance > Home sort, orders what isn't
+pinned, on home and in each folder.
+Default is stock's order, then the rest oldest first. Name goes by letter.
+Installed puts the newest install first, and a folder where its newest app
+would be. Home learns the order as it finds each app, so the apps it found
+at its first start tie and keep the default order. Pins stay first.
+
 Esc held 0.7 s on home, or Power in the menu, asks "Restart?". 6 Restart
 is a held chip, as All in the switcher: every app closes first. A tap says
 to hold it, and Esc cancels. A tap of Esc on home says "Hold Esc for power".
@@ -560,7 +567,8 @@ opens them; the top bar says how many.
 A notice arrives as a toast over whatever is in front, with its app's
 picture and name. It then waits in the notifications, opened from the
 switcher's 5 or home's menu: newest first, each with its app, title, a line
-under it and its age. Enter opens the app and clears the notice. 8 Clear
+under it and its age. Enter opens the app and clears the notice, unless
+what it says is still true, as "12 updates ready". 8 Clear
 clears the selected one, as Del does. 4 held clears them all, as in the
 switcher. The lock screen shows only how many, and chimes with no toast.
 

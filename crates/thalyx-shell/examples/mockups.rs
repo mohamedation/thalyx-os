@@ -8,6 +8,7 @@
 //!
 //! Both env vars are optional.
 
+use std::path::{Path, PathBuf};
 use thalyx_core::player::Playing;
 use thalyx_core::usage::{AppUsage, SystemUsage};
 use thalyx_shell::home::{self, Entry, Home, Icon, Layout, Size};
@@ -22,7 +23,6 @@ use thalyx_ui::snapshot::write_png;
 use thalyx_ui::theme::{self, Theme, Tone};
 use thalyx_ui::wallpaper;
 use thalyx_ui::widgets::{self, Battery, Net, Status, Visual};
-use std::path::{Path, PathBuf};
 
 fn entries(t: &Theme, stock: Option<&Path>) -> Vec<Entry> {
     // Stock PNGs when THALYX_STOCK is set; otherwise our system icons, so
@@ -41,6 +41,7 @@ fn entries(t: &Theme, stock: Option<&Path>) -> Vec<Entry> {
         count: 0,
         folder: String::new(),
         is_folder: false,
+        seen: 0,
     };
     vec![
         e(
@@ -65,26 +66,10 @@ fn entries(t: &Theme, stock: Option<&Path>) -> Vec<Entry> {
             "Photos and video",
             png("camera_100.png", "camera"),
         ),
-        e(
-            "Files",
-            "Browse the SD card",
-            png("file_100.png", "folder"),
-        ),
-        e(
-            "Music",
-            "Play local audio",
-            png("music_100.png", "music"),
-        ),
-        e(
-            "Recorder",
-            "Record from the mic",
-            png("rec_100.png", "mic"),
-        ),
-        e(
-            "Notes",
-            "Quick notes",
-            Icon::System { name: "file-text" },
-        ),
+        e("Files", "Browse the SD card", png("file_100.png", "folder")),
+        e("Music", "Play local audio", png("music_100.png", "music")),
+        e("Recorder", "Record from the mic", png("rec_100.png", "mic")),
+        e("Notes", "Quick notes", Icon::System { name: "file-text" }),
         e(
             "Keyboard Guide",
             "Learn the Fn and Sym keys",
@@ -441,6 +426,7 @@ fn home_menu(t: &Theme, stock: Option<&Path>, sel: usize, card: Option<&str>) ->
         row("Pin Store", None, None, "p"),
         row("Folder", Some("None"), None, "o"),
         row("Layout", Some("Grid"), None, "l"),
+        row("Sort", Some("Default"), None, ""),
         row("Find", None, None, "s"),
         row("Notifications", None, Some("2"), ""),
         row("Lock", None, None, "Tab"),
@@ -699,7 +685,7 @@ fn scenes(palette: theme::Palette, stock: Option<&Path>, all: bool) -> Vec<(&'st
                     "lock-playing-notices",
                     lock_playing(&t, true, "Midnight City", "M83", 2),
                 ),
-                ("home-menu-lock", home_menu(&t, stock, 5, None)),
+                ("home-menu-lock", home_menu(&t, stock, 6, None)),
                 ("home-menu-folder", home_menu(&t, stock, 1, None)),
                 ("home-folder-card", home_menu(&t, stock, 1, Some("Tools"))),
                 ("home-power", power(&t, false)),

@@ -85,10 +85,21 @@ fi
 list=$build/rootfs.list
 tar -tvf "$build/rootfs.tar" > "$list"
 if grep -q 'etc/ssh/ssh_host_' "$list"; then bad "SSH host keys in the image"; else ok "no SSH host keys"; fi
-if awk '$6 == "./etc/machine-id" && $3 != 0 {f = 1} END {exit !f}' "$list"; then
-    bad "machine-id is not empty"
-else
+# A missing machine-id makes the first boot preset every unit.
+if awk '$6 == "./etc/machine-id" && $3 == 0 {f = 1} END {exit !f}' "$list"; then
     ok "machine-id empty"
+else
+    bad "machine-id is missing or not empty"
+fi
+# The build's `disable *` stays out of the image: on the device it would
+# keep the service of every package installed later off.
+presets=$(awk '$6 ~ /^\.\/(usr\/lib|etc)\/systemd\/(system|user)-preset\/[^\/]+$/ {print $6}' "$list")
+if [ -z "$presets" ]; then
+    bad "no unit presets in the image"
+elif grep -qE '^[[:space:]]*disable[[:space:]]+\*[[:space:]]*$' < <(tar -xOf "$build/rootfs.tar" $presets); then
+    bad "a preset in the image disables every unit"
+else
+    ok "no preset disables every unit"
 fi
 if grep -q 'var/lib/systemd/random-seed' "$list"; then bad "random seed in the image"; else ok "no random seed"; fi
 if grep -E 'var/lib/apt/lists/[^/]+_' "$list" | grep -q .; then bad "apt lists in the image"; else ok "no apt lists"; fi
@@ -194,6 +205,13 @@ if [ -z "$missing" ]; then ok "every command in exec.list resolves"; else bad "m
 # Stock app libraries.
 nf=$(chroot "$tree" sh -c 'for f in /usr/share/APPLaunch/bin/*; do ldd "$f" | sed "s|^|$f: |"; done' | grep 'not found')
 if [ -z "$nf" ]; then ok "stock app libraries resolve"; else bad "unresolved libraries: $nf"; fi
+
+# M5's app template opens these by path, with no fallback on some screens.
+missing=
+for f in NotoSansCJK-Regular.ttc NotoSansCJK-Medium.ttc; do
+    [ -f "$tree/usr/share/fonts/opentype/noto/$f" ] || missing="$missing $f"
+done
+if [ -z "$missing" ]; then ok "the app template's fonts are present"; else bad "missing fonts:$missing"; fi
 
 # Drivers match the kernel.
 kver=$(jq -r .kernel.release "$LOCK")

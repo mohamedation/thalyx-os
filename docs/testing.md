@@ -2,9 +2,9 @@
 
 What keeps bugs out, the look the same and the device fast. CI
 (`.github/workflows/ci.yml`) runs every layer but the device on a push to
-main or a PR that touches the code, assets, docs or `os/store`. It runs on
-the same arm64 runner the image builds on, and also makes the static
-device build. The device layer is run by hand.
+main or a PR that touches the code, assets, docs, `os/store` or
+`skills`. It runs on the same arm64 runner the image builds on, and also
+makes the static device build. The device layer is run by hand.
 
 ```sh
 cargo fmt --all -- --check
@@ -24,6 +24,7 @@ cargo test --workspace
 | Idle budget | `Driver::idle_wakes`, `crates/thalyx-settings/tests/pages.rs` | an idle page wakes for the clock and nothing else |
 | Languages | `crates/thalyx-app-c/tests/languages.rs` | the C, C++ and Python hellos and a tour, built against the library, draw what the same pages in Rust draw; the header names exactly what the library exports; a language whose compiler or `python3` is missing is skipped with a line |
 | Store mirror | `os/store/test_mirror.py` | CI's mirror of M5's catalog, from a fixture registry |
+| App checker | `skills/thalyx-app/tools/tests/test_check.py` | the skills' checker: a clean and a broken app, the starters, real false alarms, a `.deb` and ELF files it builds itself |
 | Store registry | `thalyx_core::registry`, `crates/thalyx/tests/store_sim.rs` | the engine reads the same fixture registry as CI does, mangled registries never panic, and a bad list changes nothing |
 | Sandbox | `crates/thalyx-core/tests/sandbox_run.rs` | an app in a real bwrap keeps its files and reaches no secret, start file, process or network; runs where bwrap and user namespaces work (CI sets the sysctl Ubuntu's AppArmor needs) |
 | Compat suites | `crates/thalyx-keyringd/tests/compat.sh`, `crates/thalyx-session/tests/compat.sh`, `crates/thalyx/tests/keyring_sim.sh` | real D-Bus clients against our session services on a private bus, and the shell with both daemons |

@@ -119,10 +119,14 @@ are in `docs/hardware-facts.md`.
   program. `thalyx update` is the update engine and `thalyx store` the
   Store's, both run as root by systemd. `thalyx audio` parks a paused
   app's streams on a null sink, run by the shell.
-- `skills/thalyx-app`: the guide for third-party app developers, also a
-  drop-in AI skill. Rules, the contract in short, packaging, starters in
-  Python, C++ and Rust on the SDK and one in Python that draws itself
-  (`starter/`), and how to port an app to the rules.
+- `skills/`: three drop-in AI skills for third-party app developers
+  (`skills/README.md` is the people's guide). `thalyx-app` builds: rules,
+  the contract in short, dependencies, architecture, services, packaging,
+  M5's LVGL template, starters in Python, C++ and Rust on the SDK and one
+  in Python that draws itself (`starter/`), and `tools/thalyx-app-check`,
+  which checks a source tree or `.deb` (`--device` on a board).
+  `thalyx-app-port` brings an app into line, `thalyx-app-audit` reviews
+  one.
 - `os/store/mirror.py`: CI's mirror of M5's registry, a signed catalog on
   our Pages for older engines (`os/build.sh store`).
 - `assets/`: Inter, JetBrains Mono and Terminus (OFL; the Terminus BDFs are

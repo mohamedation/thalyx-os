@@ -12,18 +12,18 @@ use crate::model::{
     Value,
 };
 use crate::model::{bt, net, output};
+use std::collections::HashMap;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use thalyx_app::prelude::*;
 use thalyx_app::{codes, cycle, system};
-use thalyx_core::apps::{self, Dirs, Layout};
+use thalyx_core::apps::{self, Dirs, Layout, Sort};
 use thalyx_core::backlight::Backlight;
 use thalyx_core::config::{self, Config, key};
 use thalyx_core::hotspot;
 use thalyx_core::sysconf::{self, CpuMode, GpuMem};
 use thalyx_core::{desktop, rfkill, rt};
 use thalyx_ui::theme;
-use std::collections::HashMap;
-use std::os::unix::fs::MetadataExt;
-use std::path::{Path, PathBuf};
 
 use thalyx_app::helper::{self, Outcome};
 
@@ -402,6 +402,7 @@ impl Settings {
             .and_then(|bl| bl.get().map(|r| bl.percent(r)));
         s.dark_secs = config.dark_secs();
         s.layout = Layout::of(&config);
+        s.sort = Sort::of(&config);
         // The SDK switches the theme only after this key is handled, so the
         // file, not the theme, has the palette just picked.
         s.palette = config
@@ -661,6 +662,10 @@ impl Settings {
             Setting::Layout => {
                 let l = self.state.layout.step(if d < 0 { -1 } else { 1 });
                 cx.settings().set_str(key::HOME_LAYOUT, l.config_name());
+            }
+            Setting::Sort => {
+                let o = self.state.sort.step(if d < 0 { -1 } else { 1 });
+                cx.settings().set_str(key::HOME_SORT, o.config_name());
             }
             Setting::Palette => {
                 let all = palettes(cx);
@@ -2543,7 +2548,8 @@ impl Settings {
             }
             NetJob::Password { keyring } => {
                 if *keyring {
-                    let job = cx.spawn(&["thalyx", "keyring", "commit", if ok { "1" } else { "0" }]);
+                    let job =
+                        cx.spawn(&["thalyx", "keyring", "commit", if ok { "1" } else { "0" }]);
                     self.track(cx, job, NetJob::Ignore);
                 }
                 said(

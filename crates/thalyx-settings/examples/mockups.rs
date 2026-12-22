@@ -3,8 +3,9 @@
 //!
 //!     cargo run -p thalyx-settings --example mockups
 
+use std::path::PathBuf;
 use thalyx_app::testing;
-use thalyx_core::apps::Layout;
+use thalyx_core::apps::{Layout, Sort};
 use thalyx_core::hotspot::Security;
 use thalyx_core::sysconf::{self, GpuMem};
 use thalyx_settings::model::pages::{
@@ -15,7 +16,6 @@ use thalyx_ui::Canvas;
 use thalyx_ui::snapshot::write_png;
 use thalyx_ui::theme::{self, Theme};
 use thalyx_ui::widgets::{self, Battery, Chip, Hint, Look, Net, Status};
-use std::path::PathBuf;
 
 /// Default apps as on a device with Text, Media, Files and one Store editor.
 fn default_rows() -> Vec<thalyx_settings::model::pages::DefaultRow> {
@@ -130,6 +130,7 @@ fn sample_state() -> State {
         ],
         output: "bluez_output.41_42_A1_00_12_9F.1".into(),
         layout: Layout::Grid,
+        sort: Sort::Default,
         palette: "Mint",
         palettes: theme::PALETTES
             .iter()

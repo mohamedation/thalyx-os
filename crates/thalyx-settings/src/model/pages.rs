@@ -3,7 +3,7 @@
 //! becomes rows.
 
 use super::{Act, Body, Choice, Command, ConnField, Item, Line, Page, PageId, Setting, Value};
-use thalyx_core::apps::Layout;
+use thalyx_core::apps::{Layout, Sort};
 use thalyx_core::hotspot::{self, Security};
 use thalyx_core::sysconf::{self, CpuMode, GpuMem, NmPrivacy};
 
@@ -334,6 +334,7 @@ pub struct State {
     pub outputs: Vec<super::output::Output>,
     pub output: String,
     pub layout: Layout,
+    pub sort: Sort,
     pub palette: &'static str,
     /// Every palette there is, and whether each is light: filled only for
     /// the Palette page, as it reads the scheme files.
@@ -602,6 +603,12 @@ pub fn build(id: &PageId, s: &State) -> Page {
                     "Home layout",
                     Value::Choice(s.layout.label().into()),
                     Act::Set(Setting::Layout),
+                ),
+                Item::new(
+                    "arrow-down-wide-narrow",
+                    "Home sort",
+                    Value::Choice(s.sort.label().into()),
+                    Act::Set(Setting::Sort),
                 ),
                 Item::new(
                     "palette",

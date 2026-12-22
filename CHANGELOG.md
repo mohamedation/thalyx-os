@@ -1,8 +1,20 @@
 # Changelog
 
-## Unreleased
+## v0.7.1 beta
 
-From Gh0st v0.7, under Thalyx names (waves 1 to 4):
+- 🗂️ **Sort home** by Default, Name or Installed, from home's menu or
+  Settings > Appearance. Pins stay first.
+- 🧩 **Skills for app developers.** Three drop-in skills teach an AI
+  assistant to make, fix and check apps that run on M5's system and on
+  Thalyx OS. [skills/README.md](skills/README.md) shows how to set them up.
+- 🔤 **Stock's fonts** are in the image, so Store apps that need them,
+  such as ZeroPower's Battery screen, open.
+- 📺 On the TV, X11 apps such as VLC open with their full window.
+- 🐛 Fixes: a Store install no longer fails after M5 publishes a new
+  version of the app. "Restart to finish updating" goes away after the
+  restart. A service that a Store app installs starts, as on Debian.
+
+## v0.7.0 beta
 
 - ⚠️ **Fn+Tab switches apps now.** Fn+K is Home, as its keycap says, in
   every app. On the TV, Desktop's keys toggle on Fn+Enter.

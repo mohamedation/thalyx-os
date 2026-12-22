@@ -30,7 +30,8 @@ install -m 0644 DEBIAN/control "$root/DEBIAN/control"
 install -m 0644 "$pkg.desktop" "$root/usr/share/APPLaunch/applications/$pkg.desktop"
 tar -cf - --exclude ./DEBIAN --exclude ./vendor --exclude ./build-deb.sh \
   --exclude ./README.md --exclude ./icon.png --exclude "./*.desktop" --exclude "./*.deb" \
-  --exclude ./.gitignore --exclude ./frames --exclude __pycache__ . | tar -xf - -C "$app"
+  --exclude ./.gitignore --exclude ./frames --exclude __pycache__ \
+  --exclude ./.venv --exclude .DS_Store --exclude "./*.md" . | tar -xf - -C "$app"
 install -m 0644 "$kit"/python/thalyx_app/*.py "$kit/python/thalyx_app/py.typed" "$app/vendor/thalyx_app/"
 # Beside the package, where thalyx_app looks first.
 install -m 0644 "$kit/lib/libthalyx_app.so.1" "$app/vendor/thalyx_app/libthalyx_app.so.1"

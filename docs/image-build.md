@@ -117,8 +117,10 @@ both install from it.
    snapshot.debian.org timestamp and the two local repos. Recommends are
    off, and docs, man pages and translations never unpack. The customize
    hook leaves setup's marker where a user would be, runs `systemctl
-   preset-all` and removes per-device identity. The boot tree comes out as
-   its own tree.
+   preset-all` with a `disable *` of its own and removes per-device
+   identity. Only our presets' units start. The `disable *` stays out of
+   the image, so a package installed later is enabled as on Debian. The
+   boot tree comes out as its own tree.
 4. The FAT partition is made with `mkfs.vfat` and `mcopy`, the ext4 one with
    `mke2fs -d` from the tar, and the disk with `sfdisk` on a sparse file. No
    loop devices.
@@ -175,6 +177,16 @@ without its mixer restore: thalyx-base masks `alsa-restore.service`,
 `alsa-state.service` and its udev rule, so a boot never resets the codec.
 A device flashed before them gets them from the migration
 `0005-app-tools`.
+
+**Fonts.** Stock's fonts, at stock's paths: Noto Sans CJK (all weights),
+Noto Mono, DejaVu, Liberation, FreeFont, Droid Sans Fallback, Cantarell,
+GFS Didot Classic, the URW base 35 and Raspberry Pi's Nunito Sans. Store
+apps open them by file name. M5's app template loads
+`/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` and `-Medium.ttc`,
+and a screen without a fallback hangs when they are missing. The check
+looks for those two. The shell's outline fallback (`thalyx-ui`) maps the
+Regular face too, so CJK app names draw. A device flashed before them gets
+them from the migration `0009-stock-fonts`.
 
 **ffmpeg.** `ffmpeg` and `ffprobe` are in the image for the terminal and
 Store apps. Media's helper links ffmpeg's libraries to decode, and Camera's
@@ -319,6 +331,7 @@ forwarding. The device's password may be short, and it is sudo's too.
 - Every command in `exec.list` resolves. Our binaries are static, so no
   package metadata says what they run.
 - Stock app and AppStore libraries resolve (`ldd`).
+- The app template's Noto Sans CJK fonts are where it opens them.
 - No `use: repo` package is installed.
 - Every libcamera entry in `lock.json` has one version.
 - Driver vermagic matches the kernel; depmod finds no unknown symbols.

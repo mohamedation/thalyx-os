@@ -30,7 +30,8 @@ Pine, Solarized, Tokyo Night, or [your own](docs/design.md#custom-colour-schemes
 app with the memory it uses. Go back to one where you left it, or close it.
 
 **Find any app in a keystroke.** Press S and type. Pin favourites with P.
-Group apps in folders. Show home as a grid, a list or a row.
+Group apps in folders. Show home as a grid, a list or a row, sorted by name
+or newest install first.
 
 **A real lock screen.** Your password, the time large over your wallpaper,
 and how many notifications wait, but never what they say. Keys pressed in a
@@ -110,6 +111,27 @@ THALYX_HOST=<user>@<device> scripts/deploy.sh
 The brightness, volume, mute and screenshot keys work everywhere, over apps
 too.
 
+## Third-party apps that need root
+
+No app gets root on Thalyx OS, so a third-party app that runs `sudo` fails.
+An app that needs root is poorly designed: report it to its developer.
+The [app skills](skills/README.md) show them how to work without root.
+
+As a temporary fix, if you trust the app:
+
+1. In Settings > Apps > the app, turn **Isolation** off. It asks for your
+   password. Some apps work from here.
+2. If it still fails, it wants sudo without a password. In the Terminal:
+
+   ```sh
+   echo "$USER ALL=(ALL) NOPASSWD: ALL" > /tmp/nopasswd
+   sudo visudo -cf /tmp/nopasswd && sudo install -m 440 /tmp/nopasswd /etc/sudoers.d/nopasswd
+   ```
+
+Every program outside a sandbox then gets root without a password: each
+app with Isolation off, the Terminal and SSH. To undo it:
+`sudo rm /etc/sudoers.d/nopasswd`.
+
 ## Status
 
 **Beta / rebrand.** Report bugs on
@@ -131,9 +153,25 @@ THALYX_HOST=<user>@<device> scripts/deploy.sh
 - [docs/sdk.md](docs/sdk.md): write an app with SDK v1 (Rust, [C/C++](docs/sdk-c.md), [Python](docs/sdk-python.md)).
 - [docs/design.md](docs/design.md): the design system.
 - [docs/apps.md](docs/apps.md): what the shell gives any app.
-- [skills/thalyx-app](skills/thalyx-app): build an app for stock and Thalyx.
 - [docs/updates.md](docs/updates.md): the update engine and the apt repo.
 - [CONTRIBUTING.md](CONTRIBUTING.md): send a pull request (to `dev`).
+
+### App skills for AI assistants
+
+Three drop-in skills teach Claude Code, Codex, Cursor and other assistants
+to make CardputerZero apps. The apps run on M5's own system and on Thalyx
+OS, in any language, and stay light on memory and battery:
+
+- **[thalyx-app](skills/thalyx-app)** makes a new app, from a starter in
+  Python, C++ or Rust.
+- **[thalyx-app-port](skills/thalyx-app-port)** fixes an app you already
+  have, M5's LVGL template included.
+- **[thalyx-app-audit](skills/thalyx-app-audit)** checks an app and lists
+  what to fix.
+
+[skills/README.md](skills/README.md) shows how to set them up. The
+checker, `tools/thalyx-app-check` in the thalyx-app skill, checks a source
+tree or a `.deb`. With `--device` it runs on the CardputerZero itself.
 
 ## Licenses
 
