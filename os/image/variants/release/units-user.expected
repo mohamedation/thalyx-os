@@ -1,4 +1,4 @@
-thalyx.service enabled
 pipewire-pulse.socket enabled
 pipewire.socket enabled
+thalyx.service enabled
 wireplumber.service enabled

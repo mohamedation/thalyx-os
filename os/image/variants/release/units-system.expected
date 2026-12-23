@@ -7,12 +7,12 @@ bluetooth.service enabled
 cryptdisks-early.service masked
 cryptdisks.service masked
 fb_load.service enabled
-thalyx-grow-root.service enabled
-thalyx-setup.service enabled
-thalyx-update-daily.timer enabled
 hwclock.service masked
 sudo.service masked
 systemd-backlight@backlight:backlight.service masked
 systemd-timesyncd.service enabled
 systemd-tmpfiles-clean.timer masked
+thalyx-grow-root.service enabled
+thalyx-setup.service enabled
+thalyx-update-daily.timer enabled
 x11-common.service masked
