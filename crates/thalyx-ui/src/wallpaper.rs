@@ -8,7 +8,7 @@
 //! kept. A huge source never sits in memory.
 
 use crate::canvas::Backdrop;
-use crate::color::{Color, contrast, rgb, to_rgb8};
+use crate::color::{Color, contrast, mix, rgb, to_rgb8};
 use crate::theme::Palette;
 use std::io::Read;
 use std::path::Path;
@@ -407,6 +407,23 @@ fn to565(px: &[[f32; 3]], w: usize) -> Vec<Color> {
         .collect()
 }
 
+/// Pulls a dithered pixel toward `toward` until every ink reads. The fit
+/// runs on 8-bit mixes; RGB565 can land a step short.
+fn hold(buf: &mut [Color], toward: Color, inks: &[(Color, f32)]) {
+    for px in buf {
+        for _ in 0..48 {
+            if inks.iter().all(|&(ink, r)| contrast(ink, *px) >= r) {
+                break;
+            }
+            let next = mix(*px, toward, 32);
+            if next == *px {
+                break;
+            }
+            *px = next;
+        }
+    }
+}
+
 /// How dark home is: `fg` must read at this on every pixel, and no more
 /// than this much of the picture shows. `muted` must read at 3:1 on home,
 /// the lock and the frost.
@@ -437,13 +454,19 @@ pub fn bake(pic: &Picture, p: &Palette, bar: usize, foot: usize) -> Baked {
     let mut lock = dim(lock_keep);
     scrims(&mut lock, w, h, to, bar, foot, LOCK_HALO);
     let frost = frost_of(pic, p);
+    let home_inks = [(p.fg, HOME_RATIO), muted];
+    let lock_inks = [(p.fg, LOCK_RATIO), muted];
+    let mut home_back = to565(&home, w);
+    hold(&mut home_back, p.bg, &home_inks);
+    let mut lock_back = to565(&lock, w);
+    hold(&mut lock_back, p.bg, &lock_inks);
     Baked {
         home: Rc::new(Backdrop {
-            back: to565(&home, w),
+            back: home_back,
             frost: frost.clone(),
         }),
         lock: Rc::new(Backdrop {
-            back: to565(&lock, w),
+            back: lock_back,
             frost,
         }),
     }
@@ -461,7 +484,13 @@ fn frost_of(pic: &Picture, p: &Palette) -> Rc<Vec<Color>> {
         FROST_KEEP,
     );
     let frost: Vec<[f32; 3]> = blurred.into_iter().map(|c| lerp3(s, c, keep)).collect();
-    Rc::new(to565(&frost, pic.w))
+    let mut out = to565(&frost, pic.w);
+    hold(
+        &mut out,
+        p.surface,
+        &[(p.fg, FROST_RATIO), (p.muted, MUTED_RATIO)],
+    );
+    Rc::new(out)
 }
 
 /// A frozen screen to ask a question over: as it was, the rows under the
